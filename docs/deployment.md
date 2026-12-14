@@ -5,7 +5,7 @@
 1. Pin Node and npm versions, commit the lockfile and define scripts for lint, typecheck, unit, integration, browser, evaluation, build and package. These scripts are planned.
 2. In CI install with npm ci, run checks, build dist, then test the exact production bundle in Chromium. Reject missing assets, unapproved hosts, remote executable code, secrets and version mismatches.
 3. Start with storage and the YouTube content script match. Test route detection before retaining webNavigation. Justify every permission in review. Check bundled model redistribution rights, notices, extension CSP and store requirements before submission.
-4. Zip the contents of dist with manifest.json at the archive root. Save checksum, source commit, model hash, benchmark report and release notes. Keep publishing credentials out of the extension and gate publication on human approval.
+4. Run `npm run package` to zip the contents of dist with manifest.json at the archive root. Older Afterglance ZIPs in the project root are removed after the new archive is written. Store any rollback copies separately. Save checksum, source commit, model hash, benchmark report and release notes. Keep publishing credentials out of the extension and gate publication on human approval.
 
 ## Rollout
 

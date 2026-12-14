@@ -2,6 +2,8 @@
 
 **Find what caught your eye.**
 
+[Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
+
 Afterglance saves the YouTube recommendations you see so you can find them again, even if you never clicked and your feed has changed.
 
 **Local prototype v0.3.1** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
@@ -42,7 +44,7 @@ npm run e2e
 npm run package
 ```
 
-The browser test intercepts YouTube requests with synthetic fixtures. The package command type-checks and rebuilds dist with esbuild and writes a versioned ZIP. The CI workflow builds a preview without publishing to the store.
+The browser test intercepts YouTube requests with synthetic fixtures. The package command type-checks and rebuilds dist with esbuild and writes a versioned ZIP. After a successful write, it removes older versioned Afterglance ZIPs from the project root. The CI workflow builds a preview without publishing to the store.
 
 ## Current limits
 

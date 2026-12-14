@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implementation · Afterglance</title>
+<link rel="stylesheet" href="docs.css">
+</head><body>
+<!-- Generated from docs/implementation.md by npm run docs -->
+<a class="skip" href="#content">Skip to content</a>
+<aside><a class="brand" href="index.html">Afterglance</a>
+<nav aria-label="Documentation"><a href="index.html">Getting started</a>
+<a href="design.html">Product design</a>
+<a href="architecture.html">Architecture</a>
+<a href="capture.html">Capture &amp; repair</a>
+<a href="search.html">Semantic search</a>
+<a aria-current="page" href="implementation.html">Implementation</a>
+<a href="testing.html">Test plan</a>
+<a href="browser-verification.html">Browser verification</a>
+<a href="login.html">Local sign-in</a>
+<a href="benchmark.html">Run benchmarks</a>
+<a href="results.html">Benchmark results</a>
+<a href="deployment.html">Deployment</a>
+<a href="overview.html">Architecture diagram ↗</a></nav></aside>
+<main id="content">
+<header>Documentation <a href="implementation.md">Markdown ↗</a></header>
+<article><h1>Implementation sequence</h1>
+<p>Each milestone ends with a demonstrable result. Estimates and release dates should follow the feasibility work.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Work</th>
+<th>Exit condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0a. Capture proof</td>
+<td>Simulate a click, outgoing grid changes and a reranked Back navigation. Add versioned local profiles and health checks.</td>
+<td>Visible B survives, hidden C stays absent and capture makes no network calls.</td>
+</tr>
+<tr>
+<td>0b. Evidence</td>
+<td>Create synthetic DOM and legacy fixtures. Establish lexical baseline. Benchmark a packaged encoder on a named reference laptop with cold and warm starts.</td>
+<td>Record model license, package delta, memory, timing and retrieval scores. Decide whether to proceed or test another model.</td>
+</tr>
+<tr>
+<td>1. Foundation</td>
+<td>Initialize npm, TypeScript, lint, MV3 build, React pages and CI. Define runtime schemas and a fake storage adapter.</td>
+<td>A clean checkout builds an unpacked extension with a working popup and no external runtime dependencies.</td>
+</tr>
+<tr>
+<td>2. Vertical slice</td>
+<td>Implement Home capture, transactional storage, migration, recent list and keyword search.</td>
+<td>A seeded legacy item and a new Home item survive restart and open the right videos.</td>
+</tr>
+<tr>
+<td>3. Capture parity</td>
+<td>Add Sidebar and End screen adapters, route cleanup, retries and retention.</td>
+<td>All three sources pass navigation, concurrency and eviction tests.</td>
+</tr>
+<tr>
+<td>4. Semantic recall</td>
+<td>Integrate the selected encoder, resumable indexing, filters, fusion and fallback.</td>
+<td>A paraphrase retrieves a saved ID offline and the held-out evaluation passes.</td>
+</tr>
+<tr>
+<td>5. User controls</td>
+<td>Finish library, keyboard navigation, settings, pause, removal, clear and error states.</td>
+<td>Users can inspect and erase all locally stored history and vectors, including during indexing.</td>
+</tr>
+<tr>
+<td>6. Release</td>
+<td>Audit permissions, rehearse upgrades and recovery, package and test the release candidate.</td>
+<td>All release gates pass and a reviewer signs off on store disclosures.</td>
+</tr>
+</tbody></table></div>
+<p>Start with the navigation regression fixture. Follow with the retrieval benchmark. Choose the encoder only after comparing against the same corpus and query set. If semantic quality misses the gate, keep the build internal and revisit retrieval before advertising AI support.</p>
+</article>
+<footer><a href="index.html">Documentation home</a><a href="#content">Back to top ↑</a></footer>
+</main></body></html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test plan · Afterglance</title>
+<link rel="stylesheet" href="docs.css">
+</head><body>
+<!-- Generated from docs/testing.md by npm run docs -->
+<a class="skip" href="#content">Skip to content</a>
+<aside><a class="brand" href="index.html">Afterglance</a>
+<nav aria-label="Documentation"><a href="index.html">Getting started</a>
+<a href="design.html">Product design</a>
+<a href="architecture.html">Architecture</a>
+<a href="capture.html">Capture &amp; repair</a>
+<a href="search.html">Semantic search</a>
+<a href="implementation.html">Implementation</a>
+<a aria-current="page" href="testing.html">Test plan</a>
+<a href="browser-verification.html">Browser verification</a>
+<a href="login.html">Local sign-in</a>
+<a href="benchmark.html">Run benchmarks</a>
+<a href="results.html">Benchmark results</a>
+<a href="deployment.html">Deployment</a>
+<a href="overview.html">Architecture diagram ↗</a></nav></aside>
+<main id="content">
+<header>Documentation <a href="testing.md">Markdown ↗</a></header>
+<article><h1>Verification plan</h1><nav aria-label="On this page"><a href="#section-1">AI evaluation</a> <a href="#section-2">Capture release blockers</a></nav>
+<p>All numeric gates below are proposed targets, pending baseline measurements.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Cases</th>
+<th>Required evidence</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unit</td>
+<td>DOM variants, missing fields, URL variants, invalid IDs, duplicate cards, date boundaries and tie ordering</td>
+<td>Deterministic fixture assertions for each surface</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>201 unique items per surface, repeated IDs across surfaces, simultaneous tabs, duplicate retries, worker restart, quota failure</td>
+<td>Correct ordered IDs, no lost writes or orphan vectors, visible failure state</td>
+</tr>
+<tr>
+<td>Migration</td>
+<td>Empty, v1, malformed, interrupted and repeated imports, unknown version, deletion during migration</td>
+<td>Compare IDs and order before and after. No silent loss or resurrection</td>
+</tr>
+<tr>
+<td>Browser</td>
+<td>Load the built extension in persistent Chromium, intercept YouTube routes with synthetic pages, navigate back and forward, end playback, close popup mid-index</td>
+<td>Reopen and search successfully. Verify pause, keyboard flow, deletion and offline fallback</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>Inspect requests during local search, malicious title markup, invalid sender, late inference after clear</td>
+<td>No outbound inference or history traffic, no script execution, no stale writes</td>
+</tr>
+<tr>
+<td>Manual</td>
+<td>Chrome stable, light and dark themes, 200% zoom, screen reader, signed-in and signed-out YouTube</td>
+<td>Record browser version and adapter results without retaining personal data</td>
+</tr>
+</tbody></table></div>
+<h2 id="section-1">AI evaluation</h2>
+<p>Build a synthetic 600-occurrence corpus with topic neighbors, ambiguous titles and duplicates. Label acceptable video IDs for 120 queries split evenly among exact terms, paraphrases, time/source constraints and absent items. Split by topic into development and held-out sets. Tune only on development. Freeze the corpus, labels, model hash and thresholds before comparing both systems on held-out queries.</p>
+<ul>
+<li>Report Hit@5 (at least one acceptable ID in the first five), mean reciprocal rank, no-result accuracy and raw counts by category. Review every regression because the initial sample is small.</li>
+<li>Target at least 15 percentage points higher paraphrase Hit@5 than keyword-only, no exact-query Hit@5 loss, zero filter violations and at least 90% correct abstention on absent queries.</li>
+<li>Run 50 warm queries and 10 cold starts on the recorded reference device. Target p95 under 100 ms for text results and 500 ms for warm semantic results. Report cold startup, full indexing time, peak memory and ZIP size separately.</li>
+<li>Run unit, integration and browser smoke tests per pull request. Run the full benchmark on model or ranking changes and every release. Archive anonymized scores and traces from synthetic fixtures only.</li>
+</ul>
+<h2 id="section-2">Capture release blockers</h2>
+<ul>
+<li>Click A, reveal B for one painted frame before route replacement, then return to a reranked grid without B. Verify B is searchable once on its original surface. Repeat with B visible before click, keyboard activation, hard navigation, rapid SPA transitions, recycled elements and reversed worker delivery. Record missed exposures separately from failed writes.</li>
+<li>Keep C offscreen, D hidden and E solely in response data. None may appear. Scroll C into view and expect exactly one capture.</li>
+<li>Change wrappers and field IDs. Verify local fallback, warning on persistent failure, candidate isolation, rollback and safe behavior when offline. A healthy page, a loading skeleton and an empty page must produce zero repair requests.</li>
+<li>For optional remote repair, mock the endpoint. Assert zero calls without consent, one shared attempt across concurrent tabs, persistent cooldown after restart and no private values in the payload. Reject arbitrary selectors and incorrect title-to-link mappings.</li>
+</ul>
+</article>
+<footer><a href="index.html">Documentation home</a><a href="#content">Back to top ↑</a></footer>
+</main></body></html>

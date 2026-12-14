@@ -1,0 +1,96 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting started · Afterglance</title>
+<link rel="stylesheet" href="docs.css">
+</head><body>
+<!-- Generated from README.md by npm run docs -->
+<a class="skip" href="#content">Skip to content</a>
+<aside><a class="brand" href="index.html">Afterglance</a>
+<nav aria-label="Documentation"><a aria-current="page" href="index.html">Getting started</a>
+<a href="design.html">Product design</a>
+<a href="architecture.html">Architecture</a>
+<a href="capture.html">Capture &amp; repair</a>
+<a href="search.html">Semantic search</a>
+<a href="implementation.html">Implementation</a>
+<a href="testing.html">Test plan</a>
+<a href="browser-verification.html">Browser verification</a>
+<a href="login.html">Local sign-in</a>
+<a href="benchmark.html">Run benchmarks</a>
+<a href="results.html">Benchmark results</a>
+<a href="deployment.html">Deployment</a>
+<a href="overview.html">Architecture diagram ↗</a></nav></aside>
+<main id="content">
+<header>Documentation <a href="../README.md">Markdown ↗</a></header>
+<article><h1>Afterglance</h1><nav aria-label="On this page"><a href="#section-1">Try the extension</a> <a href="#section-2">Development</a> <a href="#section-3">Current limits</a> <a href="#section-4">How it works</a> <a href="#section-5">Start here</a> <a href="#section-6">Baseline</a> <a href="#section-7">Project layout</a></nav>
+<p><strong>Find what caught your eye.</strong></p>
+<p><a href="index.html">Browse the offline HTML documentation</a>. Open <code>docs/index.html</code> in your browser. After editing Markdown, run <code>npm run docs</code> to regenerate the pages and <code>npm run docs:check</code> to verify them.</p>
+<p>Afterglance saves the YouTube recommendations you see so you can find them again, even if you never clicked and your feed has changed.</p>
+<p><strong>Local prototype v0.3.1</strong> for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.</p>
+<p>Use the theme selector in the popup or library to choose System (default), Light or Dark. Both views share the preference on this device.</p>
+<p>History retains 200 unique recommendations per surface (Home, Sidebar and End screen). New arrivals evict the oldest entry on that surface. There is no age limit. The library groups repeated video IDs.</p>
+<p><strong>Automatic capture repair</strong> is enabled by default. When visible recommendations stop yielding titles, a small local classifier looks for a replacement field. Open Library to see progress, disable repair or forget learned rules. No model service or page upload is involved.</p>
+<h2 id="section-1">Try the extension</h2>
+<ol>
+<li>Open chrome://extensions in a separate Chrome test profile and enable Developer mode.</li>
+<li>Choose Load unpacked and select the dist directory. If using the ZIP, extract it first and choose the folder containing manifest.json.</li>
+<li>Refresh YouTube tabs, browse Home, click a video, and open Afterglance from the extensions menu. Check Recent before going back. Try a phrase such as “mountain train” or filter by “sidebar yesterday”.</li>
+<li>Open Library for the semantic search toggle and advanced capture profile controls. Pause before clearing if you want the library to stay empty.</li>
+</ol>
+<p>A separate unpacked installation has its own history. The v1 importer requires the original extension identity and storage. Never test migration against your only copy of real history.</p>
+<h2 id="section-2">Development</h2>
+<p><a href="results.html">Recorded performance and AI correctness results</a> · Run <code>npm run eval</code> for the synthetic model checks.</p>
+<p>Run <code>npm run bench</code> for the <a href="benchmark.html">reproducible headless performance suite</a>. It compares capture on and off, then measures popup and search latency.</p>
+<p>For personalized testing, use the <a href="login.html">one-time local sign-in guide</a> or ask Codex to use <code>$afterglance-login</code>. The dedicated browser manages your session.</p>
+<p><a href="browser-verification.html">Browser verification guide</a> · Run <code>npm run verify</code> for simulated feeds and <code>npm run verify:live</code> for signed-out YouTube. Open the generated HTML reports under <code>artifacts/browser/</code> to review screenshots and DOM snapshots.</p>
+<p>Use Node 22.16+ and npm. Run the following from this directory.</p>
+<pre><code class="language-sh">npm ci
+npm test
+npm run eval
+npx playwright install --with-deps chromium --no-shell
+npm run e2e
+npm run package
+</code></pre>
+<p>The browser test intercepts YouTube requests with synthetic fixtures. The package command type-checks and rebuilds dist with esbuild and writes a versioned ZIP. After a successful write, it removes older versioned Afterglance ZIPs from the project root. The CI workflow builds a preview without publishing to the store.</p>
+<h2 id="section-3">Current limits</h2>
+<ul>
+<li>Exposure is estimated from geometry and foreground state. Occlusion and very short exposures can be missed. A synthetic one-frame regression is covered. Live coverage varies with the signed-out feed and player state. Check the latest report for each surface.</li>
+<li>Local repair handles missing title fields in recognizable recommendation regions. It cannot recover an entirely new surface, a changed watch URL format or a plausible but wrong title. Manual profiles are still available.</li>
+<li>The <a href="search.html">English retrieval model and benchmark</a> use in-memory vectors. Search recovered 21 of 30 longer paraphrases in the expanded regression set, below the 90% target. This is an internal preview.</li>
+<li>The architecture and roadmap describe future work. The current build uses esbuild, local IndexedDB records and in-memory title embeddings. The planned inference worker, remote repair and store deployment are pending.</li>
+</ul>
+<h2 id="section-4">How it works</h2>
+<p><a href="overview.html">Open the HTML overview</a> · <a href="overview.svg">View the SVG</a></p>
+<p><img src="overview.svg" alt="Afterglance local capture and search architecture"></p>
+<p>Keyword matches appear immediately. Semantic search adds related results when ready. Both paths use saved recommendations only. Pause stops new capture. Clear removes history and derived vectors.</p>
+<h2 id="section-5">Start here</h2>
+<ol start="0">
+<li><a href="capture.html">Visible capture and optional AI repair</a></li>
+<li><a href="design.html">Product and interaction design</a></li>
+<li><a href="architecture.html">Architecture and migration</a></li>
+<li><a href="implementation.html">Implementation sequence</a></li>
+<li><a href="testing.html">Testing and AI evaluation</a></li>
+<li><a href="deployment.html">Release and recovery</a></li>
+</ol>
+<h2 id="section-6">Baseline</h2>
+<p>Reviewed <a href="https://github.com/jx3yang/RecSaver-Extension/tree/658a8f2">RecSaver-Extension at 658a8f2</a>. The TypeScript extension observes YouTube, handles navigation through a worker, and displays paginated lists in a React popup. Options is a placeholder. The worker replaces a shared storage object on each write, so overlapping tabs can overwrite updates. Keep the newest 200 distinct videos independently for Home, Sidebar and End screen. Preserve existing lists during an upgrade.</p>
+<h2 id="section-7">Project layout</h2>
+<p>The popup and library share src/ui/main.tsx.</p>
+<pre><code>src/
+  capture/{home,sidebar,endscreen}/   DOM adapters and navigation lifecycle
+  capture/{visibility,profiles,health}/   exposure tracking and local recovery
+  worker/                            message validation and write coordination
+  storage/migrations/                IndexedDB schema and legacy importer
+  search/model/                      static token encoder
+  search/                            query parsing, text index and ranking
+  ui/{popup,library,settings}/        extension pages and shared views
+  shared/                            domain types and event schemas
+public/                              manifest source, icons and licensed assets
+tests/{fixtures,unit,integration,e2e,eval}/
+scripts/                             build, package and artifact validation
+.github/workflows/                   verification and tagged release workflows
+docs/                                design and operating plans
+</code></pre>
+</article>
+<footer><a href="index.html">Documentation home</a><a href="#content">Back to top ↑</a></footer>
+</main></body></html>

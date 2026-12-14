@@ -1,4 +1,4 @@
-import { readFile, writeFile, readdir } from "node:fs/promises";
+import { readFile, writeFile, readdir, unlink, rename } from "node:fs/promises";
 import { zipSync } from "fflate";
 import { createHash } from "node:crypto";
 const files = {};
@@ -14,7 +14,19 @@ for (const entry of await readdir("dist", {
 const manifest = JSON.parse(files["manifest.json"]);
 const zip = zipSync(files);
 const name = "afterglance-" + manifest.version + ".zip";
-await writeFile(name, zip);
+// Publish the complete archive before retiring earlier local builds.
+await writeFile(name + ".tmp", zip, { flag: "wx" });
+await rename(name + ".tmp", name);
+const versions = new Intl.Collator("en", { numeric: true });
+for (const entry of await readdir(".", { withFileTypes: true })) {
+  if (
+    entry.isFile() &&
+    /^afterglance-\d+\.\d+\.\d+\.zip$/.test(entry.name) &&
+    versions.compare(entry.name, name) < 0
+  ) {
+    await unlink(entry.name);
+  }
+}
 console.log(
   name,
   zip.length,
