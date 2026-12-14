@@ -1,0 +1,290 @@
+{
+  "perCategory": 30,
+  "occurrences": 120,
+  "distinctVideos": 90,
+  "modes": [
+    {
+      "semantic": false,
+      "exact": 30,
+      "paraphrase": 0,
+      "top1": 0,
+      "absent": 30,
+      "misses": [
+        {
+          "query": "folding paper birds",
+          "expected": "Origami Cranes for Beginners",
+          "top": null
+        },
+        {
+          "query": "who looks after the beacon by the sea",
+          "expected": "A Day in a Lighthouse Keeper's Life",
+          "top": null
+        },
+        {
+          "query": "cooking with sunlight",
+          "expected": "Make a Solar Oven from Cardboard",
+          "top": null
+        },
+        {
+          "query": "the songs of giant marine mammals",
+          "expected": "Why Humpback Whales Sing",
+          "top": null
+        },
+        {
+          "query": "surviving months at the south pole",
+          "expected": "I Spent Winter in Antarctica",
+          "top": null
+        },
+        {
+          "query": "fitting vacation clothes into hand luggage",
+          "expected": "How to Pack a Carry-On for Two Weeks",
+          "top": null
+        },
+        {
+          "query": "coloring tiny figurines",
+          "expected": "Painting Miniatures for Tabletop Games",
+          "top": null
+        },
+        {
+          "query": "race involving swimming cycling and running",
+          "expected": "My First Triathlon",
+          "top": null
+        },
+        {
+          "query": "secret chambers of a French palace",
+          "expected": "Discovering the Hidden Rooms of Versailles",
+          "top": null
+        },
+        {
+          "query": "mending ripped jeans fabric",
+          "expected": "Sewing a Torn Denim Jacket",
+          "top": null
+        },
+        {
+          "query": "diving to a freight wreck",
+          "expected": "Exploring a Sunken Cargo Ship",
+          "top": null
+        },
+        {
+          "query": "following wild canine packs",
+          "expected": "Tracking Wolves in Yellowstone",
+          "top": null
+        },
+        {
+          "query": "fall foliage changing colors",
+          "expected": "Why Do Leaves Turn Red in Autumn?",
+          "top": null
+        },
+        {
+          "query": "teaching toddlers to use the toilet",
+          "expected": "A Beginner's Guide to Potty Training",
+          "top": null
+        },
+        {
+          "query": "how computer chips get made",
+          "expected": "Inside a Semiconductor Factory",
+          "top": null
+        },
+        {
+          "query": "how cables support a crossing",
+          "expected": "What Makes a Suspension Bridge Stand?",
+          "top": null
+        },
+        {
+          "query": "traditional matcha ritual",
+          "expected": "A Quiet Morning at a Japanese Tea Ceremony",
+          "top": null
+        },
+        {
+          "query": "hydroponic salad greens",
+          "expected": "Can You Grow Lettuce Without Soil?",
+          "top": null
+        },
+        {
+          "query": "caterpillar becoming a winged insect",
+          "expected": "The Life Cycle of a Butterfly",
+          "top": null
+        },
+        {
+          "query": "identifying counterfeit luxury purses",
+          "expected": "How to Spot a Fake Designer Handbag",
+          "top": null
+        },
+        {
+          "query": "understanding written musical notes",
+          "expected": "Learning to Read Sheet Music",
+          "top": null
+        },
+        {
+          "query": "turning moving air into power",
+          "expected": "How Wind Turbines Generate Electricity",
+          "top": null
+        },
+        {
+          "query": "cleaning corrosion off an old frying pan",
+          "expected": "Restoring a Rusty Cast Iron Skillet",
+          "top": null
+        },
+        {
+          "query": "riding the subway in Britain's capital",
+          "expected": "A Tour of the London Underground",
+          "top": null
+        },
+        {
+          "query": "efficiently watering crops through hoses",
+          "expected": "Saving Water with Drip Irrigation",
+          "top": null
+        },
+        {
+          "query": "flame shaping jewelry from molten silica",
+          "expected": "Making Glass Beads with a Torch",
+          "top": null
+        },
+        {
+          "query": "how frozen crystals form in clouds",
+          "expected": "The Birth of a Snowflake",
+          "top": null
+        },
+        {
+          "query": "racing long distances with a mobility aid",
+          "expected": "My First Marathon in a Wheelchair",
+          "top": null
+        },
+        {
+          "query": "the rumbling sound kittens make",
+          "expected": "Why Cats Purr",
+          "top": null
+        },
+        {
+          "query": "teaching a canine to assist disabled people",
+          "expected": "How to Train a Service Dog",
+          "top": null
+        }
+      ]
+    },
+    {
+      "semantic": true,
+      "exact": 30,
+      "paraphrase": 7,
+      "top1": 7,
+      "absent": 30,
+      "misses": [
+        {
+          "query": "folding paper birds",
+          "expected": "Origami Cranes for Beginners",
+          "top": "Forest Birds in Spring"
+        },
+        {
+          "query": "who looks after the beacon by the sea",
+          "expected": "A Day in a Lighthouse Keeper's Life",
+          "top": null
+        },
+        {
+          "query": "cooking with sunlight",
+          "expected": "Make a Solar Oven from Cardboard",
+          "top": "Cooking Breakfast Outdoors"
+        },
+        {
+          "query": "the songs of giant marine mammals",
+          "expected": "Why Humpback Whales Sing",
+          "top": null
+        },
+        {
+          "query": "surviving months at the south pole",
+          "expected": "I Spent Winter in Antarctica",
+          "top": null
+        },
+        {
+          "query": "fitting vacation clothes into hand luggage",
+          "expected": "How to Pack a Carry-On for Two Weeks",
+          "top": null
+        },
+        {
+          "query": "coloring tiny figurines",
+          "expected": "Painting Miniatures for Tabletop Games",
+          "top": null
+        },
+        {
+          "query": "secret chambers of a French palace",
+          "expected": "Discovering the Hidden Rooms of Versailles",
+          "top": "Building a Secret Door"
+        },
+        {
+          "query": "following wild canine packs",
+          "expected": "Tracking Wolves in Yellowstone",
+          "top": "How to Pack a Carry-On for Two Weeks"
+        },
+        {
+          "query": "teaching toddlers to use the toilet",
+          "expected": "A Beginner's Guide to Potty Training",
+          "top": null
+        },
+        {
+          "query": "how computer chips get made",
+          "expected": "Inside a Semiconductor Factory",
+          "top": null
+        },
+        {
+          "query": "how cables support a crossing",
+          "expected": "What Makes a Suspension Bridge Stand?",
+          "top": "Crossing the River by Ferry"
+        },
+        {
+          "query": "traditional matcha ritual",
+          "expected": "A Quiet Morning at a Japanese Tea Ceremony",
+          "top": null
+        },
+        {
+          "query": "hydroponic salad greens",
+          "expected": "Can You Grow Lettuce Without Soil?",
+          "top": null
+        },
+        {
+          "query": "caterpillar becoming a winged insect",
+          "expected": "The Life Cycle of a Butterfly",
+          "top": null
+        },
+        {
+          "query": "identifying counterfeit luxury purses",
+          "expected": "How to Spot a Fake Designer Handbag",
+          "top": null
+        },
+        {
+          "query": "turning moving air into power",
+          "expected": "How Wind Turbines Generate Electricity",
+          "top": null
+        },
+        {
+          "query": "cleaning corrosion off an old frying pan",
+          "expected": "Restoring a Rusty Cast Iron Skillet",
+          "top": null
+        },
+        {
+          "query": "riding the subway in Britain's capital",
+          "expected": "A Tour of the London Underground",
+          "top": null
+        },
+        {
+          "query": "efficiently watering crops through hoses",
+          "expected": "Saving Water with Drip Irrigation",
+          "top": "Farming During Drought"
+        },
+        {
+          "query": "flame shaping jewelry from molten silica",
+          "expected": "Making Glass Beads with a Torch",
+          "top": null
+        },
+        {
+          "query": "how frozen crystals form in clouds",
+          "expected": "The Birth of a Snowflake",
+          "top": "Growing Salt Crystals"
+        },
+        {
+          "query": "racing long distances with a mobility aid",
+          "expected": "My First Marathon in a Wheelchair",
+          "top": null
+        }
+      ]
+    }
+  ]
+}

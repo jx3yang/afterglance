@@ -2,6 +2,34 @@
 
 These reviewed snapshots contain aggregate timings and synthetic evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
 
+## 2026-12-14 · v0.3.1
+
+Run `npm run eval` and `npm run bench -- --only search --runs 3` at `b45bb54`. The [snapshot directory](2026-12-14-ai/) includes individual misses. The original sets were used during development. A separate contributor wrote additional synthetic cases before comparing implementations. The first trial used an intermediate working tree. After inspecting failures we adjusted the rules and ranking, so the final column measures regression performance. Neither suite estimates accuracy on live YouTube.
+
+| Synthetic check | Previous build at c3aecfa | First trial on new cases | Final |
+|---|---:|---:|---:|
+| Original paraphrases in top five, both splits | 16/30 | — | 29/30 |
+| Original absent queries correctly rejected | 27/30 | — | 29/30 |
+| Additional paraphrases in top five | 7/30 | 14/30 | 21/30 |
+| Additional absent queries correctly rejected | 30/30 | 24/30 | 29/30 |
+| Original valid layouts recovered | 30/36 | — | 36/36 |
+| Original false promotions | 0/36 | — | 0/36 |
+| Additional valid layouts recovered | 45/54 | 45/54 | 54/54 |
+| Additional false promotions | 9/54 | 6/54 | 0/54 |
+
+All 60 exact searches and 30 date and surface checks passed with no filter violations. The additional set has 15/30 paraphrases at rank one. Its 70% top-five rate remains below the 90% target. “Space exploration” still returns a sunken cargo ship. Each layout template runs on three surfaces with simulated geometry. Chromium separately verifies activation and rollback after a title field changes to a view count.
+
+### Search latency
+
+The [clean run](2026-12-14-ai/performance.json) and [earlier working tree run](2026-12-14-ai/performance-first.json) have identical build and suite hashes. Each value is the median across three rounds. Both keyword and semantic timing varied between runs. Model loading and rendering are excluded from query times.
+
+| Entries | Clean first semantic | Clean warm semantic p95 | Clean warm keyword p95 | Earlier warm semantic p95 |
+|---|---:|---:|---:|---:|
+| 600 | 15.5 ms | 3.6 ms | 3.0 ms | 2.6 ms |
+| 10,000 | 207.6 ms | 65.2 ms | 33.6 ms | 46.2 ms |
+
+At 600 entries the clean run loaded the model in 59.6 ms. Extra comparisons cost time, especially in the 10,000-entry stress test that bypasses retention. Rerun on the same machine before attributing a precise slowdown to the code.
+
 ## 2026-12-14 · v0.3.0
 
 ### Headless performance
@@ -64,4 +92,4 @@ These are regression cases used to develop the guard. The three surfaces reuse t
 
 1. Run `npm run bench` and `npm run eval` on the revision being evaluated. Prefer a clean checkout. The local WSL shortcuts are `./bench.sh` and `./bench.sh --eval`.
 2. Review the full run's `raw.json`. Verify completion, run count, hashes and environment. Retain only intended synthetic metrics. Never use a personal browser report.
-3. In a new dated directory, copy that file as `performance.json` and copy `artifacts/eval/{search,repair}.json`. Update this index with the revision, workload and limitations. Commit these files explicitly. Normal test runs never overwrite previous baselines.
+3. In a new dated directory, copy that file as `performance.json` and copy all four reviewed JSON reports from `artifacts/eval/`. Update this index with the revision, workload and limitations. Commit these files explicitly. Normal test runs never overwrite previous baselines.

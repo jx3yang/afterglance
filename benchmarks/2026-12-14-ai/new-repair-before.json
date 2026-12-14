@@ -1,0 +1,126 @@
+{
+  "positiveTemplates": 18,
+  "negativeTemplates": 18,
+  "surfaces": [
+    "home",
+    "sidebar",
+    "endscreen"
+  ],
+  "counts": {
+    "correct": 45,
+    "missed": 9,
+    "wrong": 0,
+    "rejected": 45,
+    "falseRepair": 9
+  },
+  "failures": [
+    {
+      "surface": "home",
+      "markup": "<span id=\"display-name\" itemprop=\"name\">TITLE</span>",
+      "outcome": "missed",
+      "firstTitle": null
+    },
+    {
+      "surface": "home",
+      "markup": "<p class=\"video-name-text\">TITLE</p><span class=\"channel\">AUTHOR</span>",
+      "outcome": "missed",
+      "firstTitle": null
+    },
+    {
+      "surface": "home",
+      "markup": "<div itemprop=\"name\" class=\"xYz\"><b>TITLE</b></div>",
+      "outcome": "missed",
+      "firstTitle": null
+    },
+    {
+      "surface": "home",
+      "markup": "<div class=\"collection-title\">Season INDEX highlights</div>",
+      "outcome": "falseRepair",
+      "firstTitle": "Season 10 highlights"
+    },
+    {
+      "surface": "home",
+      "markup": "<h4 class=\"chapter-heading\">Part INDEX</h4>",
+      "outcome": "falseRepair",
+      "firstTitle": "Part 10"
+    },
+    {
+      "surface": "home",
+      "markup": "<span class=\"category-headline\">Category INDEX</span>",
+      "outcome": "falseRepair",
+      "firstTitle": "Category 10"
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<span id=\"display-name\" itemprop=\"name\">TITLE</span>",
+      "outcome": "missed",
+      "firstTitle": null
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<p class=\"video-name-text\">TITLE</p><span class=\"channel\">AUTHOR</span>",
+      "outcome": "missed",
+      "firstTitle": null
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<div itemprop=\"name\" class=\"xYz\"><b>TITLE</b></div>",
+      "outcome": "missed",
+      "firstTitle": null
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<div class=\"collection-title\">Season INDEX highlights</div>",
+      "outcome": "falseRepair",
+      "firstTitle": "Season 10 highlights"
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<h4 class=\"chapter-heading\">Part INDEX</h4>",
+      "outcome": "falseRepair",
+      "firstTitle": "Part 10"
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<span class=\"category-headline\">Category INDEX</span>",
+      "outcome": "falseRepair",
+      "firstTitle": "Category 10"
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<span id=\"display-name\" itemprop=\"name\">TITLE</span>",
+      "outcome": "missed",
+      "firstTitle": null
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<p class=\"video-name-text\">TITLE</p><span class=\"channel\">AUTHOR</span>",
+      "outcome": "missed",
+      "firstTitle": null
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<div itemprop=\"name\" class=\"xYz\"><b>TITLE</b></div>",
+      "outcome": "missed",
+      "firstTitle": null
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<div class=\"collection-title\">Season INDEX highlights</div>",
+      "outcome": "falseRepair",
+      "firstTitle": "Season 10 highlights"
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<h4 class=\"chapter-heading\">Part INDEX</h4>",
+      "outcome": "falseRepair",
+      "firstTitle": "Part 10"
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<span class=\"category-headline\">Category INDEX</span>",
+      "outcome": "falseRepair",
+      "firstTitle": "Category 10"
+    }
+  ]
+}

@@ -1,0 +1,265 @@
+{
+  "started": "2026-12-14T23:42:36.506Z",
+  "version": "0.3.1",
+  "commit": "b45bb546793091ee49050e64f8ea7a641592def7",
+  "dirty": false,
+  "buildSha256": "9cc3688443026f0cd7af6425649e59589ab957d93d3496966291c8a0ecbbad07",
+  "suiteSha256": "54700aad8426373155b29a063d18cb323aada811cdda0069f8b6e10f016e1c30",
+  "node": "v22.16.0",
+  "playwright": "1.66.0",
+  "os": "linux 6.18.58.1-microsoft-standard-WSL2 x64",
+  "cpu": "AMD Ryzen 7 8745HX with Radeon Graphics",
+  "cores": 16,
+  "ramGiB": 7.4,
+  "config": {
+    "runs": 3,
+    "seconds": 4,
+    "tabs": 20,
+    "queries": 50,
+    "opens": 7,
+    "scenarios": [
+      "search"
+    ],
+    "epoch": 1767225600000
+  },
+  "samples": [
+    {
+      "run": 1,
+      "name": "search",
+      "mode": "on",
+      "metrics": {
+        "search600KeywordFirstQueryMs": 4.400000000372529,
+        "search600KeywordWarmP50Ms": 2.199999999254942,
+        "search600KeywordWarmP95Ms": 4.099999999627471,
+        "search600SemanticModelLoadMs": 80.90000000037253,
+        "search600SemanticFirstQueryMs": 20.700000001117587,
+        "search600SemanticWarmP50Ms": 2.900000000372529,
+        "search600SemanticWarmP95Ms": 6.099999999627471,
+        "search10000KeywordFirstQueryMs": 45,
+        "search10000KeywordWarmP50Ms": 26.300000000745058,
+        "search10000KeywordWarmP95Ms": 38.19999999925494,
+        "search10000SemanticModelLoadMs": 88.89999999850988,
+        "search10000SemanticFirstQueryMs": 258.8999999985099,
+        "search10000SemanticWarmP50Ms": 52.5,
+        "search10000SemanticWarmP95Ms": 68.09999999962747
+      }
+    },
+    {
+      "run": 2,
+      "name": "search",
+      "mode": "on",
+      "metrics": {
+        "search600KeywordFirstQueryMs": 3.400000000372529,
+        "search600KeywordWarmP50Ms": 1.299999998882413,
+        "search600KeywordWarmP95Ms": 3,
+        "search600SemanticModelLoadMs": 59.59999999962747,
+        "search600SemanticFirstQueryMs": 15,
+        "search600SemanticWarmP50Ms": 2,
+        "search600SemanticWarmP95Ms": 3.600000001490116,
+        "search10000KeywordFirstQueryMs": 34.59999999962747,
+        "search10000KeywordWarmP50Ms": 22.699999999254942,
+        "search10000KeywordWarmP95Ms": 33.59999999962747,
+        "search10000SemanticModelLoadMs": 59.600000001490116,
+        "search10000SemanticFirstQueryMs": 203,
+        "search10000SemanticWarmP50Ms": 43.90000000037253,
+        "search10000SemanticWarmP95Ms": 65.19999999925494
+      }
+    },
+    {
+      "run": 3,
+      "name": "search",
+      "mode": "on",
+      "metrics": {
+        "search600KeywordFirstQueryMs": 3.5,
+        "search600KeywordWarmP50Ms": 1.200000001117587,
+        "search600KeywordWarmP95Ms": 2.799999998882413,
+        "search600SemanticModelLoadMs": 49.5,
+        "search600SemanticFirstQueryMs": 15.5,
+        "search600SemanticWarmP50Ms": 2,
+        "search600SemanticWarmP95Ms": 3.199999999254942,
+        "search10000KeywordFirstQueryMs": 32.09999999962747,
+        "search10000KeywordWarmP50Ms": 23.5,
+        "search10000KeywordWarmP95Ms": 33.59999999962747,
+        "search10000SemanticModelLoadMs": 68.90000000037253,
+        "search10000SemanticFirstQueryMs": 207.59999999962747,
+        "search10000SemanticWarmP50Ms": 43.19999999925494,
+        "search10000SemanticWarmP95Ms": 63.80000000074506
+      }
+    }
+  ],
+  "chromium": "160.0.8195.19",
+  "complete": true,
+  "finished": "2026-12-14T23:42:52.412Z",
+  "summary": {
+    "search": {
+      "search600KeywordFirstQueryMs": {
+        "off": null,
+        "on": 3.5,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          4.400000000372529,
+          3.400000000372529,
+          3.5
+        ],
+        "offValues": []
+      },
+      "search600KeywordWarmP50Ms": {
+        "off": null,
+        "on": 1.299999998882413,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          2.199999999254942,
+          1.299999998882413,
+          1.200000001117587
+        ],
+        "offValues": []
+      },
+      "search600KeywordWarmP95Ms": {
+        "off": null,
+        "on": 3,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          4.099999999627471,
+          3,
+          2.799999998882413
+        ],
+        "offValues": []
+      },
+      "search600SemanticModelLoadMs": {
+        "off": null,
+        "on": 59.59999999962747,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          80.90000000037253,
+          59.59999999962747,
+          49.5
+        ],
+        "offValues": []
+      },
+      "search600SemanticFirstQueryMs": {
+        "off": null,
+        "on": 15.5,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          20.700000001117587,
+          15,
+          15.5
+        ],
+        "offValues": []
+      },
+      "search600SemanticWarmP50Ms": {
+        "off": null,
+        "on": 2,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          2.900000000372529,
+          2,
+          2
+        ],
+        "offValues": []
+      },
+      "search600SemanticWarmP95Ms": {
+        "off": null,
+        "on": 3.600000001490116,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          6.099999999627471,
+          3.600000001490116,
+          3.199999999254942
+        ],
+        "offValues": []
+      },
+      "search10000KeywordFirstQueryMs": {
+        "off": null,
+        "on": 34.59999999962747,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          45,
+          34.59999999962747,
+          32.09999999962747
+        ],
+        "offValues": []
+      },
+      "search10000KeywordWarmP50Ms": {
+        "off": null,
+        "on": 23.5,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          26.300000000745058,
+          22.699999999254942,
+          23.5
+        ],
+        "offValues": []
+      },
+      "search10000KeywordWarmP95Ms": {
+        "off": null,
+        "on": 33.59999999962747,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          38.19999999925494,
+          33.59999999962747,
+          33.59999999962747
+        ],
+        "offValues": []
+      },
+      "search10000SemanticModelLoadMs": {
+        "off": null,
+        "on": 68.90000000037253,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          88.89999999850988,
+          59.600000001490116,
+          68.90000000037253
+        ],
+        "offValues": []
+      },
+      "search10000SemanticFirstQueryMs": {
+        "off": null,
+        "on": 207.59999999962747,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          258.8999999985099,
+          203,
+          207.59999999962747
+        ],
+        "offValues": []
+      },
+      "search10000SemanticWarmP50Ms": {
+        "off": null,
+        "on": 43.90000000037253,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          52.5,
+          43.90000000037253,
+          43.19999999925494
+        ],
+        "offValues": []
+      },
+      "search10000SemanticWarmP95Ms": {
+        "off": null,
+        "on": 65.19999999925494,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          68.09999999962747,
+          65.19999999925494,
+          63.80000000074506
+        ],
+        "offValues": []
+      }
+    }
+  }
+}

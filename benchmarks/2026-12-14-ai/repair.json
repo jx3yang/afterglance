@@ -1,0 +1,17 @@
+{
+  "positiveTemplates": 12,
+  "negativeTemplates": 12,
+  "surfaces": [
+    "home",
+    "sidebar",
+    "endscreen"
+  ],
+  "counts": {
+    "correct": 36,
+    "missed": 0,
+    "wrong": 0,
+    "rejected": 36,
+    "falseRepair": 0
+  },
+  "failures": []
+}
