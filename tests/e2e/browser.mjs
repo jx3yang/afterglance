@@ -105,6 +105,33 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
     .first()
     .evaluate((img) => img.decode());
   await snap(popup, "05-popup");
+  const theme = (p) => p.getByRole("combobox", { name: "Theme" });
+  const background = (p) =>
+    p.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  await popup.emulateMedia({ colorScheme: "light" });
+  const light = await background(popup);
+  await popup.emulateMedia({ colorScheme: "dark" });
+  const dark = await background(popup);
+  assert.notEqual(light, dark);
+  await theme(ui).selectOption("light");
+  await popup.waitForSelector('html[data-theme="light"]');
+  assert.equal(await background(popup), light);
+  await popup.emulateMedia({ colorScheme: "light" });
+  await theme(popup).selectOption("dark");
+  await ui.waitForSelector('html[data-theme="dark"]');
+  assert.equal(await background(ui), dark);
+  await popup.reload();
+  await popup.waitForSelector('html[data-theme="dark"]');
+  await popup.getByText("Crossing the Alps by Rail").waitFor();
+  assert.equal(await background(popup), dark);
+  await snap(popup, "05-dark-popup");
+  await snap(ui, "05-dark-library");
+  await theme(ui).selectOption("system");
+  await popup.waitForSelector('html[data-theme="system"]');
+  assert.equal(await background(popup), light);
+  check(
+    "System appearance, light and dark overrides, persistence and cross-window sync",
+  );
   const toggle = ui.getByRole("checkbox", { name: /Load video thumbnails/ });
   await toggle.uncheck();
   await popup.locator("article img").first().waitFor({ state: "detached" });

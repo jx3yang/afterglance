@@ -44,6 +44,45 @@ function Thumbnail({ item, enabled }: { item: CaptureItem; enabled: boolean }) {
     </span>
   );
 }
+function ThemePicker() {
+  const [theme, setTheme] = useState("system");
+  useEffect(() => {
+    function apply(value: unknown) {
+      const mode = value === "dark" || value === "light" ? value : "system";
+      document.documentElement.dataset.theme = mode;
+      setTheme(mode);
+    }
+    let stale = false;
+    function changed(changes: Record<string, chrome.storage.StorageChange>) {
+      if (changes.theme) {
+        stale = true;
+        apply(changes.theme.newValue);
+      }
+    }
+    chrome.storage.local.onChanged.addListener(changed);
+    void chrome.storage.local.get("theme").then(({ theme }) => {
+      if (!stale) apply(theme);
+    });
+    return () => {
+      stale = true;
+      chrome.storage.local.onChanged.removeListener(changed);
+    };
+  }, []);
+  return (
+    <select
+      aria-label="Theme"
+      title="Theme"
+      value={theme}
+      onChange={(event) =>
+        void chrome.storage.local.set({ theme: event.target.value })
+      }
+    >
+      <option value="system">System</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+  );
+}
 function App() {
   const [thumbnails, setThumbnails] = useState(false);
   const [history, setHistory] = useState<HistoryData>();
@@ -139,6 +178,7 @@ function App() {
           </svg>
           Afterglance
         </strong>
+        <ThemePicker />
         {popup ? (
           <button onClick={() => chrome.runtime.openOptionsPage()}>
             Library ↗

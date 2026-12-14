@@ -1,10 +1,72 @@
+:root {
+  color-scheme: light;
+  --page: #f7f8f4;
+  --text: #172f2d;
+  --hover: #e5ebe4;
+  --border: #c8d2ca;
+  --field: #ffffff;
+  --focus: #39755d;
+  --selected: #173631;
+  --selected-text: #ffffff;
+  --muted: #52665e;
+  --line: #dee4dd;
+  --icon: #586c63;
+  --home: #dfeacb;
+  --side: #e3e0fc;
+  --end: #ffdfc7;
+  --divider: #d3ddd4;
+  --danger: #a52431;
+  --active: #379966;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111817;
+  --text: #edf4ed;
+  --hover: #24332f;
+  --border: #435752;
+  --field: #1b2725;
+  --focus: #9edc7a;
+  --selected: #bafa73;
+  --selected-text: #173631;
+  --muted: #b1c5bd;
+  --line: #2d3c38;
+  --icon: #aec2b9;
+  --home: #344934;
+  --side: #393650;
+  --end: #543e30;
+  --divider: #364742;
+  --danger: #ff9d9d;
+  --active: #74d697;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #111817;
+    --text: #edf4ed;
+    --hover: #24332f;
+    --border: #435752;
+    --field: #1b2725;
+    --focus: #9edc7a;
+    --selected: #bafa73;
+    --selected-text: #173631;
+    --muted: #b1c5bd;
+    --line: #2d3c38;
+    --icon: #aec2b9;
+    --home: #344934;
+    --side: #393650;
+    --end: #543e30;
+    --divider: #364742;
+    --danger: #ff9d9d;
+    --active: #74d697;
+  }
+}
 * {
   box-sizing: border-box;
 }
 body {
   margin: 0;
-  background: #f7f8f4;
-  color: #172f2d;
+  background: var(--page);
+  color: var(--text);
   font:
     14px/1.45 system-ui,
     sans-serif;
@@ -68,15 +130,15 @@ button {
 }
 button:hover,
 article:hover {
-  background: #e5ebe4;
+  background: var(--hover);
 }
 button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 .search {
-  border: 1px solid #c8d2ca;
-  background: white;
+  border: 1px solid var(--border);
+  background: var(--field);
   padding: 0 14px;
   border-radius: 14px;
 }
@@ -88,7 +150,7 @@ input {
 }
 .search:focus-within,
 :focus-visible:not(.search input) {
-  outline: 2px solid #39755d;
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
 }
 nav {
@@ -100,8 +162,8 @@ nav button {
 }
 [aria-pressed="true"],
 button[aria-pressed="true"]:hover {
-  background: #173631;
-  color: white;
+  background: var(--selected);
+  color: var(--selected-text);
 }
 section {
   padding: 10px 0;
@@ -110,15 +172,15 @@ section {
 small {
   display: block;
   font-size: 12px;
-  color: #52665e;
+  color: var(--muted);
 }
 article {
-  border-top: 1px solid #dee4dd;
+  border-top: 1px solid var(--line);
   padding: 13px 0;
 }
 article button {
   font-size: 19px;
-  color: #586c63;
+  color: var(--icon);
 }
 a {
   flex: 1;
@@ -160,23 +222,23 @@ aside label {
   place-items: center;
   border-radius: 12px;
   flex: 0 0 min(160px, 34%);
-  background: #dfeacb;
+  background: var(--home);
   font-size: 22px;
   font-weight: 700;
 }
 .sidebar {
-  background: #e3e0fc;
+  background: var(--side);
 }
 .endscreen {
-  background: #ffdfc7;
+  background: var(--end);
 }
 .empty {
   text-align: center;
   padding: 45px 10px;
-  color: #52665e;
+  color: var(--muted);
 }
 .empty h2 {
-  color: #172f2d;
+  color: var(--text);
   font-size: 18px;
   margin: 0 0 6px;
 }
@@ -184,8 +246,8 @@ footer {
   margin-top: auto;
   position: sticky;
   bottom: 0;
-  background: #f7f8f4;
-  border-top: 1px solid #d3ddd4;
+  background: var(--page);
+  border-top: 1px solid var(--divider);
   padding: 12px 0;
   font-size: 13px;
 }
@@ -197,7 +259,7 @@ i {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #379966;
+  background: var(--active);
   margin-right: 7px;
 }
 .off {
@@ -205,17 +267,17 @@ i {
 }
 .danger,
 [role="alert"] {
-  color: #a52431;
+  color: var(--danger);
 }
 aside {
   margin: 24px 0;
   padding: 16px 0;
-  border-top: 1px solid #d3ddd4;
+  border-top: 1px solid var(--divider);
 }
 aside input {
   width: auto;
   height: auto;
-  accent-color: #173631;
+  accent-color: var(--selected);
 }
 summary {
   cursor: pointer;
@@ -229,10 +291,29 @@ textarea {
   width: 100%;
   margin: 12px 0;
   padding: 12px;
-  border: 1px solid #c8d2ca;
+  border: 1px solid var(--border);
   border-radius: 10px;
 }
 aside button {
-  background: #e5ebe4;
+  background: var(--hover);
   margin-right: 8px;
+}
+
+header select {
+  margin-left: auto;
+  padding: 6px 8px;
+  cursor: pointer;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+textarea {
+  background: var(--field);
+  color: var(--text);
+}
+input::placeholder {
+  color: var(--muted);
 }
