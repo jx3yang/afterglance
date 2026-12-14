@@ -1,4 +1,4 @@
-import { validateProfiles, videoId, type Profile } from '../profiles'
+import { validateProfiles, videoId, readCard, type Profile } from '../profiles'
 import { visible } from '../visibility'
 
 type Surface = Profile['surface']
@@ -56,6 +56,8 @@ function features(id: string, heading: boolean, long: boolean) {
         'description',
         'subtitle',
         'playlist',
+        'shelf',
+        'section',
         'creator',
         'avatar',
         'owner',
@@ -258,6 +260,21 @@ export function auditLayout(
   )
   if (!winner) return
   const current = rules.find((e) => same(e.profile, winner))
-  if (current?.views.length === 0 || current?.views.length === 3) return
+  if (current?.views.length === 0) return
+  // Layout consistency alone also describes repeated headers. Check that
+  // the proposed reader actually yields different titles across video IDs.
+  const labels = new Set<string>()
+  for (const [i, link] of samples.entries()) {
+    const proposal = proposals[i]
+    const id = videoId(link)
+    if (!proposal || !same(proposal, winner) || !id) continue
+    const card = readCard(link, id, surface, [winner])
+    if (card) labels.add(card.title.normalize('NFKC').toLowerCase())
+  }
+  if (labels.size < 2) {
+    if (current) report(winner, true)
+    return
+  }
+  if (current?.views.length === 3) return
   report(winner, false)
 }

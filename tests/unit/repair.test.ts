@@ -57,7 +57,11 @@ describe('local inference', () => {
     const samples = new Map(
       Array.from(
         { length: 5 },
-        (_, i) => [String(i), sample(i < 3 ? good : '', i)] as const,
+        (_, i) =>
+          [
+            String(i),
+            sample(i < 3 ? good.replace('Snow', 'Snow ' + i) : '', i),
+          ] as const,
       ),
     )
     auditLayout('home', samples, 5, [], report)
@@ -102,4 +106,15 @@ it('supports a single semantic class and excludes mixed metadata classes', () =>
   expect(
     infer(sample('<span class="channel title">Travel channel</span>'), 'home'),
   ).toBeUndefined()
+})
+
+it('does not learn a constant label even with a convincing title ID', () => {
+  const report = vi.fn()
+  const samples = new Map(
+    Array.from({ length: 5 }, (_, i) => [String(i), sample(good, i)] as const),
+  )
+  auditLayout('home', samples, 5, [], report)
+  expect(report).not.toHaveBeenCalled()
+  auditLayout('home', samples, 5, transition([], vote()), report)
+  expect(report).toHaveBeenCalledWith(profile, true)
 })

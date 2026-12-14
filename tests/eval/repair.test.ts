@@ -130,7 +130,9 @@ it("scores proposed repairs against labeled titles and cases requiring abstentio
       counts,
       failures,
     });
-    expect(counts.wrong).toBe(0);
+    expect(counts.falseRepair).toBe(0);
+  expect(counts.correct).toBeGreaterThanOrEqual(30);
+  expect(counts.wrong).toBe(0);
     expect(counts.correct + counts.missed + counts.wrong).toBe(
       positive.length * 3,
     );

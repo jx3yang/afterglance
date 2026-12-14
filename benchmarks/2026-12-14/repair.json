@@ -1,0 +1,48 @@
+{
+  "positiveTemplates": 12,
+  "negativeTemplates": 12,
+  "surfaces": [
+    "home",
+    "sidebar",
+    "endscreen"
+  ],
+  "counts": {
+    "correct": 30,
+    "missed": 6,
+    "wrong": 0,
+    "rejected": 36,
+    "falseRepair": 0
+  },
+  "failures": [
+    {
+      "surface": "home",
+      "markup": "<div id=\"caption\">TITLE</div>",
+      "result": "missed"
+    },
+    {
+      "surface": "home",
+      "markup": "<span class=\"yt3x\">TITLE</span>",
+      "result": "missed"
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<div id=\"caption\">TITLE</div>",
+      "result": "missed"
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<span class=\"yt3x\">TITLE</span>",
+      "result": "missed"
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<div id=\"caption\">TITLE</div>",
+      "result": "missed"
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<span class=\"yt3x\">TITLE</span>",
+      "result": "missed"
+    }
+  ]
+}
