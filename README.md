@@ -4,9 +4,13 @@
 
 Afterglance saves the YouTube recommendations you see so you can find them again, even if you never clicked and your feed has changed.
 
-**Local prototype v0.2.2** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
+**Local prototype v0.3.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 Use the theme selector in the popup or library to choose System (default), Light or Dark. Both views share the preference on this device.
+
+History retains 200 unique recommendations per surface (Home, Sidebar and End screen). New arrivals evict the oldest entry on that surface. There is no age limit. The library groups repeated video IDs.
+
+**Automatic capture repair** is enabled by default. When visible recommendations stop yielding titles, a small local classifier looks for a replacement field. Open Library to see progress, disable repair or forget learned rules. No model service or page upload is involved.
 
 ## Try the extension
 
@@ -18,6 +22,8 @@ Use the theme selector in the popup or library to choose System (default), Light
 A separate unpacked installation has its own history. The v1 importer requires the original extension identity and storage. Never test migration against your only copy of real history.
 
 ## Development
+
+Run `npm run bench` for the [reproducible headless performance suite](docs/benchmark.md). It compares capture on and off, then measures popup and search latency.
 
 For personalized testing, use the [one-time local sign-in guide](.agents/skills/afterglance-login/SKILL.md) or ask Codex to use `$afterglance-login`. The dedicated browser manages your session.
 
@@ -39,7 +45,7 @@ The browser test intercepts YouTube requests with synthetic fixtures. The packag
 ## Current limits
 
 - Exposure is estimated from geometry and foreground state. Occlusion and very short exposures can be missed. A synthetic one-frame regression is covered. Live coverage varies with the signed-out feed and player state. Check the latest report for each surface.
-- Layout diagnostics are local to a document. Manual validated profile replacement and one-step rollback work. There is no automated AI repair or remote profile service.
+- Local repair handles missing title fields in recognizable recommendation regions. It cannot recover an entirely new surface, a changed watch URL format or a plausible but wrong title. Manual profiles are still available.
 - The [English retrieval model and benchmark](docs/search.md) use in-memory vectors. The synthetic held-out abstention result is below the release target. This is an internal preview.
 - The architecture and roadmap describe future work. The current build uses esbuild, local IndexedDB records and in-memory title embeddings. The planned inference worker, remote repair and store deployment are pending.
 

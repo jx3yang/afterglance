@@ -1,3 +1,11 @@
+import {
+  auditLayout,
+  infer,
+  same,
+  watchRepairs,
+  type Evidence,
+  type Entry,
+} from './health/repair'
 import type { CaptureItem } from '../shared/types'
 import {
   cards,
@@ -16,9 +24,21 @@ const isHome = () => location.pathname === '/'
 export function startCapture(
   send: (items: CaptureItem[]) => void,
   health: (message: string) => void,
+  submit?: (e: Evidence) => void,
 ): () => void {
   let profiles: Profile[] = []
   let cardSelector = cards
+  let repairs: Entry[] = []
+  let enabled = false
+  let view = crypto.randomUUID()
+  let viewUrl = location.href
+  const submitted = new Set<string>()
+  function report(profile: Profile, failed: boolean) {
+    const key = JSON.stringify([profile, failed])
+    if (!submit || submitted.has(key) || submitted.size >= 12) return
+    submitted.add(key)
+    submit({ profile, view, failed })
+  }
   let route = 0
   let outgoingHome = isHome()
   let stopped = false
@@ -32,6 +52,11 @@ export function startCapture(
 
   function inspect(links: Iterable<HTMLAnchorElement>, audit = false) {
     if (stopped || document.visibilityState !== 'visible') return
+    const baseline = new Set<string>()
+    const misses = new Map<
+      CaptureItem['surface'],
+      Map<string, HTMLAnchorElement>
+    >()
     const batch: CaptureItem[] = []
     const counts = new Map<CaptureItem['surface'], Map<string, boolean>>()
     for (const link of links) {
@@ -40,7 +65,30 @@ export function startCapture(
       const id = videoId(link)
       const key = surface + '/' + id
       if (!id || (!audit && seen.has(key)) || !visible(link)) continue
-      const data = readCard(link, id, surface, profiles)
+      let data = readCard(link, id, surface, profiles)
+      if (audit && data) baseline.add(key)
+      if (!data && enabled) {
+        if (audit) {
+          const group =
+            misses.get(surface) ?? new Map<string, HTMLAnchorElement>()
+          group.set(id, link)
+          misses.set(surface, group)
+        }
+        // A stored hint can only fill a gap. Recheck evidence on each card.
+        const active = repairs.filter(
+          (e) =>
+            e.profile.surface === surface &&
+            e.views.length === 3 &&
+            e.expires > Date.now() &&
+            link.closest(e.profile.cardTag),
+        )
+        if (active.length) {
+          const candidate = infer(link, surface)
+          if (candidate && active.some((e) => same(e.profile, candidate))) {
+            data = readCard(link, id, surface, [candidate])
+          }
+        }
+      }
       if (audit) {
         const matches = counts.get(surface) ?? new Map<string, boolean>()
         matches.set(id, !!data || !!matches.get(id))
@@ -53,6 +101,14 @@ export function startCapture(
     }
     for (let i = 0; i < batch.length; i += 32) send(batch.slice(i, i + 32))
     for (const [surface, links] of counts) {
+      const missing = misses.get(surface)
+      if (missing) {
+        // Another anchor may already provide a working built-in title.
+        for (const id of missing.keys())
+          if (baseline.has(surface + '/' + id)) missing.delete(id)
+        if (missing.size)
+          auditLayout(surface, missing, links.size, repairs, report)
+      }
       diagnostics(
         surface,
         route,
@@ -159,6 +215,13 @@ export function startCapture(
   function finish() {
     outgoingHome = isHome()
     route++
+    if (viewUrl !== location.href) {
+      viewUrl = location.href
+      view = crypto.randomUUID()
+      submitted.clear()
+    }
+    window.clearTimeout(timer)
+    timer = undefined
     seen.clear()
     scan()
   }
@@ -190,12 +253,40 @@ export function startCapture(
     ],
   })
   scan()
+  function updateSelector() {
+    cardSelector = [
+      cards,
+      ...profiles.map((p) => p.cardTag),
+      ...repairs
+        .filter((e) => e.views.length === 3)
+        .map((e) => e.profile.cardTag),
+    ].join(',')
+  }
   const unwatch = watchProfiles((value) => {
     profiles = value
-    cardSelector = [cards, ...value.map((p) => p.cardTag)].join(',')
+    updateSelector()
     if (value.length) scan()
   })
+  const unwatchRepairs = submit
+    ? watchRepairs((list, on) => {
+        if (stopped) return
+        const wasActive = repairs.filter((e) => e.views.length === 3)
+        enabled = on
+        repairs = on ? list : []
+        updateSelector()
+        if (
+          repairs.some(
+            (e) =>
+              e.views.length === 3 &&
+              !wasActive.some((a) => same(a.profile, e.profile)),
+          )
+        )
+          scan()
+        else if (on) auditLater()
+      })
+    : () => {}
   return () => {
+    unwatchRepairs()
     stopped = true
     listeners.abort()
     window.clearTimeout(timer)

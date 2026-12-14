@@ -198,6 +198,82 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   await ui.getByText("Previous profiles restored.").waitFor();
   assert.equal(await profiles.inputValue(), "[]");
   check("live profile replacement and rollback, semantic toggle");
+  // A new layout has a standalone title next to an empty thumbnail link.
+  // The initial two samples must never enter the history, even after promotion.
+  async function layout(n, broken = false) {
+    await page.bringToFront();
+    await page.evaluate(
+      ({ n, broken }) => {
+        const grid = document.querySelector("ytd-rich-grid-renderer");
+        grid.innerHTML = Array.from(
+          { length: 5 },
+          (_, i) =>
+            '<yt-future-card style="display:block"><a href="/watch?v=' +
+            String.fromCharCode(75 + n).repeat(10) +
+            String.fromCharCode(65 + i) +
+            '" style="display:block;height:20px"></a>' +
+            '<span id="' +
+            (broken ? "creator-name" : "new-headline") +
+            '">Recovered story ' +
+            n +
+            "-" +
+            i +
+            "</span></yt-future-card>",
+        ).join("");
+        history.pushState({}, "", "/?view=" + n);
+        document.dispatchEvent(new Event("yt-navigate-finish"));
+      },
+      { n, broken },
+    );
+  }
+  await layout(1);
+  await ui.getByText(/Checking 1\/3/).waitFor();
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("yt-navigate-finish")),
+  );
+  await page.waitForTimeout(1100);
+  assert.equal(await row("Recovered story").count(), 0);
+  await layout(2);
+  await ui.getByText(/Checking 2\/3/).waitFor();
+  assert.equal(await row("Recovered story").count(), 0);
+  await layout(3);
+  await ui
+    .locator(".repairs")
+    .getByText(/Active/)
+    .waitFor();
+  await row("Recovered story 3-4").waitFor();
+  assert.equal(await row("Recovered story").count(), 5);
+  await ui.reload();
+  await ui
+    .locator(".repairs")
+    .getByText(/Active/)
+    .waitFor();
+  await ui.locator(".repairs").scrollIntoViewIfNeeded();
+  await snap(ui, "08-local-repair");
+  await page.goto("https://www.youtube.com/");
+  await layout(4);
+  await row("Recovered story 4-4").waitFor();
+  const repairToggle = ui.getByRole("checkbox", {
+    name: "Automatic capture repair",
+  });
+  await repairToggle.uncheck();
+  await ui
+    .locator(".repairs")
+    .getByText(/Disabled/)
+    .waitFor();
+  await layout(5);
+  await page.waitForTimeout(1100);
+  assert.equal(await row("Recovered story 5").count(), 0);
+  await repairToggle.check();
+  await row("Recovered story 5-0").waitFor();
+  await layout(6, true);
+  await ui.getByText(/Rolled back/).waitFor();
+  assert.equal(await row("Recovered story 6").count(), 0);
+  await ui.getByText("Forget learned rules").click();
+  await ui.locator(".repairs").waitFor({ state: "detached" });
+  check(
+    "Three-view shadow validation, activation, persistence, disable, rollback and reset",
+  );
   await ui.getByText("Clear history").click();
   await ui.getByText("Delete all", { exact: true }).click();
   await ui.getByText("Your library is empty").waitFor();

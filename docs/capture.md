@@ -10,19 +10,17 @@ A viewer clicks A, notices B while the old grid is still visible, then presses B
 4. On capture-phase pointerdown and click (including keyboard activation), check the bounded set of nearby cards synchronously for current visibility and flush without blocking navigation. Keep observing outgoing containers through the transition. Check changed cards while the old grid remains connected, even after the URL changes. Track the incoming grid separately. Retire outgoing observers when their containers disappear or are repurposed. Flush known snapshots on pagehide as a last resort.
 5. Accept delayed batches under their original surface subject to pause and deletion fences. Preserve observation order when delivery is reversed. A late old batch must never evict newer items. A destroyed tab can lose unacknowledged events. Measure this in the navigation tests.
 
-## Repair path outside capture
+## Automatic repair in v0.3.0
 
-**Detect locally.** A separate coarse probe counts plausible visible YouTube video links inside recommendation regions. Compare its count with validated cards per surface. Start with at least five plausible links and under 40% coverage across three distinct settled views of the same layout. Exclude loading, consent, empty and hidden states. Treat small end screens separately using repeated active-player end states with visible links. A changed fingerprint alone never triggers a request. If both probes fail, expose a manual diagnostic and rely on fixture and live checks.
+1. Count visible, distinct watch links in recognized regions at a throttled 900 ms audit. Normal extraction and manual overrides have priority. A surface qualifies when fewer than 40% parse and at least five links are visible (two on end screens).
+2. Inspect up to 20 missed cards. Look up to five ancestors for a YouTube custom element. Reject mixed video identities, hidden or ambiguous fields and oversized structures. The local Bernoulli naive Bayes classifier in `src/capture/health/repair.ts` fits 24 synthetic examples using field name tokens, heading semantics, metadata indicators and a text length flag. Require a positive likelihood ratio above five and a unique visible field. These conservative starter thresholds have no measured real-world accuracy yet.
+3. At least 80% of sampled misses must agree on the same surface, card tag and title ID or class. Each distinct page load or URL-changing YouTube navigation contributes at most one vote per rule. The worker serializes updates across tabs and saves up to 12 rules in chrome.storage.local. Records contain structural hints, random view markers and expiration times. The classifier does not send requests or store sample text, links or page HTML.
+4. Two pending votes cannot create history. The third promotes the rule and triggers a fresh visibility scan in open tabs. Earlier missed cards are never backfilled. Every future card must independently pass the field checks, even with a saved rule.
+5. If a qualifying audit finds no support among matching cards, retire the rule for 24 hours and fall back to the normal adapters. Pending evidence expires after 24 hours without another vote, active rules after 30 days. Disabling repair leaves manual profiles intact. Forget learned rules clears the local rule list. Disable repair before forgetting to prevent relearning.
 
-**Recover locally first.** Try bundled alternatives and the last known good profile immediately. Continue saving only unambiguous visible cards. If confidence remains low, show a surface-specific warning. Never import a response list to fill gaps.
+This targets missing metadata. It cannot verify semantic correctness of arbitrary text, infer new site-wide navigation logic or recover an unknown recommendation region. The alert badge still uses per-document diagnostics. Test failures with synthetic markup and compare live coverage separately.
 
-**Store profiles as data.** Use extension-owned local storage keyed by surface, adapter schema version and structural fingerprint. Keep bundled defaults plus candidate, active and previous versions, expiry, failure counters and next eligible retry. Example candidate for illustrative markup:
-
-```json
-{"schema":1,"surface":"home","cardTag":"ytd-rich-item-renderer","titleId":"video-title","linkKind":"watch"}
-```
-
-Bundled code owns traversal, visibility checks, permitted fields, URL validation and writes. Restrict tokens to validated tag or ID names in fixed slots. Reject arbitrary selectors, paths with operations, scripts, expressions, URLs and unknown fields. Keep the last good profile on any error. New traversal behavior needs an extension release.
+## Possible future service
 
 **Optional AI proposal.** Start with a developer tool using sanitized fixtures. For a later opt-in service, require explicit consent and persistent failure after local recovery. Send only a bounded structure sketch of allowlisted tag categories, parent relationships, field-presence flags and coarse counts. Replace text, IDs and attribute values with local candidate numbers. Map proposed numbers back to tokens locally. Never send HTML, titles, video IDs, URLs, cookies, screenshots or history. Use a single in-flight request across tabs, cache results per layout, and start with one attempt per layout per 24 hours and three total per installation per day. Persist limits across restarts, back off on failures and stop when paused or disabled. Cache proposals on the service by canonical sketch and schema before invoking a model. No model call per page.
 

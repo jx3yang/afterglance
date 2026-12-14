@@ -1,6 +1,6 @@
 {
   "name": "afterglance",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,8 @@
     "verify": "npm run e2e",
     "verify:live": "npm run build && node tests/e2e/live.mjs",
     "verify:personal": "node tests/e2e/personal.mjs",
-    "login:personal": "node scripts/login-personal.mjs"
+    "login:personal": "node scripts/login-personal.mjs",
+    "bench": "npm run build && node tests/bench/run.mjs"
   },
   "dependencies": {
     "idb": "^8.0.3",

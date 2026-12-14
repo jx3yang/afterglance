@@ -1,13 +1,15 @@
 import type { CaptureItem } from '../../shared/types'
 
 type Surface = CaptureItem['surface']
-export interface Profile {
+export type Profile = {
   schema: 1
   surface: Surface
   cardTag: string
-  titleId: string
   linkKind: 'watch'
-}
+} & (
+  | { titleId: string; titleClass?: never }
+  | { titleClass: string; titleId?: never }
+)
 
 // Data-only hints can select a named field in one custom element. They
 // cannot change URL parsing, visibility, surface boundaries or messaging.
@@ -23,8 +25,8 @@ export function validateProfiles(input: unknown): Profile[] {
       p.linkKind === 'watch' &&
       typeof p.cardTag === 'string' &&
       /^yt[a-z]*-[a-z0-9-]{1,60}$/.test(p.cardTag) &&
-      typeof p.titleId === 'string' &&
-      /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(p.titleId),
+      typeof (p.titleId ?? p.titleClass) === 'string' &&
+      /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(p.titleId ?? p.titleClass),
   )
 }
 
@@ -122,7 +124,9 @@ export function readCard(
   for (const p of profiles) {
     if (p.surface !== surface) continue
     const parent = link.closest(p.cardTag)
-    const title = parent?.querySelector('#' + p.titleId)
+    const title = parent?.querySelector(
+      p.titleId ? '#' + p.titleId : '.' + p.titleClass,
+    )
     if (!parent || !title) continue
     card = parent
     field = title

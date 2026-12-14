@@ -1,3 +1,4 @@
+import { transition, type Evidence } from "../capture/health/repair";
 import * as db from "../storage";
 import type { CaptureItem } from "../shared/types";
 const legacy = "rec-saver-contents-key";
@@ -42,6 +43,23 @@ async function notify() {
     ),
   );
 }
+let queue = Promise.resolve();
+function recordRepair(evidence: Evidence, generation: number) {
+  const op = queue.then(async () => {
+    const state = await db.state();
+    if (state.paused || state.generation !== generation) return;
+    const { autoRepair, layoutRepairs } = await chrome.storage.local.get([
+      "autoRepair",
+      "layoutRepairs",
+    ]);
+    if (autoRepair === false) return;
+    const next = transition(layoutRepairs, evidence);
+    if (JSON.stringify(next) !== JSON.stringify(layoutRepairs ?? []))
+      await chrome.storage.local.set({ layoutRepairs: next });
+  });
+  queue = op.catch(() => {});
+  return op;
+}
 async function handle(m: any, s: chrome.runtime.MessageSender) {
   if (s.id !== chrome.runtime.id) throw Error("Invalid sender");
   const warning = await (ready ??= init().catch((e) => {
@@ -49,6 +67,10 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
     throw e;
   }));
   if (s.url?.startsWith(yt) && s.frameId === 0) {
+    if (m.type === "repair") {
+      await recordRepair(m.evidence, m.generation);
+      return true;
+    }
     if (m.type === "state") return db.state();
     if (
       m.type === "save" &&

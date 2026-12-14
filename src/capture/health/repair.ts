@@ -1,0 +1,263 @@
+import { validateProfiles, videoId, type Profile } from '../profiles'
+import { visible } from '../visibility'
+
+type Surface = Profile['surface']
+export type Entry = { profile: Profile; views: string[]; expires: number }
+export type Evidence = { profile: Profile; view: string; failed: boolean }
+const day = 86400000
+
+// Bernoulli naive Bayes trained on synthetic DOM field labels. No page text
+// goes into training or storage. Features are title tokens, heading semantics,
+// metadata tokens and a plausible multiword/long display value.
+const examples = [
+  ['title', false, true],
+  ['headline', true, true],
+  ['video-name', false, true],
+  ['title', true, false],
+  ['heading', true, true],
+  ['label', true, true],
+  ['video-title', false, true],
+  ['headline', false, true],
+  ['heading', true, false],
+  ['name', true, true],
+  ['title', true, true],
+  ['title', false, false],
+  ['channel-title', false, true],
+  ['author', false, true],
+  ['duration', false, false],
+  ['views', false, false],
+  ['channel-name', true, true],
+  ['menu', false, false],
+  ['description', false, true],
+  ['subtitle', false, true],
+  ['date', false, false],
+  ['channel', false, false],
+  ['label', false, true],
+  ['badge', false, false],
+] as const
+function features(id: string, heading: boolean, long: boolean) {
+  const tokens = id
+    .replace(/([a-z])([A-Z])/g, '$1-$2')
+    .toLowerCase()
+    .split(/[-_]/)
+  return [
+    tokens.some((t) => ['title', 'heading', 'headline'].includes(t)) ||
+      tokens.join('-') === 'video-name',
+    heading,
+    tokens.some((t) =>
+      [
+        'channel',
+        'author',
+        'duration',
+        'date',
+        'views',
+        'badge',
+        'menu',
+        'description',
+        'subtitle',
+        'playlist',
+        'creator',
+        'avatar',
+        'owner',
+        'sponsor',
+        'ad',
+      ].includes(t),
+    ),
+    long,
+  ]
+}
+function fit(rows: (typeof examples)[number][]) {
+  const data = rows.map(([id, h, l]) => features(id, h, l))
+  return data[0].map(
+    (_, i) => (1 + data.filter((r) => r[i]).length) / (2 + data.length),
+  )
+}
+const positive = fit(examples.slice(0, 12)),
+  negative = fit(examples.slice(12))
+function likelyTitle(field: Element, token: string) {
+  const text = field.textContent?.trim() ?? ''
+  const bits = features(
+    token,
+    field.matches('[role="heading"],h1,h2,h3,h4,h5,h6'),
+    text.length >= 8,
+  )
+  if (
+    bits[2] ||
+    (!bits[0] && !bits[1]) ||
+    text.length > 500 ||
+    !/[\p{L}]/u.test(text)
+  )
+    return false
+  const likelihood = (p: number[]) =>
+    p.reduce((v, x, i) => v * (bits[i] ? x : 1 - x), 1)
+  return likelihood(positive) > 5 * likelihood(negative)
+}
+
+export function infer(
+  link: HTMLAnchorElement,
+  surface: Surface,
+): Profile | undefined {
+  const id = videoId(link)
+  if (!id || !visible(link)) return
+  let card = link.parentElement
+  for (let depth = 0; card && depth < 5; depth++, card = card.parentElement) {
+    if (!/^yt[a-z]*-[a-z0-9-]{1,60}$/.test(card.localName)) continue
+    const links = card.querySelectorAll<HTMLAnchorElement>('a[href*="watch"]')
+    if (links.length > 4 || Array.from(links).some((a) => videoId(a) !== id))
+      return
+    const fields = card.querySelectorAll('[id],[class]')
+    if (fields.length > 80) return
+    const choices = []
+    for (const field of fields) {
+      if (
+        field.closest(
+          'button,[role="button"],nav,[hidden],a[href]:not([href*="watch"])',
+        )
+      )
+        continue
+      if (field.querySelector('a,button,input,textarea')) continue
+      const names = [field.id, ...field.classList].filter(Boolean)
+      if (names.some((token) => features(token, false, false)[2])) continue
+      const token = names.find((t) => likelyTitle(field, t))
+      if (!token || !visible(field)) continue
+      if (
+        field.getAttribute('title') &&
+        field.getAttribute('title')?.trim() !== field.textContent?.trim()
+      )
+        return
+      if (
+        token.includes(id) ||
+        card.localName.includes(id) ||
+        /\d{5}/.test(token + card.localName)
+      )
+        return
+      const byId = token === field.id
+      if (
+        Array.from(fields).filter((f) =>
+          byId ? f.id === token : f.classList.contains(token),
+        ).length !== 1
+      )
+        return
+      choices.push(byId ? { titleId: token } : { titleClass: token })
+    }
+    if (!choices.length) continue
+    if (choices.length !== 1) return
+    return validateProfiles([
+      {
+        schema: 1,
+        surface,
+        cardTag: card.localName,
+        ...choices[0],
+        linkKind: 'watch',
+      },
+    ])[0]
+  }
+}
+
+export const same = (a: Profile, b: Profile) =>
+  a.surface === b.surface &&
+  a.cardTag === b.cardTag &&
+  a.titleId === b.titleId &&
+  a.titleClass === b.titleClass
+export function entries(raw: unknown, now = Date.now()): Entry[] {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .slice(0, 12)
+    .filter(
+      (e) =>
+        e &&
+        validateProfiles([e.profile]).length &&
+        Number.isFinite(e.expires) &&
+        e.expires > now &&
+        Array.isArray(e.views) &&
+        e.views.length <= 3 &&
+        e.views.every(
+          (v: unknown) => typeof v === 'string' && /^[a-f0-9-]{36}$/.test(v),
+        ),
+    )
+}
+
+// Empty views mark a rejected layout in cooldown. The original adapters
+// and manual profiles remain available throughout validation and rollback.
+export function transition(raw: unknown, event: Evidence, now = Date.now()) {
+  const list = entries(raw, now)
+  const { profile, view, failed } = event
+  if (
+    !validateProfiles([profile]).length ||
+    typeof view !== 'string' ||
+    !/^[a-f0-9-]{36}$/.test(view) ||
+    typeof failed !== 'boolean'
+  )
+    throw Error('Invalid repair evidence')
+  const prior = list.find((e) => same(e.profile, profile))
+  if (prior?.views.length === 0) return list
+  if (failed && !prior) return list
+  if (!failed && (prior?.views.includes(view) || prior?.views.length === 3))
+    return list
+  const views = failed ? [] : [...(prior?.views ?? []), view]
+  return [
+    { profile, views, expires: now + (views.length === 3 ? 30 : 1) * day },
+    ...list.filter((e) => !same(e.profile, profile)),
+  ].slice(0, 12)
+}
+
+export function watchRepairs(
+  apply: (rules: Entry[], enabled: boolean) => void,
+) {
+  if (typeof chrome === 'undefined' || !chrome.storage?.local) return () => {}
+  let epoch = 0
+  const local = chrome.storage.local
+  function read() {
+    const current = ++epoch
+    void local
+      .get(['layoutRepairs', 'autoRepair'])
+      .then((data) => {
+        if (epoch === current)
+          apply(entries(data.layoutRepairs), data.autoRepair !== false)
+      })
+      .catch(() => {})
+  }
+  function changed(changes: Record<string, unknown>) {
+    if (changes.layoutRepairs || changes.autoRepair) read()
+  }
+  local.onChanged.addListener(changed)
+  read()
+  return () => {
+    epoch++
+    local.onChanged.removeListener(changed)
+  }
+}
+
+export function auditLayout(
+  surface: Surface,
+  missing: Map<string, HTMLAnchorElement>,
+  total: number,
+  rules: Entry[],
+  report: (profile: Profile, failed: boolean) => void,
+) {
+  if (total < (surface === 'endscreen' ? 2 : 5) || missing.size / total <= 0.6)
+    return
+  const samples = [...missing.values()].slice(0, 20)
+  const proposals = samples.map((link) => infer(link, surface))
+  for (const { profile, views } of rules) {
+    if (profile.surface !== surface || !views.length) continue
+    const relevant = samples
+      .map((l, i) => (l.closest(profile.cardTag) ? i : -1))
+      .filter((i) => i >= 0)
+    if (
+      relevant.length > 0 &&
+      relevant.every((i) => !proposals[i] || !same(proposals[i]!, profile))
+    )
+      report(profile, true)
+  }
+  const winner = proposals.find(
+    (p) =>
+      p &&
+      proposals.filter((q) => q && same(q, p)).length >=
+        Math.ceil(samples.length * 0.8),
+  )
+  if (!winner) return
+  const current = rules.find((e) => same(e.profile, winner))
+  if (current?.views.length === 0 || current?.views.length === 3) return
+  report(winner, false)
+}

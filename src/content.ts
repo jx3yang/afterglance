@@ -36,7 +36,11 @@ function configure(config: { generation: number; paused: boolean }) {
     stop = undefined;
     return;
   }
-  stop ??= startCapture(send, health);
+  stop ??= startCapture(send, health, (evidence) => {
+    void request({ type: "repair", evidence, generation }).catch(() =>
+      health("Unable to store capture repair."),
+    );
+  });
 }
 chrome.runtime.onMessage.addListener((m) => {
   if (m.type === "config") configure(m.config);

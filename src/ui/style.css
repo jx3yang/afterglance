@@ -317,3 +317,19 @@ textarea {
 input::placeholder {
   color: var(--muted);
 }
+.repairs {
+  margin-top: 12px;
+  padding: 12px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.repairs ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.repairs li {
+  margin-bottom: 10px;
+}

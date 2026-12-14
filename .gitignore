@@ -35,3 +35,6 @@ artifacts/
 *.safetensors
 __pycache__/
 .DS_Store
+
+# Local optional benchmark tools
+.bench-runtime/
