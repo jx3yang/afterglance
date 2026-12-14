@@ -4,7 +4,7 @@
 
 A user remembers “the train through the mountains next to a video yesterday.” They open the popup and type that phrase. Interpret “yesterday” in the local timezone and offer Sidebar as a removable filter for “next to a video.” Search the remaining words against saved titles and channel names. A result titled “Crossing the Alps by Rail” can match even without shared keywords. This example is synthetic.
 
-    RecSaver                              Open library ↗
+    Afterglance                              Open library ↗
     [ Search your recommendations…                      ]
     [ Yesterday × ] [ Sidebar × ]              Clear filters
     -----------------------------------------------------

@@ -21,6 +21,8 @@ DOM snapshots strip scripts, styles, embedded documents and most attributes. The
 
 ## Optional signed-in Home check
 
-For first-time setup, reauthentication and sign-out, follow the [RecSaver login skill](../.agents/skills/recsaver-login/SKILL.md) manually or invoke `$recsaver-login`.
+For first-time setup, reauthentication and sign-out, follow the [Afterglance login skill](../.agents/skills/afterglance-login/SKILL.md) manually or invoke `$afterglance-login`.
 
-Run `npm run verify:personal` locally with an existing trusted build in dist and the dedicated browser window closed. This check runs headlessly by default. Use `npm run verify:personal -- --headed` for a visible window. It uses the existing Chrome profile at ~/.local/share/recsaver-browser. It checks the account avatar and compares visible Home IDs to recent history. It reports counts only and creates no snapshots or authentication exports. Chrome retains session data and RecSaver retains local recommendations. Keep this profile private and outside CI. If Google requests sign-in, complete it manually in the dedicated browser. Sign out there to end the session.
+Run `npm run verify:personal` locally with an existing trusted build in dist and the dedicated browser window closed. This check runs headlessly by default. Use `npm run verify:personal -- --headed` for a visible window. It uses the existing Chrome profile at ~/.local/share/recsaver-browser. It checks the account avatar and compares visible Home IDs to recent history. It reports counts only and creates no snapshots or authentication exports. Chrome retains session data and Afterglance retains local recommendations. Keep this profile private and outside CI. If Google requests sign-in, complete it manually in the dedicated browser. Sign out there to end the session.
+
+The profile directory keeps its original name so existing Afterglance testers can reuse their YouTube sessions. Keep the unpacked extension at its existing path to preserve its local identity.

@@ -1,15 +1,15 @@
 ---
-name: recsaver-login
-description: Guide a user through one-time local YouTube sign-in for RecSaver, reuse the dedicated browser session for a counts-only Home check, or help them reauthenticate or sign out. Use only for explicitly requested personalized testing or setup. Ordinary fixture and public tests stay signed out.
+name: afterglance-login
+description: Guide a user through one-time local YouTube sign-in for Afterglance, reuse the dedicated browser session for a counts-only Home check, or help them reauthenticate or sign out. Use only for explicitly requested personalized testing or setup. Ordinary fixture and public tests stay signed out.
 ---
 
-# RecSaver local sign-in
+# Afterglance local sign-in
 
-Run from the RecSaver project root on a trusted Linux desktop or WSL with GUI support, using the same non-root OS account each time. Prefer a dedicated test Google account. The user must be able to see and control the sign-in window.
+Run from the Afterglance project root on a trusted Linux desktop or WSL with GUI support, using the same non-root OS account each time. Prefer a dedicated test Google account. The user must be able to see and control the sign-in window.
 
 ## With an AI assistant
 
-Ask the assistant to “Use $recsaver-login to set up my local YouTube session and check RecSaver Home.”
+Ask the assistant to “Use $afterglance-login to set up my local YouTube session and check Afterglance Home.”
 
 The assistant runs the commands below. If the profile exists and the user requested verification, try the counts-only check first. For initial setup or reauthentication, launch the visible browser, hand control to the user and wait for them to close it. Don't automate sign-in, inspect the login page, or capture its screen, logs or DOM. Never request or handle passwords, codes, passkeys, recovery data or session exports. If no local GUI is available, have the user run the sign-in step on the test machine. Do not transfer a profile between machines.
 
@@ -43,7 +43,7 @@ Repeat step 4 on future runs. Rebuild after code changes. Google can expire the 
 
 ## Protect and retire the session
 
-Chrome manages sign-in state in `~/.local/share/recsaver-browser` outside the project. RecSaver also stores local recommendation history in that profile. Treat the directory as sensitive. Mode 0700 limits other local users, but processes running as you may still access it. Never commit, upload, back up to shared storage or export its contents. Keep personalized runs out of CI and disable debug logging, tracing and screenshots. Use `npm run verify` for synthetic evidence and `npm run verify:live` for public tests.
+Chrome manages sign-in state in `~/.local/share/recsaver-browser` outside the project. Afterglance also stores local recommendation history in that profile. Treat the directory as sensitive. Mode 0700 limits other local users, but processes running as you may still access it. Never commit, upload, back up to shared storage or export its contents. Keep personalized runs out of CI and disable debug logging, tracing and screenshots. Use `npm run verify` for synthetic evidence and `npm run verify:live` for public tests.
 
 - **Profile busy** — Close the test browser normally, then retry. Leave lock files intact.
 - **Missing avatar or expired session** — Reopen with `npm run login:personal` and check the account manually. If Google refuses sign-in, stop and use signed-out tests. Keep browser security protections enabled.

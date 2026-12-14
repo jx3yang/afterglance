@@ -1,4 +1,4 @@
-name: Verify RecSaver
+name: Verify Afterglance
 on: [push, pull_request]
 permissions:
   contents: read
@@ -25,5 +25,5 @@ jobs:
       - run: npm run package
       - uses: actions/upload-artifact@v4
         with:
-          name: recsaver-preview
-          path: recsaver-*.zip
+          name: afterglance-preview
+          path: afterglance-*.zip

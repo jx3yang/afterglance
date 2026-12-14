@@ -1,0 +1,4 @@
+interface:
+  display_name: "Afterglance Login"
+  short_description: "Set up and reuse a private YouTube test session"
+  default_prompt: "Use $afterglance-login to help me sign in and verify my Afterglance Home feed locally."

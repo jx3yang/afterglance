@@ -13,7 +13,7 @@ for (const entry of await readdir("dist", {
 }
 const manifest = JSON.parse(files["manifest.json"]);
 const zip = zipSync(files);
-const name = "recsaver-" + manifest.version + ".zip";
+const name = "afterglance-" + manifest.version + ".zip";
 await writeFile(name, zip);
 console.log(
   name,

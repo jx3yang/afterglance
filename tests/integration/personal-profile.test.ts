@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { personalProfile } from "../../scripts/personal-profile.mjs";
 
 test("personal profile is private, reusable and rejected in CI or via symlink", async () => {
-  const home = await mkdtemp(join(tmpdir(), "recsaver-profile-"));
+  const home = await mkdtemp(join(tmpdir(), "afterglance-profile-"));
   try {
     vi.stubEnv("HOME", home);
     for (const key of ["CI", "DEBUG", "PWDEBUG"]) vi.stubEnv(key, undefined);

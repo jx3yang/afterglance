@@ -66,7 +66,7 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
       await chrome.action.setBadgeText({ tabId, text: m.message ? "!" : "" });
       await chrome.action.setTitle({
         tabId,
-        title: m.message.slice(0, 180) || "RecSaver",
+        title: m.message.slice(0, 180) || "Afterglance",
       });
       return true;
     }
@@ -114,7 +114,7 @@ chrome.runtime.onMessage.addListener((m, s, reply) => {
     () =>
       reply({
         error:
-          "RecSaver could not complete this request. Check local storage and retry.",
+          "Afterglance could not complete this request. Check local storage and retry.",
       }),
   );
   return true;

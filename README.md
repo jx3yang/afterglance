@@ -1,6 +1,8 @@
-# RecSaver Next
+# Afterglance
 
-Find the YouTube video you remember seeing, even if you never clicked it.
+**Find what caught your eye.**
+
+Afterglance saves the YouTube recommendations you see so you can find them again, even if you never clicked and your feed has changed.
 
 **Local prototype v0.2.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required.
 
@@ -8,14 +10,14 @@ Find the YouTube video you remember seeing, even if you never clicked it.
 
 1. Open chrome://extensions in a separate Chrome test profile and enable Developer mode.
 2. Choose Load unpacked and select the dist directory. If using the ZIP, extract it first and choose the folder containing manifest.json.
-3. Refresh YouTube tabs, browse Home, click a video, and open RecSaver from the extensions menu. Check Recent before going back. Try a phrase such as “mountain train” or filter by “sidebar yesterday”.
+3. Refresh YouTube tabs, browse Home, click a video, and open Afterglance from the extensions menu. Check Recent before going back. Try a phrase such as “mountain train” or filter by “sidebar yesterday”.
 4. Open Library for the semantic search toggle and advanced capture profile controls. Pause before clearing if you want the library to stay empty.
 
 A separate unpacked installation has its own history. The v1 importer requires the original extension identity and storage. Never test migration against your only copy of real history.
 
 ## Development
 
-For personalized testing, use the [one-time local sign-in guide](.agents/skills/recsaver-login/SKILL.md) or ask Codex to use `$recsaver-login`. The dedicated browser manages your session.
+For personalized testing, use the [one-time local sign-in guide](.agents/skills/afterglance-login/SKILL.md) or ask Codex to use `$afterglance-login`. The dedicated browser manages your session.
 
 [Browser verification guide](docs/browser-verification.md) · Run `npm run verify` for simulated feeds and `npm run verify:live` for signed-out YouTube. Open the generated HTML reports under `artifacts/browser/` to review screenshots and DOM snapshots.
 
@@ -43,7 +45,7 @@ The browser test intercepts YouTube requests with synthetic fixtures. The packag
 
 [Open the HTML overview](docs/overview.html) · [View the SVG](docs/overview.svg)
 
-![RecSaver local capture and search architecture](docs/overview.svg)
+![Afterglance local capture and search architecture](docs/overview.svg)
 
 Keyword matches appear immediately. Semantic search adds related results when ready. Both paths use saved recommendations only. Pause stops new capture. Clear removes history and derived vectors.
 

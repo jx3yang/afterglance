@@ -115,7 +115,7 @@ function App() {
             <path d="M9 7h14v19l-7-5-7 5z" fill="#173631" />
             <path d="M14 11v7l6-3.5z" fill="#bafa73" />
           </svg>
-          RecSaver
+          Afterglance
         </strong>
         {popup ? (
           <button onClick={() => chrome.runtime.openOptionsPage()}>
