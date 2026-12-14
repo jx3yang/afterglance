@@ -4,6 +4,14 @@ The popup and library use a common search function. Source and date constraints 
 
 Text search checks titles and channels. Exact matches and 60% term coverage qualify directly. Semantic search compares the query with titles, omitting common English words and deduplicating title tokens. For two to eight content words it combines whole-title cosine with each query word’s best match in the title. Words that recur across different videos have less influence. Short queries need evidence for both words. Longer descriptions can qualify with partial word coverage and strong overall similarity. Single words and queries above eight content words use a cosine cutoff of 0.32. Exact and phrase bonuses keep literal matches prominent. Repeats are resolved by score and recency.
 
+## Check semantic search in Chrome
+
+Open Afterglance Library and enable **Semantic search on this device**. The status **On-device search** means the model loaded. Hover over it after searching to see how many unique matches the model added. A zero count can still mean the model reordered keyword matches. If a model file fails to load, **Model unavailable · keywords** appears and text search continues.
+
+In the Library tab open Developer Tools, choose Console, enable Info messages and filter for `[Afterglance]`. Reload to see model loading time. Search logs show the mode, input record count, unique matches, additional semantic matches (`semanticOnly`) and elapsed milliseconds. The modes `aligned` and `cosine` use the model. The other modes are `keyword` and `browse`. The extension logs no query text, titles, IDs or URLs and does not store or transmit these diagnostics.
+
+With the same history and filters, `video game`, `video games` and `videogames` use the same terms and ranking. This normalization is specific to game variants. Run `npm run e2e` to compare both search modes in the popup and Library against synthetic recommendations, including a missing model file.
+
 ## Local model
 
 The packaged [static-retrieval-mrl-en-v1 model](https://huggingface.co/sentence-transformers/static-retrieval-mrl-en-v1/tree/f60985c706f192d45d218078e49e5a8b6f15283a/0_StaticEmbedding) uses a WordPiece vocabulary and static English token vectors. See public/model/NOTICE.txt and LICENSE.txt. The conversion script checks the source hashes, truncates 1024 dimensions to 256 and quantizes to signed 8-bit rows. The extension ships approximately 7.9 MiB of assets with no remote inference or runtime package dependency.

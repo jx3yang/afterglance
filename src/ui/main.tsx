@@ -1,8 +1,8 @@
 import { Profiles } from "./settings/Profiles";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { CaptureItem } from "../shared/types";
-import { search, loadSemanticModel } from "../search";
+import { searchWithStats, loadSemanticModel } from "../search";
 import "./style.css";
 const popup = document.body.classList.contains("popup");
 const surfaces = { home: "Home", sidebar: "Sidebar", endscreen: "End screen" };
@@ -139,16 +139,41 @@ function App() {
   }, []);
   useEffect(() => {
     if (!enabled) return;
+    let active = true;
+    const started = performance.now();
+    setModel("Loading local search");
     void loadSemanticModel()
-      .then(() => setModel("On-device search"))
-      .catch(() => setModel("Keyword search"));
+      .then(() => {
+        if (!active) return;
+        console.info("[Afterglance] model ready", {
+          elapsedMs: Math.round(performance.now() - started),
+        });
+        setModel("On-device search");
+      })
+      .catch(() => {
+        if (!active) return;
+        console.warn("[Afterglance] local model unavailable, using keywords");
+        setModel("Model unavailable · keywords");
+      });
+    return () => {
+      active = false;
+    };
   }, [enabled]);
   const items = history?.items ?? [];
-  const results = search(
-    items.filter((i) => source === "all" || i.surface === source),
-    query,
-    enabled === true,
+  const ready = enabled && model === "On-device search";
+  const { results, stats } = useMemo(
+    () =>
+      searchWithStats(
+        items.filter((i) => source === "all" || i.surface === source),
+        query,
+        !!ready,
+      ),
+    [history, source, query, ready],
   );
+  useEffect(() => {
+    // Never log user text, titles, URLs, dates, or video IDs.
+    if (history && query.trim()) console.info("[Afterglance] search", stats);
+  }, [stats]);
   return (
     <main
       onKeyDown={(e) => {
@@ -171,11 +196,7 @@ function App() {
     >
       <header>
         <strong>
-          <svg viewBox="0 0 32 32" width="30" aria-hidden="true">
-            <rect width="32" height="32" rx="10" fill="#bafa73" />
-            <path d="M9 7h14v19l-7-5-7 5z" fill="#173631" />
-            <path d="M14 11v7l6-3.5z" fill="#bafa73" />
-          </svg>
+          <img src="icons/afterglance.svg" alt="" width="30" height="30" />
           Afterglance
         </strong>
         <ThemePicker />
@@ -240,7 +261,15 @@ function App() {
         <b>
           {query ? "Matches" : "Recent"} · {results.length}
         </b>
-        <small>{enabled ? model : "Keyword search"}</small>
+        <small
+          title={
+            ready && query
+              ? "Extra matches from semantic search · " + stats.semanticOnly
+              : undefined
+          }
+        >
+          {enabled ? model : "Keyword search"}
+        </small>
       </section>
       {!history ? (
         <p>Opening library…</p>

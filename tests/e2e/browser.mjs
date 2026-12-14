@@ -317,6 +317,119 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   await ui.goto("chrome-extension://" + base + "/popup.html");
   await ui.getByText("Your library is empty").waitFor();
   await snap(ui, "09-empty");
+  await page.bringToFront();
+  await page.evaluate(
+    (html) => {
+      document.querySelector("ytd-rich-grid-renderer").innerHTML = html;
+      history.pushState({}, "", "/?games");
+      document.dispatchEvent(new Event("yt-navigate-finish"));
+    },
+    [
+      card("J", "Video Game Design"),
+      card("K", "Video Games Through History"),
+      card("L", "Board Game Night"),
+      card("M", "Music Video Premiere"),
+      card("N", "Crossing the Alps by Rail"),
+      card("O", "Console Gaming and PlayStation"),
+    ].join(""),
+  );
+  await ui.getByText("Console Gaming and PlayStation").waitFor();
+  const library = await context.newPage();
+  const loaded = library.waitForEvent("console", (msg) =>
+    msg.text().startsWith("[Afterglance] model ready"),
+  );
+  await library.goto("chrome-extension://" + base + "/library.html");
+  await library.getByText("On-device search").waitFor();
+  await loaded;
+  const sizes = await library.evaluate(async () => {
+    const { icons, action } = chrome.runtime.getManifest();
+    await document.querySelector("header img").decode();
+    const paths = { ...icons, ...action.default_icon };
+    return Promise.all(
+      Object.entries(paths).map(async ([size, path]) => {
+        const icon = new Image();
+        icon.src = chrome.runtime.getURL(path);
+        await icon.decode();
+        if (icon.width !== Number(size) || icon.height !== Number(size))
+          throw Error("Wrong icon dimensions");
+        return icon.width;
+      }),
+    );
+  });
+  assert.deepEqual(sizes, [16, 24, 32, 48, 128]);
+  check("Extension and toolbar icons decode at declared sizes");
+  const semanticToggle = library.getByRole("checkbox", {
+    name: /Semantic search/,
+  });
+  for (const enabled of [true, false]) {
+    await semanticToggle.setChecked(enabled);
+    for (const view of [ui, library]) {
+      await view
+        .getByText(enabled ? "On-device search" : "Keyword search", {
+          exact: true,
+        })
+        .waitFor();
+      const field = view.getByRole("searchbox");
+      const matches = async (query) => {
+        const logged = view.waitForEvent("console", (msg) =>
+          msg.text().startsWith("[Afterglance] search"),
+        );
+        await field.fill(query);
+        const stats = await (await logged).args()[1].jsonValue();
+        assert.deepEqual(Object.keys(stats).sort(), [
+          "candidates",
+          "elapsedMs",
+          "matches",
+          "mode",
+          "semanticOnly",
+        ]);
+        assert.equal(stats.mode, enabled ? "aligned" : "keyword");
+        assert.equal(stats.semanticOnly, enabled ? 1 : 0);
+        console.log(view === ui ? "popup" : "library", query, stats);
+        return view.locator("article b").allTextContents();
+      };
+      const singular = await matches("video game");
+      const plural = await matches("video games");
+      if (enabled)
+        await snap(view, view === ui ? "10-games-popup" : "11-games-library");
+      assert.equal(
+        singular.includes("Console Gaming and PlayStation"),
+        enabled,
+      );
+      assert.ok(!singular.includes("Board Game Night"));
+      assert.ok(!singular.includes("Music Video Premiere"));
+      assert.deepEqual(plural, singular);
+      assert.ok(
+        singular.includes("Video Game Design") &&
+          singular.includes("Video Games Through History"),
+      );
+      const paraphrase = await matches("mountain train");
+      assert.equal(paraphrase.includes("Crossing the Alps by Rail"), enabled);
+    }
+  }
+  check("Popup and library agree on game plurals and semantic-only retrieval");
+  await semanticToggle.check();
+  const fallback = await context.newPage();
+  await fallback.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = (url, init) =>
+      String(url).endsWith("/model/vectors.bin")
+        ? Promise.resolve(new Response(null, { status: 404 }))
+        : original(url, init);
+  });
+  const warned = fallback.waitForEvent(
+    "console",
+    (msg) =>
+      msg.type() === "warning" &&
+      msg.text().includes("local model unavailable"),
+  );
+  await fallback.goto("chrome-extension://" + base + "/popup.html");
+  await fallback.getByText("Model unavailable · keywords").waitFor();
+  await warned;
+  await fallback.getByRole("searchbox").fill("video games");
+  await fallback.getByText("Video Game Design").waitFor();
+  assert.equal(await fallback.locator("article").count(), 2);
+  check("Missing model warns locally and keeps keyword search available");
   assert.deepEqual(
     calls.filter((url) => !url.endsWith("/favicon.ico")),
     [],

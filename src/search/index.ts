@@ -1,6 +1,14 @@
 import type { CaptureItem } from "../shared/types";
 import { normalize, StaticEncoder } from "./model/static";
 
+// Keep the same representation for literal bonuses, keyword matches and
+// model inputs. Avoid stripping trailing s from names such as "Alps".
+function searchText(text: string) {
+  return normalize(text)
+    .replace(/\bvideogames?\b/g, "video game")
+    .replace(/\bgames\b/g, "game");
+}
+
 let encoder: StaticEncoder | undefined;
 let loading: Promise<void> | undefined;
 const vectors = new WeakMap<CaptureItem, Float32Array>();
@@ -11,7 +19,7 @@ function titleWords(item: CaptureItem) {
   if (!words) {
     words = [
       ...new Set(
-        normalize(item.title)
+        searchText(item.title)
           .split(" ")
           .filter(
             (t) =>
@@ -174,15 +182,16 @@ export function parseQuery(input: string, now = new Date()) {
   );
   const end = new Date(start);
   end.setDate(end.getDate() + days);
-  const clean = normalize(text);
+  const clean = searchText(text);
   const terms = clean
     .split(" ")
     .filter(
-      (word) =>
-        word &&
-        !/^(a|an|and|are|about|for|from|i|in|it|me|of|on|saw|show|that|the|this|to|video|videos|was|with)$/.test(
-          word,
-        ),
+      (word, i, words) =>
+        (word === "video" && words[i + 1] === "game") ||
+        (word &&
+          !/^(a|an|and|are|about|for|from|i|in|it|me|of|on|saw|show|that|the|this|to|video|videos|was|with)$/.test(
+            word,
+          )),
     );
   return {
     surface,
@@ -215,6 +224,15 @@ export function search(
   query: string,
   semantic = true,
 ): CaptureItem[] {
+  return searchWithStats(items, query, semantic).results;
+}
+
+export function searchWithStats(
+  items: CaptureItem[],
+  query: string,
+  semantic = true,
+) {
+  const started = performance.now();
   const { surface, literal, start, end, terms } = parseQuery(query);
   const phrase = terms.join(" ");
   const model = semantic ? encoder : undefined;
@@ -232,6 +250,7 @@ export function search(
       ? alignment(items, concepts, model)
       : undefined;
   const hits: { item: CaptureItem; score: number }[] = [];
+  const keywordIds = new Set<string>();
   for (const item of items) {
     if (surface && item.surface !== surface) continue;
     if (
@@ -248,8 +267,8 @@ export function search(
       hits.push({ item, score: 0 });
       continue;
     }
-    const title = normalize(item.title);
-    const channel = normalize(item.channel);
+    const title = searchText(item.title);
+    const channel = searchText(item.channel);
     const text = title + " " + channel;
     const matched = terms.filter((term) =>
       term.length < 3 && /^[a-z0-9]+$/.test(term)
@@ -268,17 +287,34 @@ export function search(
       (matched === terms.length && text.includes(phrase) ? 2 : 0) +
       (coverage >= 0.6 ? coverage : 0) +
       related * 0.8;
+    if (vector && (exact || coverage >= 0.6)) keywordIds.add(item.videoId);
     hits.push({ item, score });
   }
   hits.sort(
     (a, b) => b.score - a.score || b.item.capturedAt - a.item.capturedAt,
   );
   const seen = new Set<string>();
-  return hits
+  const results = hits
     .filter(({ item }) => {
       if (seen.has(item.videoId)) return false;
       seen.add(item.videoId);
       return true;
     })
     .map((hit) => hit.item);
+  return {
+    results,
+    stats: {
+      mode: !phrase
+        ? "browse"
+        : !model
+          ? "keyword"
+          : align
+            ? "aligned"
+            : "cosine",
+      candidates: items.length,
+      matches: results.length,
+      semanticOnly: vector ? results.length - keywordIds.size : 0,
+      elapsedMs: Math.round((performance.now() - started) * 10) / 10,
+    },
+  };
 }

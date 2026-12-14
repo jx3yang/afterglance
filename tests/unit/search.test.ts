@@ -72,3 +72,28 @@ it("loads packaged embeddings and recovers a paraphrase without shared terms", a
   expect(search(all, "mountain train from the home page")[0]).toBe(mountain);
   expect(search(all, "submarine warfare")).toEqual([]);
 });
+
+it("keeps video game as a compound and ranks its variants consistently", async () => {
+  await loadBundledModel();
+  const games = [
+    "Video Game Design",
+    "Video Games Through History",
+    "Board Game Night",
+    "Music Video Premiere",
+    "Videogames",
+  ].map((title, i) => ({ ...mountain, title, videoId: String(i) }));
+  expect(parseQuery("video games").terms).toEqual(["video", "game"]);
+  expect(parseQuery("show me videos about games").terms).toEqual(["game"]);
+  for (const semantic of [false, true]) {
+    const hits = search(games, "video game", semantic);
+    expect(hits[0]).toBe(games[4]);
+    for (const q of [
+      "video games",
+      "video-games",
+      "videogame",
+      "videogames from the home page",
+    ])
+      expect(search(games, q, semantic)).toEqual(hits);
+    if (!semantic) expect(hits).toHaveLength(3);
+  }
+});
