@@ -2,7 +2,7 @@
 
 The popup and library use a common search function. Source and date constraints are applied to each occurrence before grouping by video ID. Search supports today, yesterday, this week, last week, past 7 days, YYYY-MM-DD, source:home, source:sidebar and source:endscreen. Weeks begin Monday in local time. Imported occurrences with unknown dates are excluded by date constraints.
 
-Text matching covers titles and channels. Local semantic retrieval compares the query with titles only. The initial ranking combines literal match bonuses, the fraction of matched terms and 0.8 times cosine similarity. Candidates need an exact match, 60% term coverage or cosine similarity of at least 0.32. Repeats are resolved by score and recency.
+Text search checks titles and channels. Exact matches and 60% term coverage qualify directly. Semantic search compares the query with titles, omitting common English words and deduplicating title tokens. For two to eight content words it combines whole-title cosine with each query word’s best match in the title. Words that recur across different videos have less influence. Short queries need evidence for both words. Longer descriptions can qualify with partial word coverage and strong overall similarity. Single words and queries above eight content words use a cosine cutoff of 0.32. Exact and phrase bonuses keep literal matches prominent. Repeats are resolved by score and recency.
 
 ## Local model
 
@@ -12,14 +12,6 @@ The JavaScript encoder approximates tokenization with normalized words, omitting
 
 ## Reproduce the evaluation
 
-Run `npx vitest run tests/eval/retrieval.test.ts` from the project root. The evaluation generates 600 occurrences covering 30 topics, each with a repeated video and 18 related distractors, and runs 120 labeled queries against both configurations. The second 15 topics provide the held-out split. Paraphrases intentionally avoid shared words. This is a small synthetic stress test and cannot predict general accuracy on user libraries.
+Run `npm run eval` from the project root. The original suite generates 600 occurrences covering 30 topics, each with a repeated video and 18 related distractors. The additional suite uses 120 occurrences across 30 different topics and includes longer descriptions. Both run with semantic search enabled and disabled. The reports in `artifacts/eval/` include failures.
 
-| Held-out category | Text only | With model |
-| --- | ---: | ---: |
-| Exact title Hit@5 | 15/15 | 15/15 |
-| Paraphrase Hit@5 | 0/15 | 9/15 |
-| Date and surface Hit@5 | 15/15 | 15/15 |
-| Filter violations | 0 | 0 |
-| Correct abstentions | 15/15 | 13/15 |
-
-The model misses the proposed 90% abstention target. The benchmark asserts exact-match and constraint correctness, a minimum three-hit paraphrase gain and a 13-of-15 abstention regression floor. See the [recorded evaluations](../benchmarks/README.md). Before release, expand the sample, reserve new topics for independent validation, and measure cold start and responsiveness on reference Chrome hardware. Vitest query timings exclude model loading.
+The [benchmark history](../benchmarks/README.md) compares the previous build, initial independent checks and later regression results. Both sets informed tuning. Reserve new topics for future independent validation. Regression floors catch deterioration while the 90% paraphrase target remains unmet on the additional set. Browser timings are measured separately.

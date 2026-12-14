@@ -4,6 +4,97 @@ import { normalize, StaticEncoder } from "./model/static";
 let encoder: StaticEncoder | undefined;
 let loading: Promise<void> | undefined;
 const vectors = new WeakMap<CaptureItem, Float32Array>();
+const titles = new WeakMap<CaptureItem, string[]>();
+// The weak maps share the lifetime of each immutable history row.
+function titleWords(item: CaptureItem) {
+  let words = titles.get(item);
+  if (!words) {
+    words = [
+      ...new Set(
+        normalize(item.title)
+          .split(" ")
+          .filter(
+            (t) =>
+              t &&
+              !/^(?:a|an|and|at|by|for|from|how|my|you|i|why|what|do|can|s|in|of|on|the|to|with|your)$/.test(
+                t,
+              ),
+          ),
+      ),
+    ];
+    titles.set(item, words);
+  }
+  return words;
+}
+function dot(a: Float32Array, b: Float32Array) {
+  let score = 0;
+  for (let i = 0; i < a.length; i++) score += a[i] * b[i];
+  return score;
+}
+
+// Downweight recurring terms (series titles, episode labels) by normalized
+// inverse document frequency. Count each video just once across surfaces.
+function alignment(
+  items: CaptureItem[],
+  terms: string[],
+  model: StaticEncoder,
+) {
+  const query = terms.map((term) => model.encode(term));
+  const freq = new Map<string, number>();
+  const ids = new Set<string>();
+  for (const item of items) {
+    if (ids.has(item.videoId)) continue;
+    ids.add(item.videoId);
+    for (const word of titleWords(item))
+      freq.set(word, (freq.get(word) ?? 0) + 1);
+  }
+  const logCount = Math.log(Math.max(2, ids.size));
+  const scores = new Map<string, number[]>();
+  return (item: CaptureItem, cosine: number) => {
+    // Skip word-level comparisons for unrelated titles.
+    if (cosine < 0.14) return 0;
+    const best = query.map(() => 0);
+    let maxWeight = 0;
+    let support = 0;
+    for (const word of titleWords(item)) {
+      const weight = Math.max(
+        0.5,
+        1 - Math.log(freq.get(word) ?? 1) / logCount,
+      );
+      maxWeight = Math.max(maxWeight, weight);
+      let row = scores.get(word);
+      if (!row) {
+        const v = model.encode(word);
+        row = query.map((q) => dot(q, v) * weight);
+        scores.set(word, row);
+      }
+      if (row.some((x) => x >= 0.13)) support++;
+      for (let j = 0; j < best.length; j++) best[j] = Math.max(best[j], row[j]);
+    }
+    // One shared word can hide an unrelated second word in a pooled vector.
+    const mean = best.reduce((a, b) => a + b, 0) / best.length;
+    const min = Math.min(...best);
+    if (
+      terms.length === 2 &&
+      (min < 0.1 || (cosine < 0.25 && (support < 2 || mean < 0.23)))
+    )
+      return 0;
+    // Longer descriptions tolerate missing terms when the pooled match is strong.
+    if (
+      terms.length >= 3 &&
+      (best.filter((x) => x >= 0.1).length < Math.ceil(terms.length * 0.6) ||
+        (min < 0.1 && cosine < (terms.length === 3 ? 0.3 : 0.22)))
+    )
+      return 0;
+    const score =
+      terms.length > 2
+        ? 0.5 * cosine + 0.5 * mean
+        : 0.25 * cosine + 0.5 * mean + 0.25 * min;
+    const threshold = terms.length > 2 ? 0.2 : 0.19;
+    const weighted = score * maxWeight;
+    return weighted >= threshold ? weighted : 0;
+  };
+}
 
 // Executed only inside an extension page. Fetches two packaged files, never a URL from a query.
 export function loadSemanticModel(): Promise<void> {
@@ -113,12 +204,10 @@ function similarity(
 ) {
   let embedding = vectors.get(item);
   if (!embedding) {
-    embedding = model.encode(title);
+    embedding = model.encode(titleWords(item).join(" ") || title);
     vectors.set(item, embedding);
   }
-  let score = 0;
-  for (let i = 0; i < embedding.length; i++) score += embedding[i] * query[i];
-  return score;
+  return dot(embedding, query);
 }
 
 export function search(
@@ -129,7 +218,19 @@ export function search(
   const { surface, literal, start, end, terms } = parseQuery(query);
   const phrase = terms.join(" ");
   const model = semantic ? encoder : undefined;
-  const vector = model && phrase ? model.encode(phrase) : undefined;
+  const content = terms.filter(
+    (t) =>
+      !/^(?:at|by|how|who|what|why|where|when|do|does|can|you|my|s|into|through|off|is|as|after|which|your)$/.test(
+        t,
+      ),
+  );
+  const concepts = content.length >= 2 ? content : terms;
+  const vector = model && phrase ? model.encode(concepts.join(" ")) : undefined;
+  // Bound token comparisons. Single words and long queries use pooled cosine.
+  const align =
+    model && concepts.length >= 2 && concepts.length <= 8
+      ? alignment(items, concepts, model)
+      : undefined;
   const hits: { item: CaptureItem; score: number }[] = [];
   for (const item of items) {
     if (surface && item.surface !== surface) continue;
@@ -156,13 +257,16 @@ export function search(
         : text.includes(term),
     ).length;
     const exact = title === literal || channel === literal;
-    const related =
-      vector && model ? similarity(item, title, vector, model) : 0;
-    if (!exact && matched / terms.length < 0.6 && related < 0.32) continue;
+    const cosine = vector && model ? similarity(item, title, vector, model) : 0;
+    const related = align ? align(item, cosine) : cosine;
+    // Don't double-count an isolated lexical overlap already in alignment.
+    const coverage = matched / terms.length;
+    if (!exact && coverage < 0.6 && (align ? related === 0 : related < 0.32))
+      continue;
     const score =
       (exact ? 4 : 0) +
       (matched === terms.length && text.includes(phrase) ? 2 : 0) +
-      matched / terms.length +
+      (coverage >= 0.6 ? coverage : 0) +
       related * 0.8;
     hits.push({ item, score });
   }

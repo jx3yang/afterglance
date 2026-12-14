@@ -274,6 +274,42 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   check(
     "Three-view shadow validation, activation, persistence, disable, rollback and reset",
   );
+  // Unknown class. Only the visible, unambiguous title belongs to the link.
+  for (const round of [1, 2, 3, 4]) {
+    await page.bringToFront();
+    await page.evaluate((round) => {
+      const grid = document.querySelector("ytd-rich-grid-renderer");
+      grid.innerHTML = Array.from(
+        { length: 5 },
+        (_, i) =>
+          '<yt-novel-row style="display:block"><a href="/watch?v=' +
+          String.fromCharCode(82 + round).repeat(10) +
+          String.fromCharCode(65 + i) +
+          '" style="display:block;height:20px"></a>' +
+          '<span class="yt4x">' +
+          (round === 4
+            ? 50 + i + "K views"
+            : "Travel episode " + round + " part " + i) +
+          "</span></yt-novel-row>",
+      ).join("");
+      history.pushState({}, "", "/?novel=" + round);
+      document.dispatchEvent(new Event("yt-navigate-finish"));
+    }, round);
+    if (round < 3) {
+      await ui
+        .locator(".repairs")
+        .getByText(new RegExp("Checking " + round + "/3"))
+        .waitFor();
+      assert.equal(await row("Travel episode").count(), 0);
+    } else if (round === 3) {
+      await row("Travel episode 3 part 4").waitFor();
+      assert.equal(await row("Travel episode").count(), 5);
+    } else {
+      await ui.getByText(/Rolled back/).waitFor();
+      assert.equal(await row("K views").count(), 0);
+    }
+  }
+  check("Unfamiliar card class recovers titles, rejects view counts on reuse");
   await ui.getByText("Clear history").click();
   await ui.getByText("Delete all", { exact: true }).click();
   await ui.getByText("Your library is empty").waitFor();

@@ -42,7 +42,7 @@ function features(id: string, heading: boolean, long: boolean) {
     .split(/[-_]/)
   return [
     tokens.some((t) => ['title', 'heading', 'headline'].includes(t)) ||
-      tokens.join('-') === 'video-name',
+      /(?:^|-)video-name(?:-|$)/.test(tokens.join('-')),
     heading,
     tokens.some((t) =>
       [
@@ -56,12 +56,42 @@ function features(id: string, heading: boolean, long: boolean) {
         'description',
         'subtitle',
         'playlist',
+        'collection',
+        'chapter',
+        'series',
+        'season',
         'shelf',
         'section',
         'creator',
         'avatar',
         'owner',
         'sponsor',
+        'stats',
+        'byline',
+        'published',
+        'timestamp',
+        'time',
+        'count',
+        'likes',
+        'comments',
+        'action',
+        'rating',
+        'promo',
+        'advertisement',
+        'summary',
+        'category',
+        'username',
+        'handle',
+        'uploader',
+        'by',
+        'menuitem',
+        'button',
+        'buttonbar',
+        'advert',
+        'engagement',
+        'thumbnail',
+        'overlay',
+        'tooltip',
         'ad',
       ].includes(t),
     ),
@@ -76,6 +106,25 @@ function fit(rows: (typeof examples)[number][]) {
 }
 const positive = fit(examples.slice(0, 12)),
   negative = fit(examples.slice(12))
+function suspectText(text: string) {
+  if (!text || text.length > 500 || !/\p{L}/u.test(text)) return true
+  if (
+    /^(?:[@#]|https?:|www\.|(?:live|premiere|scheduled|uploaded by|posted by|by|streamed|sponsored)\b)/iu.test(
+      text,
+    )
+  )
+    return true
+  if (
+    /\b(?:views?|subscribers?|likes?|comments?|watch later|subscribe|add to queue|sponsored|ago|watching|watching now|subscribed|channel)\s*$/iu.test(
+      text,
+    )
+  )
+    return true
+  return /^(?:save to playlist|play all|more options|show more|open menu|play next|download|share|learn more)\b/iu.test(
+    text,
+  )
+}
+
 function likelyTitle(field: Element, token: string) {
   const text = field.textContent?.trim() ?? ''
   const bits = features(
@@ -95,6 +144,27 @@ function likelyTitle(field: Element, token: string) {
   return likelihood(positive) > 5 * likelihood(negative)
 }
 
+// Weak labels need structural evidence. A neighboring text field alone
+// could easily be a channel, an engagement counter or a button.
+function structuralField(
+  field: Element,
+  card: Element,
+  link: HTMLAnchorElement,
+  linkCount: number,
+) {
+  const text = field.textContent!.trim()
+  // A schema.org name on the card can label its video. A nested scope
+  // (e.g. a Person or Organization) owns its own name.
+  if (field.matches('[itemprop~="name"]') && card.textContent?.trim() === text)
+    return true
+  if (field.id && link.getAttribute('aria-labelledby')?.trim() === field.id)
+    return true
+  if (linkCount !== 1 || link.textContent?.trim()) return false
+  if (text.length < 8 || (text.match(/\p{L}+/gu)?.length ?? 0) < 2) return false
+  if (field.children.length || card.textContent?.trim() !== text) return false
+  return link.nextElementSibling === field && link.parentElement === card
+}
+
 export function infer(
   link: HTMLAnchorElement,
   surface: Surface,
@@ -109,18 +179,51 @@ export function infer(
       return
     const fields = card.querySelectorAll('[id],[class]')
     if (fields.length > 80) return
-    const choices = []
+    const choices: Array<{ titleId: string } | { titleClass: string }> = []
+    const weak: typeof choices = []
     for (const field of fields) {
       if (
         field.closest(
-          'button,[role="button"],nav,[hidden],a[href]:not([href*="watch"])',
+          'button,[role="button"],[role="menuitem"],[role="status"],[aria-live],nav,time,script,style,template,form,[hidden],[onclick],[role="link"],a[href]:not([href*="watch"])',
         )
       )
         continue
-      if (field.querySelector('a,button,input,textarea')) continue
+      if (
+        field.querySelector(
+          'a,button,input,textarea,[hidden],[aria-hidden="true"]',
+        )
+      )
+        continue
+      const scope = field.closest('[itemscope]')
+      if (
+        scope &&
+        card.contains(scope) &&
+        !scope.matches('[itemtype$="/VideoObject"]')
+      )
+        continue
       const names = [field.id, ...field.classList].filter(Boolean)
-      if (names.some((token) => features(token, false, false)[2])) continue
-      const token = names.find((t) => likelyTitle(field, t))
+      if (suspectText(field.textContent?.trim() ?? '')) continue
+      let metadata = false
+      for (
+        let el: Element | null = field;
+        el && el !== card;
+        el = el.parentElement
+      ) {
+        if (
+          [el.id, ...el.classList].some(
+            (name) =>
+              features(name, false, false)[2] ||
+              /^(?:meta|metadata)$/i.test(name),
+          )
+        ) {
+          metadata = true
+          break
+        }
+      }
+      if (metadata) continue
+      const strong = names.find((t) => likelyTitle(field, t))
+      if (!strong && !structuralField(field, card, link, links.length)) continue
+      const token = strong ?? names[0]
       if (!token || !visible(field)) continue
       if (
         field.getAttribute('title') &&
@@ -140,8 +243,10 @@ export function infer(
         ).length !== 1
       )
         return
-      choices.push(byId ? { titleId: token } : { titleClass: token })
+      const dest = strong ? choices : weak
+      dest.push(byId ? { titleId: token } : { titleClass: token })
     }
+    if (!choices.length) choices.push(...weak)
     if (!choices.length) continue
     if (choices.length !== 1) return
     return validateProfiles([
@@ -271,7 +376,7 @@ export function auditLayout(
     const card = readCard(link, id, surface, [winner])
     if (card) labels.add(card.title.normalize('NFKC').toLowerCase())
   }
-  if (labels.size < 2) {
+  if (labels.size < Math.max(2, Math.ceil(samples.length * 0.6))) {
     if (current) report(winner, true)
     return
   }

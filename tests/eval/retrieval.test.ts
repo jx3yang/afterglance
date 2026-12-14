@@ -317,7 +317,9 @@ it("reports paired lexical and local-model retrieval on 600 occurrences and 120 
     }
   }
   await record("search", scores);
-  const [, baseline, , model] = scores;
-  expect(model.paraphrase - baseline.paraphrase).toBeGreaterThanOrEqual(3);
-  expect(model.absent).toBeGreaterThanOrEqual(13);
+  for (const model of scores.filter((row) => row.semantic)) {
+    expect(model.paraphrase).toBeGreaterThanOrEqual(14);
+    expect(model.absent).toBeGreaterThanOrEqual(14);
+  }
+  expect(scores[3].absent).toBe(15);
 });
