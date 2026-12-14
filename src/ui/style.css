@@ -138,12 +138,28 @@ a b {
 a small {
   margin-top: 4px;
 }
+aside label {
+  display: block;
+  margin: 8px 0;
+}
+.tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.popup .tile {
+  flex-basis: 112px;
+}
 .tile {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16/9;
   display: grid;
   place-items: center;
   border-radius: 12px;
-  flex: 0 0 50px;
-  height: 50px;
+  flex: 0 0 min(160px, 34%);
   background: #dfeacb;
   font-size: 22px;
   font-weight: 700;

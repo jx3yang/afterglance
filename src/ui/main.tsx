@@ -26,7 +26,26 @@ function time(timestamp: number) {
     minute: "2-digit",
   });
 }
+function Thumbnail({ item, enabled }: { item: CaptureItem; enabled: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className={"tile " + item.surface} aria-hidden="true">
+      {(item.channel || item.title).slice(0, 1).toUpperCase()}
+      {enabled && !failed && /^[\w-]{11}$/.test(item.videoId) && (
+        <img
+          src={`https://i.ytimg.com/vi/${item.videoId}/mqdefault.jpg`}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </span>
+  );
+}
 function App() {
+  const [thumbnails, setThumbnails] = useState(false);
   const [history, setHistory] = useState<HistoryData>();
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
@@ -65,12 +84,15 @@ function App() {
     };
     chrome.runtime.onMessage.addListener(listener);
     const pref = (changes: Record<string, chrome.storage.StorageChange>) => {
+      if (changes.thumbnails)
+        setThumbnails(changes.thumbnails.newValue !== false);
       if (changes.semantic) setEnabled(changes.semantic.newValue !== false);
     };
     chrome.storage.local.onChanged.addListener(pref);
-    void chrome.storage.local
-      .get("semantic")
-      .then((d) => setEnabled(d.semantic !== false));
+    void chrome.storage.local.get(["semantic", "thumbnails"]).then((d) => {
+      setEnabled(d.semantic !== false);
+      setThumbnails(d.thumbnails !== false);
+    });
     return () => {
       chrome.runtime.onMessage.removeListener(listener);
       chrome.storage.local.onChanged.removeListener(pref);
@@ -199,9 +221,7 @@ function App() {
             target="_blank"
             rel="noreferrer"
           >
-            <span className={"tile " + i.surface} aria-hidden="true">
-              {(i.channel || i.title).slice(0, 1).toUpperCase()}
-            </span>
+            <Thumbnail item={i} enabled={thumbnails} />
             <span>
               <b>{i.title}</b>
               <small>
@@ -236,6 +256,21 @@ function App() {
             />{" "}
             Semantic search on this device
           </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={thumbnails}
+              onChange={(e) => {
+                setThumbnails(e.target.checked);
+                void chrome.storage.local.set({ thumbnails: e.target.checked });
+              }}
+            />{" "}
+            Load video thumbnails from YouTube
+          </label>
+          <small>
+            Loading images sends video IDs to YouTube. Search stays on this
+            device.
+          </small>
           <Profiles />
         </aside>
       )}

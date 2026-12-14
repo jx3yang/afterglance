@@ -4,7 +4,7 @@
 
 Afterglance saves the YouTube recommendations you see so you can find them again, even if you never clicked and your feed has changed.
 
-**Local prototype v0.2.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required.
+**Local prototype v0.2.1** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 ## Try the extension
 

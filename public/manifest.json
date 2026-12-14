@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Afterglance",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Find the YouTube recommendations you saw, even after your feed changes. Search stays on this device.",
   "permissions": ["storage"],
   "action": {

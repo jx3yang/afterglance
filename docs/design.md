@@ -22,7 +22,7 @@ A user remembers “the train through the mountains next to a video yesterday.�
 - Show the actual source and last observed time. Label imported dates as unknown. Explain matches with fixed labels such as “Title match” or “Related topic.” Never infer that a user watched the video.
 - The full library shares the query and filters, groups repeated videos across surfaces, and exposes per-video removal. Settings offers pause, semantic search toggle, index rebuild, and confirmed clear-all with counts. Pause stops new capture across tabs and leaves existing results available.
 - Empty library explains how to populate it. No results offers to remove date or source constraints. During indexing show progress. If inference fails, keep keyword search and offer retry. A storage failure shows a persistent warning that new items may be missing.
-- Use local placeholders by default. Offer remote thumbnails only after explaining that loading them contacts YouTube. Do not fetch video pages, transcripts or channel profiles.
+- Load 16:9 thumbnails from YouTube by video ID. Show initials when unavailable or disabled in Library. Do not fetch video pages, transcripts or channel profiles.
 
 ## Scope
 

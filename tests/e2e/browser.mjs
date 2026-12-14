@@ -10,6 +10,15 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
     const url = route.request().url();
     if (url === "https://www.youtube.com/")
       return route.fulfill({ contentType: "text/html", body: home });
+    if (/^https:\/\/i\.ytimg\.com\/vi\/[A-Z]{11}\/mqdefault\.jpg$/.test(url)) {
+      if (route.request().headers().referer) calls.push("unexpected referrer");
+      if (url.includes("FFFFFFFFFFF"))
+        return route.fulfill({ status: 404, body: "" });
+      return route.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#93c5dd"/><path d="M0 180L100 29L195 155L243 97L320 180Z" fill="#357062"/></svg>',
+      });
+    }
     if (url.startsWith("http")) calls.push(url);
     return route.abort();
   });
@@ -67,6 +76,15 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   check(
     "click → one-frame B → navigation → reranked Back, hidden/offscreen exclusion, all surfaces",
   );
+  await row("Crossing")
+    .locator("img")
+    .evaluate((img) => img.decode());
+  assert.match(
+    await row("Crossing").locator("img").getAttribute("src"),
+    /BBBBBBBBBBB\/mqdefault/,
+  );
+  await row("Side story").locator("img").waitFor({ state: "detached" });
+  assert.equal(await row("Side story").locator(".tile").innerText(), "S");
   await snap(ui, "04-library");
   const popup = await context.newPage();
   await popup.setViewportSize({ width: 420, height: 600 });
@@ -82,7 +100,17 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
     await popup.evaluate(() => document.activeElement.tagName),
     "INPUT",
   );
+  await popup
+    .locator("article img")
+    .first()
+    .evaluate((img) => img.decode());
   await snap(popup, "05-popup");
+  const toggle = ui.getByRole("checkbox", { name: /Load video thumbnails/ });
+  await toggle.uncheck();
+  await popup.locator("article img").first().waitFor({ state: "detached" });
+  await toggle.check();
+  await popup.locator("article img").first().waitFor();
+  check("Thumbnails, failed image fallback and cross-window settings");
   await popup.close();
   await ui.bringToFront();
   check("Popup width, keyboard navigation and focus return");
@@ -90,9 +118,9 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   await input.fill("mountain train");
   await row("Crossing").waitFor();
   await snap(ui, "06-semantic");
-  await ui.getByRole("checkbox").uncheck();
+  await ui.getByRole("checkbox", { name: /Semantic search/ }).uncheck();
   await row("Crossing").waitFor({ state: "detached" });
-  await ui.getByRole("checkbox").check();
+  await ui.getByRole("checkbox", { name: /Semantic search/ }).check();
   await row("Crossing").waitFor();
   await input.fill("rail");
   await row("Crossing").waitFor();
