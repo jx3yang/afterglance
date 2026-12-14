@@ -1,0 +1,121 @@
+import * as db from "../storage";
+import type { CaptureItem } from "../shared/types";
+const legacy = "rec-saver-contents-key";
+const yt = "https://www.youtube.com/";
+const init = async () => {
+  const data = (await chrome.storage.local.get(legacy))[legacy];
+  if (data === undefined) return "";
+  const report = await db.migrate(data);
+  if (
+    ["imported", "already-imported"].includes(report.status) &&
+    !report.skipped
+  ) {
+    await chrome.storage.local.remove(legacy);
+    return "";
+  }
+  return "Some older recommendations could not be imported. Original data retained.";
+};
+let ready: Promise<string> | undefined;
+const valid = (i: CaptureItem) =>
+  i &&
+  /^[\w-]{11}$/.test(i.videoId) &&
+  typeof i.videoId === "string" &&
+  typeof i.title === "string" &&
+  i.title.trim().length > 0 &&
+  i.title.length <= 1024 &&
+  typeof i.channel === "string" &&
+  i.channel.length <= 512 &&
+  ["home", "sidebar", "endscreen"].includes(i.surface) &&
+  Number.isSafeInteger(i.capturedAt) &&
+  i.capturedAt > 0 &&
+  i.capturedAt <= Date.now() + 60000;
+async function notify() {
+  const config = await db.state();
+  const tabs = await chrome.tabs.query({});
+  await Promise.all(
+    tabs.map((t) =>
+      t.id
+        ? chrome.tabs
+            .sendMessage(t.id, { type: "config", config })
+            .catch(() => {})
+        : null,
+    ),
+  );
+}
+async function handle(m: any, s: chrome.runtime.MessageSender) {
+  if (s.id !== chrome.runtime.id) throw Error("Invalid sender");
+  const warning = await (ready ??= init().catch((e) => {
+    ready = undefined;
+    throw e;
+  }));
+  if (s.url?.startsWith(yt) && s.frameId === 0) {
+    if (m.type === "state") return db.state();
+    if (
+      m.type === "save" &&
+      Array.isArray(m.items) &&
+      m.items.length <= 100 &&
+      m.items.every(valid)
+    ) {
+      const accepted = await db.save(m.items, m.generation);
+      if (accepted)
+        void chrome.runtime.sendMessage({ type: "changed" }).catch(() => {});
+      return accepted;
+    }
+    if (m.type === "health" && typeof m.message === "string" && s.tab?.id) {
+      const tabId = s.tab.id;
+      await chrome.action.setBadgeText({ tabId, text: m.message ? "!" : "" });
+      await chrome.action.setTitle({
+        tabId,
+        title: m.message.slice(0, 180) || "RecSaver",
+      });
+      return true;
+    }
+    throw Error("Invalid capture request");
+  }
+  if (
+    !["library", "popup"].some(
+      (p) => s.url?.split(/[?#]/)[0] === chrome.runtime.getURL(p + ".html"),
+    )
+  )
+    throw Error("Untrusted page");
+  switch (m.type) {
+    case "read":
+      return { items: await db.list(), ...(await db.state()), warning };
+    case "pause":
+      if (typeof m.value !== "boolean") throw Error("Invalid pause");
+      await db.setPaused(m.value);
+      break;
+    case "clear":
+      await db.clear();
+      await chrome.storage.local.remove(legacy);
+      ready = Promise.resolve("");
+      break;
+    case "remove":
+      if (!/^[\w-]{11}$/.test(m.id)) throw Error("Invalid video");
+      if (warning) {
+        const old = (await chrome.storage.local.get(legacy))[legacy];
+        if (old)
+          await chrome.storage.local.set({
+            [legacy]: db.withoutLegacyVideo(old, m.id),
+          });
+      }
+      await db.remove(m.id);
+      break;
+    default:
+      throw Error("Unknown request");
+  }
+  await notify();
+  void chrome.runtime.sendMessage({ type: "changed" }).catch(() => {});
+  return true;
+}
+chrome.runtime.onMessage.addListener((m, s, reply) => {
+  handle(m, s).then(
+    (value) => reply({ value }),
+    () =>
+      reply({
+        error:
+          "RecSaver could not complete this request. Check local storage and retry.",
+      }),
+  );
+  return true;
+});

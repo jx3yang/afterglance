@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "RecSaver Next",
+  "version": "0.2.0",
+  "description": "Find the YouTube recommendations you saw, even after your feed changes. Search stays on this device.",
+  "permissions": ["storage"],
+  "action": {
+    "default_title": "Find a recommendation",
+    "default_popup": "popup.html"
+  },
+  "options_page": "library.html",
+  "background": { "service_worker": "worker.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

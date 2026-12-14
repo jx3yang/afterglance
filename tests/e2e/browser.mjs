@@ -1,0 +1,160 @@
+import { verify } from "./verify.mjs";
+import assert from "node:assert/strict";
+await verify("fixtures", async ({ context, base, snap, check }) => {
+  const page = context.pages()[0];
+  const card = (id, title, attr = "") =>
+    `<ytd-rich-item-renderer ${attr}><a id="video-title" href="/watch?v=${id.repeat(11)}">${title}</a><span id="channel-name">Sample</span></ytd-rich-item-renderer>`;
+  const home = `<style>ytd-rich-item-renderer,a{display:block;padding:8px}</style><ytd-rich-grid-renderer>${card("A", "First choice")}${card("C", "Hidden item", "hidden")}${card("D", "Offscreen item", 'style="position:absolute;top:3000px"')}</ytd-rich-grid-renderer>`;
+  const calls = [];
+  await context.route(/^https?:/, (route) => {
+    const url = route.request().url();
+    if (url === "https://www.youtube.com/")
+      return route.fulfill({ contentType: "text/html", body: home });
+    if (url.startsWith("http")) calls.push(url);
+    return route.abort();
+  });
+  await page.goto("https://www.youtube.com/");
+  await page.waitForFunction(() => document.visibilityState === "visible");
+  await page.evaluate(
+    ({ b, e }) => {
+      const grid = document.querySelector("ytd-rich-grid-renderer");
+      grid.querySelector("a").onclick = (event) => {
+        event.preventDefault();
+        document.dispatchEvent(new Event("yt-navigate-start"));
+        history.pushState({}, "", event.currentTarget.href);
+        grid.insertAdjacentHTML("afterbegin", b);
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            grid.remove();
+            document.body.innerHTML =
+              '<div id="related"><ytd-compact-video-renderer><a href="/watch?v=FFFFFFFFFFF" id="video-title">Side story</a></ytd-compact-video-renderer></div><a class="ytp-videowall-still" href="/watch?v=GGGGGGGGGGG"><span class="ytp-videowall-still-info-title">End story</span></a>';
+            document.dispatchEvent(new Event("yt-navigate-finish"));
+          }),
+        );
+      };
+      window.onpopstate = () => {
+        document.body.innerHTML =
+          "<ytd-rich-grid-renderer>" + e + "</ytd-rich-grid-renderer>";
+        document.dispatchEvent(new Event("yt-navigate-finish"));
+      };
+    },
+    {
+      b: card("B", "Crossing the Alps by Rail"),
+      e: card("E", "Reranked feed"),
+    },
+  );
+  await snap(page, "01-home");
+  await page.getByText("First choice").click();
+  await page.getByText("End story").waitFor();
+  await snap(page, "02-watch");
+  await page.goBack();
+  await page.getByText("Reranked feed").waitFor();
+  await snap(page, "03-reranked");
+  const ui = await context.newPage();
+  await ui.goto("chrome-extension://" + base + "/library.html");
+  await ui.getByText("On-device search").waitFor();
+  const row = (text) => ui.locator("article").filter({ hasText: text });
+  for (const title of [
+    "First choice",
+    "Crossing the Alps",
+    "Reranked feed",
+    "Side story",
+    "End story",
+  ])
+    await row(title).waitFor();
+  assert.equal(await ui.locator("article").count(), 5);
+  assert.match(await row("Crossing").innerText(), /Home/);
+  check(
+    "click → one-frame B → navigation → reranked Back, hidden/offscreen exclusion, all surfaces",
+  );
+  await snap(ui, "04-library");
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 420, height: 600 });
+  await popup.goto("chrome-extension://" + base + "/popup.html");
+  await popup.getByText("On-device search").waitFor();
+  await popup.getByText("Crossing the Alps by Rail").waitFor();
+  const box = popup.getByRole("searchbox");
+  await box.focus();
+  await box.press("ArrowDown");
+  assert.equal(await popup.evaluate(() => document.activeElement.tagName), "A");
+  await popup.keyboard.press("ArrowUp");
+  assert.equal(
+    await popup.evaluate(() => document.activeElement.tagName),
+    "INPUT",
+  );
+  await snap(popup, "05-popup");
+  await popup.close();
+  await ui.bringToFront();
+  check("Popup width, keyboard navigation and focus return");
+  const input = ui.getByRole("searchbox");
+  await input.fill("mountain train");
+  await row("Crossing").waitFor();
+  await snap(ui, "06-semantic");
+  await ui.getByRole("checkbox").uncheck();
+  await row("Crossing").waitFor({ state: "detached" });
+  await ui.getByRole("checkbox").check();
+  await row("Crossing").waitFor();
+  await input.fill("rail");
+  await row("Crossing").waitFor();
+  await input.fill("");
+  await ui.getByRole("button", { name: "Sidebar", exact: true }).click();
+  assert.equal(await ui.locator("article").count(), 1);
+  await ui.getByRole("button", { name: "All", exact: true }).click();
+  await ui.getByText("Pause", { exact: true }).click();
+  await ui.getByText("Resume").waitFor();
+  await snap(ui, "07-paused");
+  await page.bringToFront();
+  await page.evaluate(
+    (c) =>
+      document
+        .querySelector("ytd-rich-grid-renderer")
+        .insertAdjacentHTML("afterbegin", c),
+    card("H", "Paused card"),
+  );
+  await page.waitForTimeout(150);
+  await ui.bringToFront();
+  await ui.reload();
+  await row("Crossing").waitFor();
+  assert.equal(await row("Paused card").count(), 0);
+  await ui.getByText("Resume").click();
+  await ui.getByText("Pause", { exact: true }).waitFor();
+  await row("Crossing").getByRole("button").click();
+  await row("Crossing").waitFor({ state: "detached" });
+  await ui.locator("summary").click();
+  const profiles = ui.getByRole("textbox", { name: "Capture profiles" });
+  await profiles.fill(
+    '[{"schema":1,"surface":"home","cardTag":"yt-new-card","titleId":"headline","linkKind":"watch"}]',
+  );
+  await ui.getByText("Apply profiles", { exact: true }).click();
+  await ui.getByText(/Saved locally/).waitFor();
+  await page.bringToFront();
+  await page.evaluate(() =>
+    document
+      .querySelector("ytd-rich-grid-renderer")
+      .insertAdjacentHTML(
+        "afterbegin",
+        '<yt-new-card><a href="/watch?v=JJJJJJJJJJJ" style="display:block;height:20px"></a><span id="headline">Repaired title</span></yt-new-card>',
+      ),
+  );
+  await row("Repaired title").waitFor();
+  await ui.bringToFront();
+  await snap(ui, "08-profile");
+  await ui.getByText("Restore previous").click();
+  await ui.getByText("Previous profiles restored.").waitFor();
+  assert.equal(await profiles.inputValue(), "[]");
+  check("live profile replacement and rollback, semantic toggle");
+  await ui.getByText("Clear history").click();
+  await ui.getByText("Delete all", { exact: true }).click();
+  await ui.getByText("Your library is empty").waitFor();
+  await ui.setViewportSize({ width: 420, height: 540 });
+  await ui.goto("chrome-extension://" + base + "/popup.html");
+  await ui.getByText("Your library is empty").waitFor();
+  await snap(ui, "09-empty");
+  assert.deepEqual(
+    calls.filter((url) => !url.endsWith("/favicon.ico")),
+    [],
+  );
+  check(
+    "search, filters, pause, persistence, remove, clear, popup, no unexpected HTTP",
+  );
+});

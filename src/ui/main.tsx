@@ -1,0 +1,275 @@
+import { Profiles } from "./settings/Profiles";
+import { useEffect, useRef, useState } from "react";
+import { createRoot } from "react-dom/client";
+import type { CaptureItem } from "../shared/types";
+import { search, loadSemanticModel } from "../search";
+import "./style.css";
+const popup = document.body.classList.contains("popup");
+const surfaces = { home: "Home", sidebar: "Sidebar", endscreen: "End screen" };
+type Surface = keyof typeof surfaces;
+type HistoryData = { items: CaptureItem[]; paused: boolean; warning: string };
+async function request(type: string, data = {}) {
+  const response = await chrome.runtime.sendMessage({ type, ...data });
+  if (!response || response.error)
+    throw Error(response?.error || "Could not reach local storage.");
+  return response.value;
+}
+function time(timestamp: number) {
+  if (!timestamp) return "Imported";
+  const minutes = Math.floor((Date.now() - timestamp) / 60000);
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return minutes + "m ago";
+  return new Date(timestamp).toLocaleString(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  });
+}
+function App() {
+  const [history, setHistory] = useState<HistoryData>();
+  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [source, setSource] = useState<Surface | "all">("all");
+  const [confirm, setConfirm] = useState(false);
+  const [enabled, setEnabled] = useState<boolean>();
+  const [model, setModel] = useState("Loading local search");
+  const [limit, setLimit] = useState(30);
+  const seq = useRef(0);
+  const input = useRef<HTMLInputElement>(null);
+  async function refresh() {
+    const current = ++seq.current;
+    try {
+      const h = await request("read");
+      if (current === seq.current) {
+        setHistory(h);
+        setError("");
+      }
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+  async function act(type: string, data = {}) {
+    try {
+      await request(type, data);
+      setConfirm(false);
+      await refresh();
+    } catch (e) {
+      setError(String(e));
+    }
+  }
+  useEffect(() => {
+    void refresh();
+    const listener = (m: { type: string }) => {
+      if (m.type === "changed") void refresh();
+    };
+    chrome.runtime.onMessage.addListener(listener);
+    const pref = (changes: Record<string, chrome.storage.StorageChange>) => {
+      if (changes.semantic) setEnabled(changes.semantic.newValue !== false);
+    };
+    chrome.storage.local.onChanged.addListener(pref);
+    void chrome.storage.local
+      .get("semantic")
+      .then((d) => setEnabled(d.semantic !== false));
+    return () => {
+      chrome.runtime.onMessage.removeListener(listener);
+      chrome.storage.local.onChanged.removeListener(pref);
+    };
+  }, []);
+  useEffect(() => {
+    if (!enabled) return;
+    void loadSemanticModel()
+      .then(() => setModel("On-device search"))
+      .catch(() => setModel("Keyword search"));
+  }, [enabled]);
+  const items = history?.items ?? [];
+  const results = search(
+    items.filter((i) => source === "all" || i.surface === source),
+    query,
+    enabled === true,
+  );
+  return (
+    <main
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && query) {
+          e.preventDefault();
+          setQuery("");
+          input.current?.focus();
+        }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          const links = Array.from(
+            document.querySelectorAll<HTMLAnchorElement>("article a"),
+          );
+          const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+          if (i < 0 && e.target !== input.current) return;
+          e.preventDefault();
+          if (e.key === "ArrowUp" && i <= 0) input.current?.focus();
+          else links[i + (e.key === "ArrowDown" ? 1 : -1)]?.focus();
+        }
+      }}
+    >
+      <header>
+        <strong>
+          <svg viewBox="0 0 32 32" width="30" aria-hidden="true">
+            <rect width="32" height="32" rx="10" fill="#bafa73" />
+            <path d="M9 7h14v19l-7-5-7 5z" fill="#173631" />
+            <path d="M14 11v7l6-3.5z" fill="#bafa73" />
+          </svg>
+          RecSaver
+        </strong>
+        {popup ? (
+          <button onClick={() => chrome.runtime.openOptionsPage()}>
+            Library ↗
+          </button>
+        ) : (
+          <small>Saved on this device</small>
+        )}
+      </header>
+      {!popup && <h1>Find it again.</h1>}
+      <div className="search">
+        <svg
+          width="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" />
+        </svg>
+        <input
+          autoFocus
+          ref={input}
+          type="search"
+          placeholder="What do you remember?"
+          aria-label="Search recommendations"
+          value={query}
+          onChange={(e) => {
+            setLimit(30);
+            setQuery(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter")
+              document.querySelector<HTMLAnchorElement>("article a")?.click();
+          }}
+        />
+      </div>
+      <nav>
+        {(["all", "home", "sidebar", "endscreen"] as const).map((s) => (
+          <button
+            key={s}
+            aria-pressed={source === s}
+            onClick={() => {
+              setLimit(30);
+              setSource(s);
+            }}
+          >
+            {s === "all" ? "All" : surfaces[s]}
+          </button>
+        ))}
+      </nav>
+      {error && (
+        <p role="alert">
+          {error} <button onClick={refresh}>Retry</button>
+        </p>
+      )}
+      {history?.warning && <p role="alert">{history.warning}</p>}
+      <section>
+        <b>
+          {query ? "Matches" : "Recent"} · {results.length}
+        </b>
+        <small>{enabled ? model : "Keyword search"}</small>
+      </section>
+      {!history ? (
+        <p>Opening library…</p>
+      ) : !results.length ? (
+        <div className="empty">
+          <h2>{items.length ? "No matches" : "Your library is empty"}</h2>
+          {items.length
+            ? "Try fewer words or choose All."
+            : history.paused
+              ? "Resume capture to save recommendations."
+              : "Browse YouTube to save the recommendations you see."}
+        </div>
+      ) : null}
+      {results.slice(0, limit).map((i) => (
+        <article key={i.videoId}>
+          <a
+            href={"https://www.youtube.com/watch?v=" + i.videoId}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <span className={"tile " + i.surface} aria-hidden="true">
+              {(i.channel || i.title).slice(0, 1).toUpperCase()}
+            </span>
+            <span>
+              <b>{i.title}</b>
+              <small>
+                {[i.channel, surfaces[i.surface], time(i.capturedAt)]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </small>
+            </span>
+          </a>
+          <button
+            aria-label={"Remove " + i.title}
+            title="Remove"
+            onClick={() => act("remove", { id: i.videoId })}
+          >
+            ×
+          </button>
+        </article>
+      ))}
+      {results.length > limit && (
+        <button onClick={() => setLimit(limit + 30)}>Show more</button>
+      )}
+      {!popup && (
+        <aside>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!enabled}
+              onChange={(e) => {
+                setEnabled(e.target.checked);
+                void chrome.storage.local.set({ semantic: e.target.checked });
+              }}
+            />{" "}
+            Semantic search on this device
+          </label>
+          <Profiles />
+        </aside>
+      )}
+      <footer>
+        {confirm ? (
+          <>
+            <span>Delete all saved videos?</span>
+            <button onClick={() => setConfirm(false)}>Cancel</button>
+            <button className="danger" onClick={() => act("clear")}>
+              Delete all
+            </button>
+          </>
+        ) : (
+          <>
+            <span>
+              <i className={history?.paused ? "off" : ""} />
+              {history?.paused ? "Capture paused" : "Capture on"}
+            </span>
+            <button
+              disabled={!history}
+              onClick={() => act("pause", { value: !history?.paused })}
+            >
+              {history?.paused ? "Resume" : "Pause"}
+            </button>
+            <button
+              disabled={!items.length && !history?.warning}
+              onClick={() => setConfirm(true)}
+            >
+              Clear history
+            </button>
+          </>
+        )}
+      </footer>
+    </main>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

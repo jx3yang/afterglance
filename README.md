@@ -1,0 +1,80 @@
+# RecSaver Next
+
+Find the YouTube video you remember seeing, even if you never clicked it.
+
+**Local prototype v0.2.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required.
+
+## Try the extension
+
+1. Open chrome://extensions in a separate Chrome test profile and enable Developer mode.
+2. Choose Load unpacked and select the dist directory. If using the ZIP, extract it first and choose the folder containing manifest.json.
+3. Refresh YouTube tabs, browse Home, click a video, and open RecSaver from the extensions menu. Check Recent before going back. Try a phrase such as “mountain train” or filter by “sidebar yesterday”.
+4. Open Library for the semantic search toggle and advanced capture profile controls. Pause before clearing if you want the library to stay empty.
+
+A separate unpacked installation has its own history. The v1 importer requires the original extension identity and storage. Never test migration against your only copy of real history.
+
+## Development
+
+For personalized testing, use the [one-time local sign-in guide](.agents/skills/recsaver-login/SKILL.md) or ask Codex to use `$recsaver-login`. The dedicated browser manages your session.
+
+[Browser verification guide](docs/browser-verification.md) · Run `npm run verify` for simulated feeds and `npm run verify:live` for signed-out YouTube. Open the generated HTML reports under `artifacts/browser/` to review screenshots and DOM snapshots.
+
+Use Node 22.16+ and npm. Run the following from this directory.
+
+```sh
+npm ci
+npm test
+npm run eval
+npx playwright install --with-deps chromium --no-shell
+npm run e2e
+npm run package
+```
+
+The browser test intercepts YouTube requests with synthetic fixtures. The package command type-checks and rebuilds dist with esbuild and writes a versioned ZIP. The CI workflow builds a preview without publishing to the store.
+
+## Current limits
+
+- Exposure is estimated from geometry and foreground state. Occlusion and very short exposures can be missed. A synthetic one-frame regression is covered. Live coverage varies with the signed-out feed and player state. Check the latest report for each surface.
+- Layout diagnostics are local to a document. Manual validated profile replacement and one-step rollback work. There is no automated AI repair or remote profile service.
+- The [English retrieval model and benchmark](docs/search.md) use in-memory vectors. The synthetic held-out abstention result is below the release target. This is an internal preview.
+- The architecture and roadmap describe future work. The current build uses esbuild, local IndexedDB records and in-memory title embeddings. The planned inference worker, remote repair and store deployment are pending.
+
+## How it works
+
+[Open the HTML overview](docs/overview.html) · [View the SVG](docs/overview.svg)
+
+![RecSaver local capture and search architecture](docs/overview.svg)
+
+Keyword matches appear immediately. Semantic search adds related results when ready. Both paths use saved recommendations only. Pause stops new capture. Clear removes history and derived vectors.
+
+## Start here
+
+0. [Visible capture and optional AI repair](docs/capture.md)
+1. [Product and interaction design](docs/design.md)
+2. [Architecture and migration](docs/architecture.md)
+3. [Implementation sequence](docs/implementation.md)
+4. [Testing and AI evaluation](docs/testing.md)
+5. [Release and recovery](docs/deployment.md)
+
+## Baseline
+
+Reviewed [RecSaver-Extension at 658a8f2](https://github.com/jx3yang/RecSaver-Extension/tree/658a8f2). The TypeScript extension observes YouTube, handles navigation through a worker, and displays paginated lists in a React popup. Options is a placeholder. The worker replaces a shared storage object on each write, so overlapping tabs can overwrite updates. Keep the newest 200 distinct videos independently for Home, Sidebar and End screen. Preserve existing lists during an upgrade.
+
+## Project layout
+
+The popup and library share src/ui/main.tsx.
+
+    src/
+      capture/{home,sidebar,endscreen}/   DOM adapters and navigation lifecycle
+      capture/{visibility,profiles,health}/   exposure tracking and local recovery
+      worker/                            message validation and write coordination
+      storage/migrations/                IndexedDB schema and legacy importer
+      search/model/                      static token encoder
+      search/                            query parsing, text index and ranking
+      ui/{popup,library,settings}/        extension pages and shared views
+      shared/                            domain types and event schemas
+    public/                              manifest source, icons and licensed assets
+    tests/{fixtures,unit,integration,e2e,eval}/
+    scripts/                             build, package and artifact validation
+    .github/workflows/                   verification and tagged release workflows
+    docs/                                design and operating plans

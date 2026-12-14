@@ -1,0 +1,7 @@
+Source: sentence-transformers/static-retrieval-mrl-en-v1 (Apache License 2.0).
+https://huggingface.co/sentence-transformers/static-retrieval-mrl-en-v1/tree/f60985c706f192d45d218078e49e5a8b6f15283a/0_StaticEmbedding
+RecSaver modifications: extracted ordered WordPiece vocabulary from tokenizer.json,
+retained the first 256 of 1024 Matryoshka dimensions from model.safetensors and
+applied symmetric signed 8-bit per-token quantization. The original files are
+not needed at runtime. Rebuild from the two source files with
+python3 scripts/prepare-model.py /path/to/0_StaticEmbedding
