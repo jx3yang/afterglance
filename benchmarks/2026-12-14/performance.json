@@ -1,0 +1,982 @@
+{
+  "started": "2026-12-14T23:28:16.813Z",
+  "version": "0.3.0",
+  "commit": "462b879477ce7ad83d583a62944f43c446255228",
+  "dirty": true,
+  "buildSha256": "4e8c36599bb5b640d8eb3462247216bc1f9dd9a1ec7734147e7ef6c1bfb1ed00",
+  "suiteSha256": "54700aad8426373155b29a063d18cb323aada811cdda0069f8b6e10f016e1c30",
+  "node": "v22.16.0",
+  "playwright": "1.66.0",
+  "os": "linux 6.18.58.1-microsoft-standard-WSL2 x64",
+  "cpu": "AMD Ryzen 7 8745HX with Radeon Graphics",
+  "cores": 16,
+  "ramGiB": 7.4,
+  "config": {
+    "runs": 3,
+    "seconds": 4,
+    "tabs": 20,
+    "queries": 50,
+    "opens": 7,
+    "scenarios": [
+      "activity",
+      "memory",
+      "popup",
+      "search"
+    ],
+    "epoch": 1767225600000
+  },
+  "samples": [
+    {
+      "run": 1,
+      "name": "activity",
+      "mode": "off",
+      "metrics": {
+        "scrollCpuPct": 2.3530165562053824,
+        "scrollTreeCpuPct": 16.953107704089383,
+        "scrollProcessChurn": 0,
+        "scrollScriptMs": 1.004,
+        "scrollWallMs": 4011.0640000002604,
+        "scrollFps": 60.00248972986431,
+        "scrollFrameP95Ms": 16.700000000000728,
+        "scrollSlowFramePct": 0,
+        "scrollDistancePx": 9600,
+        "playbackCpuPct": 4.644105471706322,
+        "playbackTreeCpuPct": 25.276336021623667,
+        "playbackProcessChurn": 0,
+        "playbackScriptMs": 4.409,
+        "playbackWallMs": 4035.39500000079,
+        "playbackFps": 60.003983666965446,
+        "playbackFrameP95Ms": 16.799999999999727,
+        "playbackSlowFramePct": 0,
+        "videoFrames": 121
+      }
+    },
+    {
+      "run": 1,
+      "name": "activity",
+      "mode": "on",
+      "metrics": {
+        "scrollCpuPct": 4.889008233534517,
+        "scrollTreeCpuPct": 24.18474351581169,
+        "scrollProcessChurn": 0,
+        "scrollScriptMs": 51.179,
+        "scrollWallMs": 4010.7929999994667,
+        "scrollFps": 60.00099586715132,
+        "scrollFrameP95Ms": 16.700000000000728,
+        "scrollSlowFramePct": 0,
+        "scrollDistancePx": 9600,
+        "playbackCpuPct": 4.999432451576366,
+        "playbackTreeCpuPct": 24.78377396405135,
+        "playbackProcessChurn": 0,
+        "playbackScriptMs": 13.311,
+        "playbackWallMs": 4034.8979999998846,
+        "playbackFps": 60.00398366696544,
+        "playbackFrameP95Ms": 16.700000000000728,
+        "playbackSlowFramePct": 0,
+        "videoFrames": 120,
+        "captured": 206
+      }
+    },
+    {
+      "run": 1,
+      "name": "memory",
+      "mode": "off",
+      "metrics": {
+        "oneTabJsHeapMiB": 1.2762527465820312,
+        "oneTabBrowserPssMiB": 313.9716796875,
+        "oneTabProcessCount": 7,
+        "manyTabsJsHeapMiB": 25.525054931640625,
+        "manyTabsBrowserPssMiB": 709.5068359375,
+        "manyTabsProcessCount": 26
+      }
+    },
+    {
+      "run": 1,
+      "name": "memory",
+      "mode": "on",
+      "metrics": {
+        "oneTabJsHeapMiB": 1.5967063903808594,
+        "oneTabBrowserPssMiB": 335.1650390625,
+        "oneTabProcessCount": 8,
+        "manyTabsJsHeapMiB": 31.929332733154297,
+        "manyTabsBrowserPssMiB": 749.076171875,
+        "manyTabsProcessCount": 27,
+        "captured": 200
+      }
+    },
+    {
+      "run": 1,
+      "name": "popup",
+      "mode": "on",
+      "metrics": {
+        "keywordFirstRowMs": 16.90000000037253,
+        "semanticFirstRowMs": 17.90000000037253,
+        "semanticReadyMs": 61.59999999962747
+      }
+    },
+    {
+      "run": 1,
+      "name": "search",
+      "mode": "on",
+      "metrics": {
+        "search600KeywordFirstQueryMs": 2.599999999627471,
+        "search600KeywordWarmP50Ms": 1,
+        "search600KeywordWarmP95Ms": 1.199999999254942,
+        "search600SemanticModelLoadMs": 35.59999999962747,
+        "search600SemanticFirstQueryMs": 8.900000000372529,
+        "search600SemanticWarmP50Ms": 1.199999999254942,
+        "search600SemanticWarmP95Ms": 1.5,
+        "search10000KeywordFirstQueryMs": 23,
+        "search10000KeywordWarmP50Ms": 17.40000000037253,
+        "search10000KeywordWarmP95Ms": 17.90000000037253,
+        "search10000SemanticModelLoadMs": 32.5,
+        "search10000SemanticFirstQueryMs": 109.69999999925494,
+        "search10000SemanticWarmP50Ms": 20.600000001490116,
+        "search10000SemanticWarmP95Ms": 21.40000000037253
+      }
+    },
+    {
+      "run": 2,
+      "name": "activity",
+      "mode": "on",
+      "metrics": {
+        "scrollCpuPct": 4.719298407601998,
+        "scrollTreeCpuPct": 23.457617948770725,
+        "scrollProcessChurn": 0,
+        "scrollScriptMs": 47.209,
+        "scrollWallMs": 4007.227000000057,
+        "scrollFps": 60.00248972986431,
+        "scrollFrameP95Ms": 16.700000000000728,
+        "scrollSlowFramePct": 0,
+        "scrollDistancePx": 9600,
+        "playbackCpuPct": 5.079725649642179,
+        "playbackTreeCpuPct": 24.8478750966927,
+        "playbackProcessChurn": 0,
+        "playbackScriptMs": 13.336,
+        "playbackWallMs": 4024.4889999994484,
+        "playbackFps": 60.00248972986431,
+        "playbackFrameP95Ms": 16.799999999999727,
+        "playbackSlowFramePct": 0,
+        "videoFrames": 121,
+        "captured": 206
+      }
+    },
+    {
+      "run": 2,
+      "name": "activity",
+      "mode": "off",
+      "metrics": {
+        "scrollCpuPct": 2.1686677221264317,
+        "scrollTreeCpuPct": 16.473358461029214,
+        "scrollProcessChurn": 0,
+        "scrollScriptMs": 0.805,
+        "scrollWallMs": 4006.4689999999246,
+        "scrollFps": 60.002489729864315,
+        "scrollFrameP95Ms": 16.799999999999727,
+        "scrollSlowFramePct": 0,
+        "scrollDistancePx": 9600,
+        "playbackCpuPct": 4.625612738554382,
+        "playbackTreeCpuPct": 25.576038182287242,
+        "playbackProcessChurn": 0,
+        "playbackScriptMs": 4.208,
+        "playbackWallMs": 4027.207000000999,
+        "playbackFps": 60.00248972986431,
+        "playbackFrameP95Ms": 16.700000000000273,
+        "playbackSlowFramePct": 0,
+        "videoFrames": 121
+      }
+    },
+    {
+      "run": 2,
+      "name": "memory",
+      "mode": "on",
+      "metrics": {
+        "oneTabJsHeapMiB": 1.5967063903808594,
+        "oneTabBrowserPssMiB": 334.58984375,
+        "oneTabProcessCount": 8,
+        "manyTabsJsHeapMiB": 31.929332733154297,
+        "manyTabsBrowserPssMiB": 749.42578125,
+        "manyTabsProcessCount": 27,
+        "captured": 200
+      }
+    },
+    {
+      "run": 2,
+      "name": "memory",
+      "mode": "off",
+      "metrics": {
+        "oneTabJsHeapMiB": 1.2762527465820312,
+        "oneTabBrowserPssMiB": 313.01953125,
+        "oneTabProcessCount": 7,
+        "manyTabsJsHeapMiB": 25.525054931640625,
+        "manyTabsBrowserPssMiB": 710.2265625,
+        "manyTabsProcessCount": 26
+      }
+    },
+    {
+      "run": 2,
+      "name": "popup",
+      "mode": "on",
+      "metrics": {
+        "keywordFirstRowMs": 17.700000001117587,
+        "semanticFirstRowMs": 17.699999999254942,
+        "semanticReadyMs": 59.29999999888241
+      }
+    },
+    {
+      "run": 2,
+      "name": "search",
+      "mode": "on",
+      "metrics": {
+        "search600KeywordFirstQueryMs": 2.699999999254942,
+        "search600KeywordWarmP50Ms": 1,
+        "search600KeywordWarmP95Ms": 1.199999999254942,
+        "search600SemanticModelLoadMs": 34.40000000037253,
+        "search600SemanticFirstQueryMs": 9.199999999254942,
+        "search600SemanticWarmP50Ms": 1.200000001117587,
+        "search600SemanticWarmP95Ms": 1.400000000372529,
+        "search10000KeywordFirstQueryMs": 23.300000000745058,
+        "search10000KeywordWarmP50Ms": 17,
+        "search10000KeywordWarmP95Ms": 17.200000001117587,
+        "search10000SemanticModelLoadMs": 34.899999998509884,
+        "search10000SemanticFirstQueryMs": 107.80000000074506,
+        "search10000SemanticWarmP50Ms": 20.40000000037253,
+        "search10000SemanticWarmP95Ms": 21.199999999254942
+      }
+    },
+    {
+      "run": 3,
+      "name": "activity",
+      "mode": "off",
+      "metrics": {
+        "scrollCpuPct": 2.329625517209931,
+        "scrollTreeCpuPct": 16.182277170039598,
+        "scrollProcessChurn": 0,
+        "scrollScriptMs": 0.879,
+        "scrollWallMs": 4016.7400000009366,
+        "scrollFps": 60.0024897298643,
+        "scrollFrameP95Ms": 16.700000000000728,
+        "scrollSlowFramePct": 0,
+        "scrollDistancePx": 9600,
+        "playbackCpuPct": 4.773658667435273,
+        "playbackTreeCpuPct": 25.830679893301095,
+        "playbackProcessChurn": 0,
+        "playbackScriptMs": 4.798,
+        "playbackWallMs": 4026.2199999997392,
+        "playbackFps": 60.000995867151325,
+        "playbackFrameP95Ms": 16.800000000000182,
+        "playbackSlowFramePct": 0,
+        "videoFrames": 121
+      }
+    },
+    {
+      "run": 3,
+      "name": "activity",
+      "mode": "on",
+      "metrics": {
+        "scrollCpuPct": 4.948309277426072,
+        "scrollTreeCpuPct": 24.163855853881383,
+        "scrollProcessChurn": 0,
+        "scrollScriptMs": 49.8,
+        "scrollWallMs": 4014.259999999922,
+        "scrollFps": 60.003983666965446,
+        "scrollFrameP95Ms": 16.700000000000273,
+        "scrollSlowFramePct": 0,
+        "scrollDistancePx": 9600,
+        "playbackCpuPct": 5.2888706521349675,
+        "playbackTreeCpuPct": 26.328483096857067,
+        "playbackProcessChurn": 0,
+        "playbackScriptMs": 17.023999999999997,
+        "playbackWallMs": 4026.058000001285,
+        "playbackFps": 60.00248972986431,
+        "playbackFrameP95Ms": 16.700000000000728,
+        "playbackSlowFramePct": 0,
+        "videoFrames": 121,
+        "captured": 206
+      }
+    },
+    {
+      "run": 3,
+      "name": "memory",
+      "mode": "off",
+      "metrics": {
+        "oneTabJsHeapMiB": 1.2762527465820312,
+        "oneTabBrowserPssMiB": 314.591796875,
+        "oneTabProcessCount": 7,
+        "manyTabsJsHeapMiB": 25.525054931640625,
+        "manyTabsBrowserPssMiB": 711.3671875,
+        "manyTabsProcessCount": 26
+      }
+    },
+    {
+      "run": 3,
+      "name": "memory",
+      "mode": "on",
+      "metrics": {
+        "oneTabJsHeapMiB": 1.5951080322265625,
+        "oneTabBrowserPssMiB": 332.8916015625,
+        "oneTabProcessCount": 8,
+        "manyTabsJsHeapMiB": 31.93252944946289,
+        "manyTabsBrowserPssMiB": 747.6708984375,
+        "manyTabsProcessCount": 27,
+        "captured": 200
+      }
+    },
+    {
+      "run": 3,
+      "name": "popup",
+      "mode": "on",
+      "metrics": {
+        "keywordFirstRowMs": 18.700000001117587,
+        "semanticFirstRowMs": 18.59999999962747,
+        "semanticReadyMs": 68.5
+      }
+    },
+    {
+      "run": 3,
+      "name": "search",
+      "mode": "on",
+      "metrics": {
+        "search600KeywordFirstQueryMs": 2.900000000372529,
+        "search600KeywordWarmP50Ms": 1.099999999627471,
+        "search600KeywordWarmP95Ms": 1.700000001117587,
+        "search600SemanticModelLoadMs": 38.30000000074506,
+        "search600SemanticFirstQueryMs": 9.5,
+        "search600SemanticWarmP50Ms": 1.200000001117587,
+        "search600SemanticWarmP95Ms": 1.900000000372529,
+        "search10000KeywordFirstQueryMs": 23.90000000037253,
+        "search10000KeywordWarmP50Ms": 17.200000001117587,
+        "search10000KeywordWarmP95Ms": 18.40000000037253,
+        "search10000SemanticModelLoadMs": 35.5,
+        "search10000SemanticFirstQueryMs": 109.80000000074506,
+        "search10000SemanticWarmP50Ms": 21.799999998882413,
+        "search10000SemanticWarmP95Ms": 22.300000000745058
+      }
+    }
+  ],
+  "chromium": "160.0.8195.19",
+  "complete": true,
+  "finished": "2026-12-14T23:29:54.820Z",
+  "summary": {
+    "activity": {
+      "scrollCpuPct": {
+        "off": 2.329625517209931,
+        "on": 4.889008233534517,
+        "pairedDelta": 2.550630685475566,
+        "pairs": 3,
+        "onValues": [
+          4.889008233534517,
+          4.719298407601998,
+          4.948309277426072
+        ],
+        "offValues": [
+          2.3530165562053824,
+          2.1686677221264317,
+          2.329625517209931
+        ]
+      },
+      "scrollTreeCpuPct": {
+        "off": 16.473358461029214,
+        "on": 24.163855853881383,
+        "pairedDelta": 7.231635811722306,
+        "pairs": 3,
+        "onValues": [
+          24.18474351581169,
+          23.457617948770725,
+          24.163855853881383
+        ],
+        "offValues": [
+          16.953107704089383,
+          16.473358461029214,
+          16.182277170039598
+        ]
+      },
+      "scrollProcessChurn": {
+        "off": 0,
+        "on": 0,
+        "pairedDelta": 0,
+        "pairs": 3,
+        "onValues": [
+          0,
+          0,
+          0
+        ],
+        "offValues": [
+          0,
+          0,
+          0
+        ]
+      },
+      "scrollScriptMs": {
+        "off": 0.879,
+        "on": 49.8,
+        "pairedDelta": 48.921,
+        "pairs": 3,
+        "onValues": [
+          51.179,
+          47.209,
+          49.8
+        ],
+        "offValues": [
+          1.004,
+          0.805,
+          0.879
+        ]
+      },
+      "scrollWallMs": {
+        "off": 4011.0640000002604,
+        "on": 4010.7929999994667,
+        "pairedDelta": -0.27100000079371966,
+        "pairs": 3,
+        "onValues": [
+          4010.7929999994667,
+          4007.227000000057,
+          4014.259999999922
+        ],
+        "offValues": [
+          4011.0640000002604,
+          4006.4689999999246,
+          4016.7400000009366
+        ]
+      },
+      "scrollFps": {
+        "off": 60.00248972986431,
+        "on": 60.00248972986431,
+        "pairedDelta": -7.105427357601002e-15,
+        "pairs": 3,
+        "onValues": [
+          60.00099586715132,
+          60.00248972986431,
+          60.003983666965446
+        ],
+        "offValues": [
+          60.00248972986431,
+          60.002489729864315,
+          60.0024897298643
+        ]
+      },
+      "scrollFrameP95Ms": {
+        "off": 16.700000000000728,
+        "on": 16.700000000000728,
+        "pairedDelta": -4.547473508864641e-13,
+        "pairs": 3,
+        "onValues": [
+          16.700000000000728,
+          16.700000000000728,
+          16.700000000000273
+        ],
+        "offValues": [
+          16.700000000000728,
+          16.799999999999727,
+          16.700000000000728
+        ]
+      },
+      "scrollSlowFramePct": {
+        "off": 0,
+        "on": 0,
+        "pairedDelta": 0,
+        "pairs": 3,
+        "onValues": [
+          0,
+          0,
+          0
+        ],
+        "offValues": [
+          0,
+          0,
+          0
+        ]
+      },
+      "scrollDistancePx": {
+        "off": 9600,
+        "on": 9600,
+        "pairedDelta": 0,
+        "pairs": 3,
+        "onValues": [
+          9600,
+          9600,
+          9600
+        ],
+        "offValues": [
+          9600,
+          9600,
+          9600
+        ]
+      },
+      "playbackCpuPct": {
+        "off": 4.644105471706322,
+        "on": 5.079725649642179,
+        "pairedDelta": 0.4541129110877966,
+        "pairs": 3,
+        "onValues": [
+          4.999432451576366,
+          5.079725649642179,
+          5.2888706521349675
+        ],
+        "offValues": [
+          4.644105471706322,
+          4.625612738554382,
+          4.773658667435273
+        ]
+      },
+      "playbackTreeCpuPct": {
+        "off": 25.576038182287242,
+        "on": 24.8478750966927,
+        "pairedDelta": -0.49256205757231797,
+        "pairs": 3,
+        "onValues": [
+          24.78377396405135,
+          24.8478750966927,
+          26.328483096857067
+        ],
+        "offValues": [
+          25.276336021623667,
+          25.576038182287242,
+          25.830679893301095
+        ]
+      },
+      "playbackProcessChurn": {
+        "off": 0,
+        "on": 0,
+        "pairedDelta": 0,
+        "pairs": 3,
+        "onValues": [
+          0,
+          0,
+          0
+        ],
+        "offValues": [
+          0,
+          0,
+          0
+        ]
+      },
+      "playbackScriptMs": {
+        "off": 4.409,
+        "on": 13.336,
+        "pairedDelta": 9.128,
+        "pairs": 3,
+        "onValues": [
+          13.311,
+          13.336,
+          17.023999999999997
+        ],
+        "offValues": [
+          4.409,
+          4.208,
+          4.798
+        ]
+      },
+      "playbackWallMs": {
+        "off": 4027.207000000999,
+        "on": 4026.058000001285,
+        "pairedDelta": -0.49700000090524554,
+        "pairs": 3,
+        "onValues": [
+          4034.8979999998846,
+          4024.4889999994484,
+          4026.058000001285
+        ],
+        "offValues": [
+          4035.39500000079,
+          4027.207000000999,
+          4026.2199999997392
+        ]
+      },
+      "playbackFps": {
+        "off": 60.00248972986431,
+        "on": 60.00248972986431,
+        "pairedDelta": 0,
+        "pairs": 3,
+        "onValues": [
+          60.00398366696544,
+          60.00248972986431,
+          60.00248972986431
+        ],
+        "offValues": [
+          60.003983666965446,
+          60.00248972986431,
+          60.000995867151325
+        ]
+      },
+      "playbackFrameP95Ms": {
+        "off": 16.799999999999727,
+        "on": 16.700000000000728,
+        "pairedDelta": -0.09999999999899956,
+        "pairs": 3,
+        "onValues": [
+          16.700000000000728,
+          16.799999999999727,
+          16.700000000000728
+        ],
+        "offValues": [
+          16.799999999999727,
+          16.700000000000273,
+          16.800000000000182
+        ]
+      },
+      "playbackSlowFramePct": {
+        "off": 0,
+        "on": 0,
+        "pairedDelta": 0,
+        "pairs": 3,
+        "onValues": [
+          0,
+          0,
+          0
+        ],
+        "offValues": [
+          0,
+          0,
+          0
+        ]
+      },
+      "videoFrames": {
+        "off": 121,
+        "on": 121,
+        "pairedDelta": 0,
+        "pairs": 3,
+        "onValues": [
+          120,
+          121,
+          121
+        ],
+        "offValues": [
+          121,
+          121,
+          121
+        ]
+      },
+      "captured": {
+        "off": null,
+        "on": 206,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          206,
+          206,
+          206
+        ],
+        "offValues": []
+      }
+    },
+    "memory": {
+      "oneTabJsHeapMiB": {
+        "off": 1.2762527465820312,
+        "on": 1.5967063903808594,
+        "pairedDelta": 0.3204536437988281,
+        "pairs": 3,
+        "onValues": [
+          1.5967063903808594,
+          1.5967063903808594,
+          1.5951080322265625
+        ],
+        "offValues": [
+          1.2762527465820312,
+          1.2762527465820312,
+          1.2762527465820312
+        ]
+      },
+      "oneTabBrowserPssMiB": {
+        "off": 313.9716796875,
+        "on": 334.58984375,
+        "pairedDelta": 21.193359375,
+        "pairs": 3,
+        "onValues": [
+          335.1650390625,
+          334.58984375,
+          332.8916015625
+        ],
+        "offValues": [
+          313.9716796875,
+          313.01953125,
+          314.591796875
+        ]
+      },
+      "oneTabProcessCount": {
+        "off": 7,
+        "on": 8,
+        "pairedDelta": 1,
+        "pairs": 3,
+        "onValues": [
+          8,
+          8,
+          8
+        ],
+        "offValues": [
+          7,
+          7,
+          7
+        ]
+      },
+      "manyTabsJsHeapMiB": {
+        "off": 25.525054931640625,
+        "on": 31.929332733154297,
+        "pairedDelta": 6.404277801513672,
+        "pairs": 3,
+        "onValues": [
+          31.929332733154297,
+          31.929332733154297,
+          31.93252944946289
+        ],
+        "offValues": [
+          25.525054931640625,
+          25.525054931640625,
+          25.525054931640625
+        ]
+      },
+      "manyTabsBrowserPssMiB": {
+        "off": 710.2265625,
+        "on": 749.076171875,
+        "pairedDelta": 39.19921875,
+        "pairs": 3,
+        "onValues": [
+          749.076171875,
+          749.42578125,
+          747.6708984375
+        ],
+        "offValues": [
+          709.5068359375,
+          710.2265625,
+          711.3671875
+        ]
+      },
+      "manyTabsProcessCount": {
+        "off": 26,
+        "on": 27,
+        "pairedDelta": 1,
+        "pairs": 3,
+        "onValues": [
+          27,
+          27,
+          27
+        ],
+        "offValues": [
+          26,
+          26,
+          26
+        ]
+      },
+      "captured": {
+        "off": null,
+        "on": 200,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          200,
+          200,
+          200
+        ],
+        "offValues": []
+      }
+    },
+    "popup": {
+      "keywordFirstRowMs": {
+        "off": null,
+        "on": 17.700000001117587,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          16.90000000037253,
+          17.700000001117587,
+          18.700000001117587
+        ],
+        "offValues": []
+      },
+      "semanticFirstRowMs": {
+        "off": null,
+        "on": 17.90000000037253,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          17.90000000037253,
+          17.699999999254942,
+          18.59999999962747
+        ],
+        "offValues": []
+      },
+      "semanticReadyMs": {
+        "off": null,
+        "on": 61.59999999962747,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          61.59999999962747,
+          59.29999999888241,
+          68.5
+        ],
+        "offValues": []
+      }
+    },
+    "search": {
+      "search600KeywordFirstQueryMs": {
+        "off": null,
+        "on": 2.699999999254942,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          2.599999999627471,
+          2.699999999254942,
+          2.900000000372529
+        ],
+        "offValues": []
+      },
+      "search600KeywordWarmP50Ms": {
+        "off": null,
+        "on": 1,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          1,
+          1,
+          1.099999999627471
+        ],
+        "offValues": []
+      },
+      "search600KeywordWarmP95Ms": {
+        "off": null,
+        "on": 1.199999999254942,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          1.199999999254942,
+          1.199999999254942,
+          1.700000001117587
+        ],
+        "offValues": []
+      },
+      "search600SemanticModelLoadMs": {
+        "off": null,
+        "on": 35.59999999962747,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          35.59999999962747,
+          34.40000000037253,
+          38.30000000074506
+        ],
+        "offValues": []
+      },
+      "search600SemanticFirstQueryMs": {
+        "off": null,
+        "on": 9.199999999254942,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          8.900000000372529,
+          9.199999999254942,
+          9.5
+        ],
+        "offValues": []
+      },
+      "search600SemanticWarmP50Ms": {
+        "off": null,
+        "on": 1.200000001117587,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          1.199999999254942,
+          1.200000001117587,
+          1.200000001117587
+        ],
+        "offValues": []
+      },
+      "search600SemanticWarmP95Ms": {
+        "off": null,
+        "on": 1.5,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          1.5,
+          1.400000000372529,
+          1.900000000372529
+        ],
+        "offValues": []
+      },
+      "search10000KeywordFirstQueryMs": {
+        "off": null,
+        "on": 23.300000000745058,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          23,
+          23.300000000745058,
+          23.90000000037253
+        ],
+        "offValues": []
+      },
+      "search10000KeywordWarmP50Ms": {
+        "off": null,
+        "on": 17.200000001117587,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          17.40000000037253,
+          17,
+          17.200000001117587
+        ],
+        "offValues": []
+      },
+      "search10000KeywordWarmP95Ms": {
+        "off": null,
+        "on": 17.90000000037253,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          17.90000000037253,
+          17.200000001117587,
+          18.40000000037253
+        ],
+        "offValues": []
+      },
+      "search10000SemanticModelLoadMs": {
+        "off": null,
+        "on": 34.899999998509884,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          32.5,
+          34.899999998509884,
+          35.5
+        ],
+        "offValues": []
+      },
+      "search10000SemanticFirstQueryMs": {
+        "off": null,
+        "on": 109.69999999925494,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          109.69999999925494,
+          107.80000000074506,
+          109.80000000074506
+        ],
+        "offValues": []
+      },
+      "search10000SemanticWarmP50Ms": {
+        "off": null,
+        "on": 20.600000001490116,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          20.600000001490116,
+          20.40000000037253,
+          21.799999998882413
+        ],
+        "offValues": []
+      },
+      "search10000SemanticWarmP95Ms": {
+        "off": null,
+        "on": 21.40000000037253,
+        "pairedDelta": null,
+        "pairs": 0,
+        "onValues": [
+          21.40000000037253,
+          21.199999999254942,
+          22.300000000745058
+        ],
+        "offValues": []
+      }
+    }
+  }
+}

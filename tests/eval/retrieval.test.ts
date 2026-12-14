@@ -1,3 +1,4 @@
+import { record } from "./record";
 import { it, expect } from "vitest";
 import { loadBundledModel } from "./offline";
 import { search } from "../../src/search";
@@ -244,6 +245,7 @@ const corpus: CaptureItem[] = topics.flatMap(([title, , , left, right], i) =>
 
 it("reports paired lexical and local-model retrieval on 600 occurrences and 120 queries", async () => {
   await loadBundledModel();
+  const scores = [];
   expect(corpus.length).toBe(600);
   for (const semantic of [false, true]) {
     for (const start of [0, 15]) {
@@ -253,6 +255,8 @@ it("reports paired lexical and local-model retrieval on 600 occurrences and 120 
         absent = 0,
         reciprocal = 0,
         violations = 0;
+      const missedQueries: string[] = [];
+      const falseMatches: string[] = [];
       const timings: number[] = [];
       function run(q: string) {
         const before = performance.now();
@@ -269,6 +273,7 @@ it("reports paired lexical and local-model retrieval on 600 occurrences and 120 
         const b = rank(query);
         if (a > 0 && a <= 5) exact++;
         if (b > 0 && b <= 5) paraphrase++;
+        else missedQueries.push(query);
         const surface = surfaces[i % 3];
         const results = run(title + " source:" + surface + " 2026-01-01");
         violations += results.filter(
@@ -279,7 +284,21 @@ it("reports paired lexical and local-model retrieval on 600 occurrences and 120 
         if (c > 0 && c <= 5) constraints++;
         reciprocal += (a ? 1 / a : 0) + (b ? 1 / b : 0) + (c ? 1 / c : 0);
         if (!run(negative).length) absent++;
+        else falseMatches.push(negative);
       }
+      scores.push({
+        semantic,
+        split: start ? "held out" : "development",
+        perCategory: 15,
+        exact,
+        paraphrase,
+        constraints,
+        absent,
+        violations,
+        mrr: reciprocal / 45,
+        missedQueries,
+        falseMatches,
+      });
       console.info({
         semantic,
         split: start ? "held out" : "development",
@@ -297,4 +316,8 @@ it("reports paired lexical and local-model retrieval on 600 occurrences and 120 
       expect(constraints).toBe(15);
     }
   }
+  await record("search", scores);
+  const [, baseline, , model] = scores;
+  expect(model.paraphrase - baseline.paraphrase).toBeGreaterThanOrEqual(3);
+  expect(model.absent).toBeGreaterThanOrEqual(13);
 });

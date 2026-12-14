@@ -1,0 +1,78 @@
+{
+  "positiveTemplates": 12,
+  "negativeTemplates": 12,
+  "surfaces": [
+    "home",
+    "sidebar",
+    "endscreen"
+  ],
+  "counts": {
+    "correct": 30,
+    "missed": 6,
+    "wrong": 0,
+    "rejected": 30,
+    "falseRepair": 6
+  },
+  "failures": [
+    {
+      "surface": "home",
+      "markup": "<div id=\"caption\">TITLE</div>",
+      "result": "missed"
+    },
+    {
+      "surface": "home",
+      "markup": "<span class=\"yt3x\">TITLE</span>",
+      "result": "missed"
+    },
+    {
+      "surface": "home",
+      "markup": "<span id=\"shelf-title\">Recommended for you</span>",
+      "result": "falseRepair"
+    },
+    {
+      "surface": "home",
+      "markup": "<span class=\"section-title\">Popular this week</span>",
+      "result": "falseRepair"
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<div id=\"caption\">TITLE</div>",
+      "result": "missed"
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<span class=\"yt3x\">TITLE</span>",
+      "result": "missed"
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<span id=\"shelf-title\">Recommended for you</span>",
+      "result": "falseRepair"
+    },
+    {
+      "surface": "sidebar",
+      "markup": "<span class=\"section-title\">Popular this week</span>",
+      "result": "falseRepair"
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<div id=\"caption\">TITLE</div>",
+      "result": "missed"
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<span class=\"yt3x\">TITLE</span>",
+      "result": "missed"
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<span id=\"shelf-title\">Recommended for you</span>",
+      "result": "falseRepair"
+    },
+    {
+      "surface": "endscreen",
+      "markup": "<span class=\"section-title\">Popular this week</span>",
+      "result": "falseRepair"
+    }
+  ]
+}

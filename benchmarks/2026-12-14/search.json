@@ -1,0 +1,107 @@
+[
+  {
+    "semantic": false,
+    "split": "development",
+    "perCategory": 15,
+    "exact": 15,
+    "paraphrase": 0,
+    "constraints": 15,
+    "absent": 15,
+    "violations": 0,
+    "mrr": 0.6666666666666666,
+    "missedQueries": [
+      "mountain train",
+      "baking loaves",
+      "bike puncture repair",
+      "programming basics",
+      "underwater ocean ecosystem",
+      "keyboard solos",
+      "dog obedience",
+      "pictures of stars",
+      "old furniture restoration",
+      "cheap japan trips",
+      "painting scenery",
+      "vegetable gardening",
+      "distance jogging",
+      "battery powered car",
+      "learn board strategy"
+    ],
+    "falseMatches": []
+  },
+  {
+    "semantic": false,
+    "split": "held out",
+    "perCategory": 15,
+    "exact": 15,
+    "paraphrase": 0,
+    "constraints": 15,
+    "absent": 15,
+    "violations": 0,
+    "mrr": 0.6666666666666666,
+    "missedQueries": [
+      "pottery ceramics",
+      "roman civilization",
+      "audio production",
+      "lava explosion",
+      "stretching poses",
+      "timber house construction",
+      "baby cats",
+      "pollinators nectar",
+      "deaf communication",
+      "fix broken timepiece",
+      "brewing espresso",
+      "gravity space singularity",
+      "trekking mountains",
+      "internet password security",
+      "airplane pilot controls"
+    ],
+    "falseMatches": []
+  },
+  {
+    "semantic": true,
+    "split": "development",
+    "perCategory": 15,
+    "exact": 15,
+    "paraphrase": 7,
+    "constraints": 15,
+    "absent": 14,
+    "violations": 0,
+    "mrr": 0.8127777777777778,
+    "missedQueries": [
+      "baking loaves",
+      "programming basics",
+      "underwater ocean ecosystem",
+      "keyboard solos",
+      "pictures of stars",
+      "cheap japan trips",
+      "painting scenery",
+      "learn board strategy"
+    ],
+    "falseMatches": [
+      "school bullying"
+    ]
+  },
+  {
+    "semantic": true,
+    "split": "held out",
+    "perCategory": 15,
+    "exact": 15,
+    "paraphrase": 9,
+    "constraints": 15,
+    "absent": 13,
+    "violations": 0,
+    "mrr": 0.8698412698412697,
+    "missedQueries": [
+      "audio production",
+      "stretching poses",
+      "baby cats",
+      "brewing espresso",
+      "gravity space singularity",
+      "trekking mountains"
+    ],
+    "falseMatches": [
+      "subway delays",
+      "tooth extraction"
+    ]
+  }
+]
