@@ -22,4 +22,4 @@ Run `npx vitest run tests/eval/retrieval.test.ts` from the project root. The eva
 | Filter violations | 0 | 0 |
 | Correct abstentions | 15/15 | 13/15 |
 
-The model misses the proposed 90% abstention target. The benchmark asserts exact-match and constraint correctness, and reports semantic quality separately. Before release, expand the sample, reserve new topics for independent validation, and measure cold start and responsiveness on reference Chrome hardware. Vitest query timings exclude model loading.
+The model misses the proposed 90% abstention target. The benchmark asserts exact-match and constraint correctness, a minimum three-hit paraphrase gain and a 13-of-15 abstention regression floor. See the [recorded evaluations](../benchmarks/README.md). Before release, expand the sample, reserve new topics for independent validation, and measure cold start and responsiveness on reference Chrome hardware. Vitest query timings exclude model loading.
