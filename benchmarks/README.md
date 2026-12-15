@@ -2,6 +2,24 @@
 
 These reviewed snapshots contain aggregate timings and search evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
 
+## 2026-12-15 UTC · SmolLM2-135M attention LoRA
+
+[CUDA report](2026-12-15-smollm/cuda.json) · [CPU report](2026-12-15-smollm/cpu.json) · [Chromium report](2026-12-15-smollm/browser.json) · [Reproduction guide](../docs/search.md)
+
+**Keep the shipped search.** Training the last two attention blocks with LoRA gave no clear improvement over a scoring head alone. Each run used 700 queries, 1,558 labeled pairs and 15,937 trainable parameters including the head. The existing 360 validation and 360 test prompts were reused, so these are exploratory comparisons. The earlier static student scored all 32 candidates. Here the language model can only rerank up to three results from current search.
+
+| Method | Agreement /360 | First /270 | Top three /270 | Correct empty /90 |
+|---|---:|---:|---:|---:|
+| Shipped search | 275 | 243 | 251 | 32 |
+| CPU scoring head | 275 | 243 | 251 | 32 |
+| CPU head + LoRA | 276 | 243 | 248 | 33 |
+| RTX 5060 Laptop scoring head | 276 | 243 | 247 | 33 |
+| RTX 5060 Laptop head + LoRA | 275 | 242 | 244 | 33 |
+
+The GPU-trained model exported to a 135,554,188-byte ONNX file, excluding the tokenizer and runtime. Chromium 160 exposed no hardware WebGPU adapter. Automatic selection fell back to WebAssembly. With GPU explicitly disabled, initialization took 5.28 seconds and median warm latency was **694 ms per three-title shortlist** across 11 warm queries. These local timings exclude network download. The automatic fallback median was 664 ms.
+
+After applying the rank penalty and threshold, all 12 browser rankings matched PyTorch. On raw scores alone the highest-scoring title matched on 11 of 12. This small validation check measures export fidelity. The 360-query quality scores above come from PyTorch. No browser GPU timing was obtained.
+
 ## 2026-12-15 UTC · Frozen student follow-up
 
 [Short-query results](2026-12-15-scale/short.json) · [Compression results](2026-12-15-scale/compression.json) · [Headless Chromium timings](2026-12-15-scale/browser.json) · [Run the tests](../docs/search.md)

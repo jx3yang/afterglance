@@ -24,6 +24,39 @@ The packaged [static-retrieval-mrl-en-v1 model](https://huggingface.co/sentence-
 
 The JavaScript encoder approximates tokenization with normalized words, omitting punctuation and unknown pieces. It sums vectors and normalizes the result. Embeddings live only in memory, cached by immutable history object, and become eligible for garbage collection with those objects. The initial implementation runs synchronously on the UI thread after asynchronous extension-local file loading. A missing or invalid model leaves text search available.
 
+## Small language model pilot
+
+The [SmolLM2-135M base model](https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2) scores a query and a candidate title together. The extension continues to ship its static retrieval model. See [the pilot results](../benchmarks/README.md).
+
+### Training and evaluation
+
+Run from the repository root with the saved 100-session inputs and predictions described below, Node 22, Playwright Chromium, Python 3.12 and uv. The CPU example uses Bash. For an NVIDIA training environment compatible with CUDA 13.0, replace `/whl/cpu` with `/whl/cu130` and use `cuda` for both flags. A GPU-trained checkpoint also exports on CPU.
+
+```bash
+npm ci
+npm run llm:prepare
+uv venv --python 3.12 artifacts/llm/env
+source artifacts/llm/env/bin/activate
+uv pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+uv pip install -r tests/llm/requirements.txt
+python tests/llm/fetch.py
+python tests/llm/test_model.py
+python tests/llm/train.py --device cpu
+python tests/llm/export.py --checkpoint cpu
+npm install --prefix artifacts/llm/web --ignore-scripts --no-audit --no-fund onnxruntime-web@1.22.0 @huggingface/tokenizers@0.1.3
+npm run llm:browser
+```
+
+The [preparation test](../tests/llm/prepare.test.ts) checks the original split hashes and recreates the first three shipped results for every evaluation prompt. It samples ten training prompts per session by query hash. Only training can add a missed target and a negative. [The trainer](../tests/llm/train.py) uses three AdamW epochs of pointwise binary cross-entropy with relevance targets 1, 0.3 and 0. Each causal input is capped at 48 tokens including the final Match prompt. It trains a new linear scoring head over normalized final-token features, then independently trains a fresh head with rank-4 LoRA on the query and value projections of layers 28 and 29. These are the final two of 30 blocks. The first 28 are cached during training. No text generation or RL is involved here.
+
+Both branches tune a rank penalty and rejection threshold on validation. A title at zero-based rank i receives the model logit minus i times the penalty. This preserves some original ordering. A reranker cannot recover a title outside the shortlist. The device flag selects the training and evaluation backend. Separate checkpoints live under `artifacts/llm/runs/`. Numerical variation across devices is expected.
+
+### Browser inference
+
+[The exporter](../tests/llm/export.py) merges the adapted attention matrices into the base weights. ONNX stores the large matrices as scaled int8 and computes in float32. Each export replaces the local graph and reference samples. The [benchmark](../tests/llm/browser.mjs) serves only allowlisted files on loopback and launches temporary Chromium profiles. An isolated [worker](../tests/llm/worker.mjs) requests WebGPU, falling back to single-thread WebAssembly when hardware is unavailable or initialization fails. A second launch explicitly disables GPU acceleration. The worker only scores candidates. History search and UI rendering are outside the timings.
+
+Both launches check token IDs against Python and compare rankings with the unquantized PyTorch reference for 12 three-title validation shortlists. Inspect `artifacts/llm/browser.json` for the actual backend. WebGPU availability depends on the browser and graphics stack. Desktop CUDA visibility alone cannot establish browser GPU access. The worker runs on a local test page and is excluded from the packaged extension.
+
 ## 100-session training and retrieval benchmark
 
 This offline experiment compares the shipped search with ten learned variants. It uses real public recommendation titles, authored English recall requests and teacher grades. [Review the results](../benchmarks/README.md). Only the collector uses YouTube. The training and scoring code runs locally. No student checkpoint loads into the extension.

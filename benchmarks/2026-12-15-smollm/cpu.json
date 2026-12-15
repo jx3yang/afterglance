@@ -1,0 +1,80 @@
+{
+  "base": "HuggingFaceTB/SmolLM2-135M",
+  "device": "cpu",
+  "dtype": "torch.bfloat16",
+  "torch": "2.10.0+cpu",
+  "trainingQueries": 700,
+  "trainingPairs": 1558,
+  "rank": 4,
+  "firstLayer": 28,
+  "trainable": 15937,
+  "results": {
+    "head": {
+      "settings": {
+        "penalty": 1,
+        "threshold": -3.0
+      },
+      "validation": {
+        "total": 360,
+        "positive": 271,
+        "correct": 282,
+        "first": 245,
+        "top3": 250,
+        "reject": 37
+      },
+      "test": {
+        "total": 360,
+        "positive": 270,
+        "correct": 275,
+        "first": 243,
+        "top3": 251,
+        "reject": 32
+      }
+    },
+    "lora": {
+      "settings": {
+        "penalty": 2,
+        "threshold": -2.0
+      },
+      "validation": {
+        "total": 360,
+        "positive": 271,
+        "correct": 282,
+        "first": 245,
+        "top3": 246,
+        "reject": 37
+      },
+      "test": {
+        "total": 360,
+        "positive": 270,
+        "correct": 276,
+        "first": 243,
+        "top3": 248,
+        "reject": 33
+      }
+    },
+    "production": {
+      "validation": {
+        "total": 360,
+        "positive": 271,
+        "correct": 282,
+        "first": 245,
+        "top3": 250,
+        "reject": 37
+      },
+      "test": {
+        "total": 360,
+        "positive": 270,
+        "correct": 275,
+        "first": 243,
+        "top3": 251,
+        "reject": 32
+      }
+    }
+  },
+  "inputHashes": {
+    "train": "26f5aca894a4187512fc9a390f5f33319ff5cba45179ab8e1e0044cb1893d4ab",
+    "validation": "bb37806455f40b5882eb1dfdcb4e226cb273aeacf93222b696c1dac6d130b9ab",
+    "test": "5b13725e9664ca330309bff2d1a9a12517cdc07b92cc4dd84f5ed62ad76de174"
+  }
+}

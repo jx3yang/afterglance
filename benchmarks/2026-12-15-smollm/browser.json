@@ -1,0 +1,41 @@
+{
+  "checkpoint": "cuda",
+  "penalty": 2,
+  "threshold": -2,
+  "sizes": {
+    "worker.mjs": 2850,
+    "rank.onnx": 135554188,
+    "tokenizer.json": 2104556,
+    "tokenizers.min.mjs": 29945,
+    "ort.wasm.min.mjs": 48259,
+    "ort.webgpu.min.mjs": 357582,
+    "ort-wasm-simd-threaded.wasm": 11210254,
+    "ort-wasm-simd-threaded.mjs": 20856,
+    "ort-wasm-simd-threaded.jsep.wasm": 21872216,
+    "ort-wasm-simd-threaded.jsep.mjs": 44677
+  },
+  "queries": 12,
+  "candidates": 3,
+  "chromium": "160.0.8195.19",
+  "auto": {
+    "backend": "wasm",
+    "startupMs": 5686.4000000003725,
+    "reason": "No hardware adapter",
+    "sameRanking": 12,
+    "firstMs": 635.2999999988824,
+    "warmMedianMs": 663.8000000007451,
+    "warmMaxMs": 972.9000000003725,
+    "sameFirst": 11,
+    "meanAbsoluteLogitError": 0.022668898105621338
+  },
+  "wasm": {
+    "backend": "wasm",
+    "startupMs": 5283.300000000745,
+    "sameRanking": 12,
+    "firstMs": 631.2999999988824,
+    "warmMedianMs": 694,
+    "warmMaxMs": 892.2999999988824,
+    "sameFirst": 11,
+    "meanAbsoluteLogitError": 0.022668898105621338
+  }
+}

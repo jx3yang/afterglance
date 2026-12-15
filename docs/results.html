@@ -22,9 +22,60 @@
 <a href="overview.html">Architecture diagram ↗</a></nav></aside>
 <main id="content">
 <header>Documentation <a href="../benchmarks/README.md">Markdown ↗</a></header>
-<article><h1>Afterglance benchmark history</h1><nav aria-label="On this page"><a href="#section-1">2026-12-15 UTC · Frozen student follow-up</a> <a href="#section-2">2026-12-15 UTC · 100 signed-out sessions</a> <a href="#section-3">2026-12-15 UTC · Signed-out YouTube teacher experiment</a> <a href="#section-4">2026-12-15 UTC · Teacher agreement pilot</a> <a href="#section-5">2026-12-15 UTC · v0.4.0</a> <a href="#section-6">2026-12-14 · v0.3.1</a> <a href="#section-7">2026-12-14 · v0.3.0</a> <a href="#section-8">Record another snapshot</a></nav>
+<article><h1>Afterglance benchmark history</h1><nav aria-label="On this page"><a href="#section-1">2026-12-15 UTC · SmolLM2-135M attention LoRA</a> <a href="#section-2">2026-12-15 UTC · Frozen student follow-up</a> <a href="#section-3">2026-12-15 UTC · 100 signed-out sessions</a> <a href="#section-4">2026-12-15 UTC · Signed-out YouTube teacher experiment</a> <a href="#section-5">2026-12-15 UTC · Teacher agreement pilot</a> <a href="#section-6">2026-12-15 UTC · v0.4.0</a> <a href="#section-7">2026-12-14 · v0.3.1</a> <a href="#section-8">2026-12-14 · v0.3.0</a> <a href="#section-9">Record another snapshot</a></nav>
 <p>These reviewed snapshots contain aggregate timings and search evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.</p>
-<h2 id="section-1">2026-12-15 UTC · Frozen student follow-up</h2>
+<h2 id="section-1">2026-12-15 UTC · SmolLM2-135M attention LoRA</h2>
+<p><a href="../benchmarks/2026-12-15-smollm/cuda.json">CUDA report</a> · <a href="../benchmarks/2026-12-15-smollm/cpu.json">CPU report</a> · <a href="../benchmarks/2026-12-15-smollm/browser.json">Chromium report</a> · <a href="search.html">Reproduction guide</a></p>
+<p><strong>Keep the shipped search.</strong> Training the last two attention blocks with LoRA gave no clear improvement over a scoring head alone. Each run used 700 queries, 1,558 labeled pairs and 15,937 trainable parameters including the head. The existing 360 validation and 360 test prompts were reused, so these are exploratory comparisons. The earlier static student scored all 32 candidates. Here the language model can only rerank up to three results from current search.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th align="right">Agreement /360</th>
+<th align="right">First /270</th>
+<th align="right">Top three /270</th>
+<th align="right">Correct empty /90</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Shipped search</td>
+<td align="right">275</td>
+<td align="right">243</td>
+<td align="right">251</td>
+<td align="right">32</td>
+</tr>
+<tr>
+<td>CPU scoring head</td>
+<td align="right">275</td>
+<td align="right">243</td>
+<td align="right">251</td>
+<td align="right">32</td>
+</tr>
+<tr>
+<td>CPU head + LoRA</td>
+<td align="right">276</td>
+<td align="right">243</td>
+<td align="right">248</td>
+<td align="right">33</td>
+</tr>
+<tr>
+<td>RTX 5060 Laptop scoring head</td>
+<td align="right">276</td>
+<td align="right">243</td>
+<td align="right">247</td>
+<td align="right">33</td>
+</tr>
+<tr>
+<td>RTX 5060 Laptop head + LoRA</td>
+<td align="right">275</td>
+<td align="right">242</td>
+<td align="right">244</td>
+<td align="right">33</td>
+</tr>
+</tbody></table></div>
+<p>The GPU-trained model exported to a 135,554,188-byte ONNX file, excluding the tokenizer and runtime. Chromium 160 exposed no hardware WebGPU adapter. Automatic selection fell back to WebAssembly. With GPU explicitly disabled, initialization took 5.28 seconds and median warm latency was <strong>694 ms per three-title shortlist</strong> across 11 warm queries. These local timings exclude network download. The automatic fallback median was 664 ms.</p>
+<p>After applying the rank penalty and threshold, all 12 browser rankings matched PyTorch. On raw scores alone the highest-scoring title matched on 11 of 12. This small validation check measures export fidelity. The 360-query quality scores above come from PyTorch. No browser GPU timing was obtained.</p>
+<h2 id="section-2">2026-12-15 UTC · Frozen student follow-up</h2>
 <p><a href="../benchmarks/2026-12-15-scale/short.json">Short-query results</a> · <a href="../benchmarks/2026-12-15-scale/compression.json">Compression results</a> · <a href="../benchmarks/2026-12-15-scale/browser.json">Headless Chromium timings</a> · <a href="search.html">Run the tests</a></p>
 <p>A clean Git archive of <code>853ebea</code> with the saved local captures and labels reproduced the checkpoint, predictions and aggregate report byte for byte. The following tests use that checkpoint without any further fitting or threshold changes. The <a href="../tests/unit/fine-tuning.test.ts">training smoke test</a> works independently on synthetic examples.</p>
 <h3>Short searches</h3>
@@ -96,7 +147,7 @@
 </tr>
 </tbody></table></div>
 <p><strong>Keep the full scorer off the UI thread.</strong> At 3,000 titles, 56 of 60 warm student queries exceeded 50 ms. At 11,848 titles all 60 did. These timings come from a separate run after training finished. A useful next experiment is to rank a small candidate set in a worker and measure how many known targets the first stage drops.</p>
-<h2 id="section-2">2026-12-15 UTC · 100 signed-out sessions</h2>
+<h2 id="section-3">2026-12-15 UTC · 100 signed-out sessions</h2>
 <p><a href="../benchmarks/2026-12-15-scale/summary.json">Aggregate metrics and input hashes</a> · <a href="search.html">Protocol and reproduction</a></p>
 <p><strong>Teacher agreement rose from 76.4% to 86.4%.</strong> Validation selected rank-16 LoRA with RL. The frozen student got 36 more test decisions right than the shipped search. Thirty came from correct rejections and six from finding a best answer first. The top-five hit rate for requests with a match rose from 93.0% to 95.2%.</p>
 <p>The <a href="../tests/scale/experiment.test.ts">benchmark code</a> was committed at <code>8ec379e</code> before scoring. Afterglance captured 13,497 entries from 100 disposable Chromium profiles, each with an empty cookie jar. Three searches needed a fresh retry after timeouts. We graded 32 unique candidates per session, 3,200 total. Training used 5,040 requests across 70 sessions. Validation and test used 360 requests across 15 sessions each. Each session had a distinct seed topic. Related subjects can recur. No normalized query or candidate title was repeated.</p>
@@ -245,7 +296,7 @@
 </tr>
 </tbody></table></div>
 <p><strong>Release decision</strong> — keep the shipped extension unchanged. Distillation alone contributed most of the gain. Rank-16 LoRA without RL got one more rejection right on test, while the policy update won validation by one. That difference gives little evidence for RL. Before rollout, compare the simpler ranker and both rank-16 variants on fresh short prompts and benchmark the full-library scorer on the browser UI thread. The complete offline replay took 115 seconds including training and parallel retrieval. That time cannot predict interactive latency.</p>
-<h2 id="section-3">2026-12-15 UTC · Signed-out YouTube teacher experiment</h2>
+<h2 id="section-4">2026-12-15 UTC · Signed-out YouTube teacher experiment</h2>
 <p><a href="../benchmarks/2026-12-15-youtube/summary.json">Aggregate scores and hashes</a> · <a href="search.html">Training procedure</a></p>
 <p>Afterglance v0.4.0 captured <strong>592 entries and 582 distinct normalized titles</strong> across six separate temporary Chromium profiles. Each started with no cookies. Home showed no watch links, so each session searched for a public topic, opened the first standard video result and scrolled its watch page 24 times by 650 pixels. Only titles saved by the extension were eligible. The first 40 unique titles per session in Library order formed the candidate pools. Per-session counts before sampling were 105, 109, 114, 76, 108 and 80.</p>
 <p>Three sessions on Swiss rail travel, sourdough and computers supplied training data. Three on wildlife, film photography and Japanese street food supplied the test data. Each pool had 120 titles and 72 assistant-written English queries. Two separate judging sessions were configured with <code>gpt-6.3-astra</code>, one per split. Each saw the shuffled titles and queries with no student predictions. Each chose a title for 48 requests and no match for 24. The model name records the requested deployment. There was no independent runtime attestation.</p>
@@ -311,7 +362,7 @@
 </tbody></table></div>
 <p>Agreement includes matching the teacher’s decision to return nothing. The last three columns use only test queries. Production found more requested videos. Distillation rejected more irrelevant ones, for example a noodle shop for a query about growing garlic. It also dropped a correct result for a grandmother making rice balls. LoRA fit the training set perfectly without improving test agreement over the small ranker.</p>
 <p><strong>Decision</strong> — keep the deployed search unchanged. A single label per request can miss alternatives. The queries were constructed from titles, not recorded from users. The benchmark uses title text alone with blank channels and fixed timestamps. It measures agreement on these three new topics and does not establish accuracy on a personal feed. No live titles, model checkpoints, profiles or cookies are committed.</p>
-<h2 id="section-4">2026-12-15 UTC · Teacher agreement pilot</h2>
+<h2 id="section-5">2026-12-15 UTC · Teacher agreement pilot</h2>
 <p><a href="../benchmarks/2026-12-15-teacher/pilot.json">Full rankings, metrics and learned weights</a> · <a href="search.html">Reproduction instructions</a></p>
 <p>A coding assistant authored the synthetic queries and their single best answers before observing predictions. This measures agreement with those labels. An independent frontier model has yet to judge the shuffled prompts. The experiment uses 120 training queries and 120 different test queries, each split with an 80-title library. Test cases include 40 short requests, 40 longer descriptions and 40 requests with no relevant video. Many no-match queries share subject words with a candidate. Other benchmarks use different negative examples, so their rates cannot be compared directly.</p>
 <div class="scroll" tabindex="0"><table>
@@ -383,7 +434,7 @@
 </tbody></table></div>
 <p>All methods ranked all 80 exact titles first in a separate check. Distillation corrected 21 production decisions and broke eight. Most of the net gain came from rejecting unrelated requests. For example, the distilled model rejected “aquarium ticket discounts” where production returned a reef aquarium tour. It also missed “turning discarded plant stalks into writing material” where production found the banana-stem paper video.</p>
 <p><strong>Keep production unchanged.</strong> Distillation reduced top-five recall and the reward favored abstaining. The two adapter runs were exploratory follow-ups after inspecting the initial results. Before considering rollout, use fresh independently judged queries, separate validation data for reward tuning and a minimum recall requirement.</p>
-<h2 id="section-5">2026-12-15 UTC · v0.4.0</h2>
+<h2 id="section-6">2026-12-15 UTC · v0.4.0</h2>
 <p><a href="../benchmarks/2026-12-15-history/performance.json">Search measurements</a> from a clean build of <code>1f98527</code> in headless Chromium. Reproduce with <code>npm run bench -- --only search --runs 3</code>. Each value is the median of three rounds. The first two rows correspond to the default and maximum history sizes. The last bypasses retention.</p>
 <div class="scroll" tabindex="0"><table>
 <thead>
@@ -418,7 +469,7 @@
 </tr>
 </tbody></table></div>
 <p>The benchmark runs the search engine in memory with repeating synthetic topics. It excludes model loading, database reads, thumbnail analysis and rendering. At 3,000 entries the model loaded separately in 35.4 ms. All four correctness reports reproduced the <a href="../benchmarks/2026-12-14-ai">v0.3.1 snapshots</a> byte for byte. The browser fixture also checks one-frame capture, history limit confirmation and thumbnail filtering without refetching images when the palette opens.</p>
-<h2 id="section-6">2026-12-14 · v0.3.1</h2>
+<h2 id="section-7">2026-12-14 · v0.3.1</h2>
 <p>Run <code>npm run eval</code> and <code>npm run bench -- --only search --runs 3</code> at <code>b45bb54</code>. The <a href="../benchmarks/2026-12-14-ai">snapshot directory</a> includes individual misses. The original sets were used during development. A separate contributor wrote additional synthetic cases before comparing implementations. The first trial used an intermediate working tree. After inspecting failures we adjusted the rules and ranking, so the final column measures regression performance. Neither suite estimates accuracy on live YouTube.</p>
 <div class="scroll" tabindex="0"><table>
 <thead>
@@ -507,7 +558,7 @@
 </tr>
 </tbody></table></div>
 <p>At 600 entries the clean run loaded the model in 59.6 ms. Extra comparisons cost time, especially in the 10,000-entry stress test that bypasses retention. Rerun on the same machine before attributing a precise slowdown to the code.</p>
-<h2 id="section-7">2026-12-14 · v0.3.0</h2>
+<h2 id="section-8">2026-12-14 · v0.3.0</h2>
 <h3>Headless performance</h3>
 <p><a href="../benchmarks/2026-12-14/performance.json">Raw measurements and environment</a> · <a href="benchmark.html">Reproduction guide</a></p>
 <p>Three paired rounds on WSL2, Node 22.16.0, Chromium 160.0.8195.19. The original report records a dirty working tree at 462b879. Rebuilding 4ddaa85 reproduced both the extension and suite SHA-256 values. The table covers the build before the repeated-label guard. Each column is a median. The final column uses within-round differences.</p>
@@ -661,7 +712,7 @@
 </tbody></table></div>
 <p>The evaluator replays 12 positive and 12 negative templates across Home, Sidebar and End screen. Each trial simulates three views of five cards. Positive recovery requires every title to match. Repeated shelf and section labels triggered false promotions. The fix rejects those fields and requires at least two distinct proposed titles. A generic caption and an opaque class remain unresolved on each surface.</p>
 <p>These are regression cases used to develop the guard. The three surfaces reuse the same templates, and jsdom simulates geometry. The scores do not estimate accuracy on unseen YouTube layouts. A separate Chromium test exercises promotion, persistence and rollback.</p>
-<h2 id="section-8">Record another snapshot</h2>
+<h2 id="section-9">Record another snapshot</h2>
 <ol>
 <li>Run <code>npm run bench</code> and <code>npm run eval</code> on the revision being evaluated. Prefer a clean checkout. The local WSL shortcuts are <code>./bench.sh</code> and <code>./bench.sh --eval</code>.</li>
 <li>Review the full run's <code>raw.json</code>. Verify completion, run count, hashes and environment. Retain only intended synthetic metrics. Never use a personal browser report.</li>
