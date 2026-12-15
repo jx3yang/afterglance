@@ -2,6 +2,18 @@
 
 These reviewed snapshots contain aggregate timings and synthetic evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
 
+## 2026-12-15 UTC · v0.4.0
+
+[Search measurements](2026-12-15-history/performance.json) from a clean build of `1f98527` in headless Chromium. Reproduce with `npm run bench -- --only search --runs 3`. Each value is the median of three rounds. The first two rows correspond to the default and maximum history sizes. The last bypasses retention.
+
+| Synthetic entries | First semantic query | Warm semantic p50 | Warm semantic p95 | Warm keyword p95 |
+|---|---:|---:|---:|---:|
+| 600 | 12.6 ms | 1.8 ms | 2.2 ms | 1.3 ms |
+| 3,000 | 46.1 ms | 9.0 ms | 10.2 ms | 6.1 ms |
+| 10,000 | 199.9 ms | 32.9 ms | 42.9 ms | 20.2 ms |
+
+The benchmark runs the search engine in memory with repeating synthetic topics. It excludes model loading, database reads, thumbnail analysis and rendering. At 3,000 entries the model loaded separately in 35.4 ms. All four correctness reports reproduced the [v0.3.1 snapshots](2026-12-14-ai/) byte for byte. The browser fixture also checks one-frame capture, history limit confirmation and thumbnail filtering without refetching images when the palette opens.
+
 ## 2026-12-14 · v0.3.1
 
 Run `npm run eval` and `npm run bench -- --only search --runs 3` at `b45bb54`. The [snapshot directory](2026-12-14-ai/) includes individual misses. The original sets were used during development. A separate contributor wrote additional synthetic cases before comparing implementations. The first trial used an intermediate working tree. After inspecting failures we adjusted the rules and ranking, so the final column measures regression performance. Neither suite estimates accuracy on live YouTube.

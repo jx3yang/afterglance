@@ -22,9 +22,44 @@
 <a href="overview.html">Architecture diagram ↗</a></nav></aside>
 <main id="content">
 <header>Documentation <a href="../benchmarks/README.md">Markdown ↗</a></header>
-<article><h1>Afterglance benchmark history</h1><nav aria-label="On this page"><a href="#section-1">2026-12-14 · v0.3.1</a> <a href="#section-2">2026-12-14 · v0.3.0</a> <a href="#section-3">Record another snapshot</a></nav>
+<article><h1>Afterglance benchmark history</h1><nav aria-label="On this page"><a href="#section-1">2026-12-15 UTC · v0.4.0</a> <a href="#section-2">2026-12-14 · v0.3.1</a> <a href="#section-3">2026-12-14 · v0.3.0</a> <a href="#section-4">Record another snapshot</a></nav>
 <p>These reviewed snapshots contain aggregate timings and synthetic evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.</p>
-<h2 id="section-1">2026-12-14 · v0.3.1</h2>
+<h2 id="section-1">2026-12-15 UTC · v0.4.0</h2>
+<p><a href="../benchmarks/2026-12-15-history/performance.json">Search measurements</a> from a clean build of <code>1f98527</code> in headless Chromium. Reproduce with <code>npm run bench -- --only search --runs 3</code>. Each value is the median of three rounds. The first two rows correspond to the default and maximum history sizes. The last bypasses retention.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Synthetic entries</th>
+<th align="right">First semantic query</th>
+<th align="right">Warm semantic p50</th>
+<th align="right">Warm semantic p95</th>
+<th align="right">Warm keyword p95</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>600</td>
+<td align="right">12.6 ms</td>
+<td align="right">1.8 ms</td>
+<td align="right">2.2 ms</td>
+<td align="right">1.3 ms</td>
+</tr>
+<tr>
+<td>3,000</td>
+<td align="right">46.1 ms</td>
+<td align="right">9.0 ms</td>
+<td align="right">10.2 ms</td>
+<td align="right">6.1 ms</td>
+</tr>
+<tr>
+<td>10,000</td>
+<td align="right">199.9 ms</td>
+<td align="right">32.9 ms</td>
+<td align="right">42.9 ms</td>
+<td align="right">20.2 ms</td>
+</tr>
+</tbody></table></div>
+<p>The benchmark runs the search engine in memory with repeating synthetic topics. It excludes model loading, database reads, thumbnail analysis and rendering. At 3,000 entries the model loaded separately in 35.4 ms. All four correctness reports reproduced the <a href="../benchmarks/2026-12-14-ai">v0.3.1 snapshots</a> byte for byte. The browser fixture also checks one-frame capture, history limit confirmation and thumbnail filtering without refetching images when the palette opens.</p>
+<h2 id="section-2">2026-12-14 · v0.3.1</h2>
 <p>Run <code>npm run eval</code> and <code>npm run bench -- --only search --runs 3</code> at <code>b45bb54</code>. The <a href="../benchmarks/2026-12-14-ai">snapshot directory</a> includes individual misses. The original sets were used during development. A separate contributor wrote additional synthetic cases before comparing implementations. The first trial used an intermediate working tree. After inspecting failures we adjusted the rules and ranking, so the final column measures regression performance. Neither suite estimates accuracy on live YouTube.</p>
 <div class="scroll" tabindex="0"><table>
 <thead>
@@ -113,7 +148,7 @@
 </tr>
 </tbody></table></div>
 <p>At 600 entries the clean run loaded the model in 59.6 ms. Extra comparisons cost time, especially in the 10,000-entry stress test that bypasses retention. Rerun on the same machine before attributing a precise slowdown to the code.</p>
-<h2 id="section-2">2026-12-14 · v0.3.0</h2>
+<h2 id="section-3">2026-12-14 · v0.3.0</h2>
 <h3>Headless performance</h3>
 <p><a href="../benchmarks/2026-12-14/performance.json">Raw measurements and environment</a> · <a href="benchmark.html">Reproduction guide</a></p>
 <p>Three paired rounds on WSL2, Node 22.16.0, Chromium 160.0.8195.19. The original report records a dirty working tree at 462b879. Rebuilding 4ddaa85 reproduced both the extension and suite SHA-256 values. The table covers the build before the repeated-label guard. Each column is a median. The final column uses within-round differences.</p>
@@ -267,7 +302,7 @@
 </tbody></table></div>
 <p>The evaluator replays 12 positive and 12 negative templates across Home, Sidebar and End screen. Each trial simulates three views of five cards. Positive recovery requires every title to match. Repeated shelf and section labels triggered false promotions. The fix rejects those fields and requires at least two distinct proposed titles. A generic caption and an opaque class remain unresolved on each surface.</p>
 <p>These are regression cases used to develop the guard. The three surfaces reuse the same templates, and jsdom simulates geometry. The scores do not estimate accuracy on unseen YouTube layouts. A separate Chromium test exercises promotion, persistence and rollback.</p>
-<h2 id="section-3">Record another snapshot</h2>
+<h2 id="section-4">Record another snapshot</h2>
 <ol>
 <li>Run <code>npm run bench</code> and <code>npm run eval</code> on the revision being evaluated. Prefer a clean checkout. The local WSL shortcuts are <code>./bench.sh</code> and <code>./bench.sh --eval</code>.</li>
 <li>Review the full run's <code>raw.json</code>. Verify completion, run count, hashes and environment. Retain only intended synthetic metrics. Never use a personal browser report.</li>
