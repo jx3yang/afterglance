@@ -1,6 +1,44 @@
 # Afterglance benchmark history
 
-These reviewed snapshots contain aggregate timings and synthetic evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
+These reviewed snapshots contain aggregate timings and search evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
+
+## 2026-12-15 UTC · 100 signed-out sessions
+
+[Aggregate metrics and input hashes](2026-12-15-scale/summary.json) · [Protocol and reproduction](../docs/search.md)
+
+**Teacher agreement rose from 76.4% to 86.4%.** Validation selected rank-16 LoRA with RL. The frozen student got 36 more test decisions right than the shipped search. Thirty came from correct rejections and six from finding a best answer first. The top-five hit rate for requests with a match rose from 93.0% to 95.2%.
+
+The [benchmark code](../tests/scale/experiment.test.ts) was committed at `8ec379e` before scoring. Afterglance captured 13,497 entries from 100 disposable Chromium profiles, each with an empty cookie jar. Three searches needed a fresh retry after timeouts. We graded 32 unique candidates per session, 3,200 total. Training used 5,040 requests across 70 sessions. Validation and test used 360 requests across 15 sessions each. Each session had a distinct seed topic. Related subjects can recur. No normalized query or candidate title was repeated.
+
+Three teacher contexts were configured with `gpt-6.3-astra`. The identifier records the requested deployment without independent runtime attestation. Teachers authored and graded their own training prompts. A different context judged each held-out prompt without seeing student predictions. These are constructed requests about public recommendations. They do not measure satisfaction on a personal feed.
+
+| Method | Validation /360 | Test agreement /360 | First /270 | Top five /270 | Correct empty /90 | nDCG@5 |
+|---|---:|---:|---:|---:|---:|---:|
+| Keywords | 188 | 208 (57.8%) | 120 | 125 | 88 | 0.447 |
+| Afterglance v0.4.0 | 282 | 275 (76.4%) | 243 | 251 | 32 | 0.909 |
+| Distilled ranker | 303 | 304 (84.4%) | 249 | 256 | 55 | 0.926 |
+| Ranker + RL | 303 | 306 (85.0%) | 251 | 258 | 55 | 0.934 |
+| Rank-2 LoRA | 302 | 305 (84.7%) | 251 | 259 | 54 | 0.935 |
+| Rank-2 LoRA + RL | 303 | 309 (85.8%) | 251 | 257 | 58 | 0.929 |
+| Rank-4 LoRA | 302 | 310 (86.1%) | 251 | 257 | 59 | 0.928 |
+| Rank-4 LoRA + RL | 301 | 308 (85.6%) | 251 | 259 | 57 | 0.936 |
+| Rank-8 LoRA | 302 | 307 (85.3%) | 248 | 256 | 59 | 0.925 |
+| Rank-8 LoRA + RL | 305 | 307 (85.3%) | 248 | 256 | 59 | 0.925 |
+| Rank-16 LoRA | 305 | 312 (86.7%) | 249 | 257 | 63 | 0.924 |
+| Rank-16 LoRA + RL | 306 | 311 (86.4%) | 249 | 257 | 62 | 0.924 |
+
+The selected model fixed 47 decisions and lost 11. Resampling the 15 test sessions in pairs gave a 95% bootstrap interval of **+6.94 to +13.06 percentage points** for the agreement gain. This interval covers session sampling only. Among the 21 test prompts of three words or fewer, agreement improved from 16 to 17. Both systems returned a known best answer in the top five for 16 of the 18 short positive requests. That sample is too small to establish reliable improvements on terse searches.
+
+### Searching the entire library
+
+We searched all **11,848 distinct normalized titles** for the 270 test requests with a known answer. This includes alternate titles for the same video when present. The smaller teacher pools also excluded repeated video IDs. Extra titles may be valid answers. Only recovery of known targets is measurable here.
+
+| Method | Known target first | Known target in top five |
+|---|---:|---:|
+| Afterglance v0.4.0 | 199/270 (73.7%) | 228/270 (84.4%) |
+| Selected rank-16 LoRA + RL | 211/270 (78.1%) | 244/270 (90.4%) |
+
+**Release decision** — keep the shipped extension unchanged. Distillation alone contributed most of the gain. Rank-16 LoRA without RL got one more rejection right on test, while the policy update won validation by one. That difference gives little evidence for RL. Before rollout, compare the simpler ranker and both rank-16 variants on fresh short prompts and benchmark the full-library scorer on the browser UI thread. The complete offline replay took 115 seconds including training and parallel retrieval. That time cannot predict interactive latency.
 
 ## 2026-12-15 UTC · Signed-out YouTube teacher experiment
 

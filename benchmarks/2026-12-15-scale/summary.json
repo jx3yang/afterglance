@@ -1,0 +1,442 @@
+{
+  "node": "v22.16.0",
+  "teacher": "gpt-6.3-astra (requested)",
+  "large": {
+    "titles": 11848,
+    "positive": 270,
+    "production": {
+      "top1": 199,
+      "top5": 228
+    },
+    "selected": {
+      "top1": 211,
+      "top5": 244
+    }
+  },
+  "checkpointHash": "44c86f92016f512d1e55c58e1527d66f0580b6fb24c9eb06c3910f285d19f878",
+  "vectors": "a30c1ed933697506dc3cd5deaec76bc7a81790bd050e7560cb254280ac687904",
+  "vocab": "0d56a99e0a09e81bd2aa634866519233d03ee6a0b1a195b68269efd6e7d638d2",
+  "topicHash": "7a0504f8fdb7d43e1d3c741241e479897e7fb6c265737f79e5778d34870126c3",
+  "captures": {
+    "entries": 13497,
+    "uniqueVideos": 11864,
+    "uniqueTitles": 11848,
+    "counts": [
+      130,
+      168,
+      121,
+      133,
+      121,
+      121,
+      143,
+      116,
+      118,
+      135,
+      104,
+      146,
+      121,
+      120,
+      133,
+      144,
+      107,
+      133,
+      135,
+      117,
+      84,
+      96,
+      148,
+      115,
+      159,
+      158,
+      139,
+      125,
+      124,
+      127,
+      162,
+      146,
+      165,
+      140,
+      120,
+      132,
+      125,
+      142,
+      149,
+      145,
+      91,
+      166,
+      143,
+      137,
+      157,
+      125,
+      136,
+      153,
+      139,
+      177,
+      133,
+      138,
+      133,
+      124,
+      144,
+      133,
+      121,
+      124,
+      121,
+      124,
+      121,
+      151,
+      127,
+      152,
+      133,
+      133,
+      141,
+      151,
+      168,
+      161,
+      148,
+      152,
+      155,
+      132,
+      130,
+      120,
+      166,
+      159,
+      139,
+      169,
+      111,
+      133,
+      148,
+      141,
+      112,
+      116,
+      139,
+      111,
+      165,
+      141,
+      148,
+      93,
+      151,
+      121,
+      136,
+      103,
+      134,
+      119,
+      137,
+      144
+    ]
+  },
+  "training": {
+    "sessions": 70,
+    "judgedTitles": 2240,
+    "queries": 5040,
+    "shortQueries": 443,
+    "exactCopies": 0,
+    "noMatch": 1239,
+    "multipleBest": 453,
+    "withPartial": 279,
+    "digest": "408f3716a7d85522fd28199310f437ec2bb9826ed6ff4e9da9bee23ee2c35f7a"
+  },
+  "validation": {
+    "sessions": 15,
+    "judgedTitles": 480,
+    "queries": 360,
+    "shortQueries": 17,
+    "exactCopies": 0,
+    "noMatch": 89,
+    "multipleBest": 19,
+    "withPartial": 16,
+    "digest": "70aa4e2733c5cd8e752ab93747ddd83448700a58fc38eea94ab720c3fa1cd1c0"
+  },
+  "test": {
+    "sessions": 15,
+    "judgedTitles": 480,
+    "queries": 360,
+    "shortQueries": 21,
+    "exactCopies": 0,
+    "noMatch": 90,
+    "multipleBest": 26,
+    "withPartial": 27,
+    "digest": "68713896c768cc2185d044625e2c85cf0155043686448f044cfee1600b50cad7"
+  },
+  "thresholds": {
+    "distilled": -1.25,
+    "rankerRL": -1.25,
+    "lora2": -1.5,
+    "lora2RL": -1.25,
+    "lora4": -1.25,
+    "lora4RL": -1.5,
+    "lora8": -1.25,
+    "lora8RL": -1.25,
+    "lora16": -1.25,
+    "lora16RL": -1.25
+  },
+  "selected": "lora16RL",
+  "validationMetrics": {
+    "keyword": {
+      "correct": 188,
+      "top1": 102,
+      "top5": 106,
+      "reject": 86,
+      "ndcg": 0.37733,
+      "positive": 271,
+      "total": 360
+    },
+    "production": {
+      "correct": 282,
+      "top1": 245,
+      "top5": 251,
+      "reject": 37,
+      "ndcg": 0.90884,
+      "positive": 271,
+      "total": 360
+    },
+    "distilled": {
+      "correct": 303,
+      "top1": 248,
+      "top5": 254,
+      "reject": 55,
+      "ndcg": 0.91932,
+      "positive": 271,
+      "total": 360
+    },
+    "rankerRL": {
+      "correct": 303,
+      "top1": 248,
+      "top5": 254,
+      "reject": 55,
+      "ndcg": 0.91861,
+      "positive": 271,
+      "total": 360
+    },
+    "lora2": {
+      "correct": 302,
+      "top1": 249,
+      "top5": 255,
+      "reject": 53,
+      "ndcg": 0.92339,
+      "positive": 271,
+      "total": 360
+    },
+    "lora2RL": {
+      "correct": 303,
+      "top1": 248,
+      "top5": 254,
+      "reject": 55,
+      "ndcg": 0.91884,
+      "positive": 271,
+      "total": 360
+    },
+    "lora4": {
+      "correct": 302,
+      "top1": 248,
+      "top5": 253,
+      "reject": 54,
+      "ndcg": 0.91738,
+      "positive": 271,
+      "total": 360
+    },
+    "lora4RL": {
+      "correct": 301,
+      "top1": 249,
+      "top5": 255,
+      "reject": 52,
+      "ndcg": 0.92446,
+      "positive": 271,
+      "total": 360
+    },
+    "lora8": {
+      "correct": 302,
+      "top1": 247,
+      "top5": 252,
+      "reject": 55,
+      "ndcg": 0.91458,
+      "positive": 271,
+      "total": 360
+    },
+    "lora8RL": {
+      "correct": 305,
+      "top1": 248,
+      "top5": 252,
+      "reject": 57,
+      "ndcg": 0.91657,
+      "positive": 271,
+      "total": 360
+    },
+    "lora16": {
+      "correct": 305,
+      "top1": 246,
+      "top5": 252,
+      "reject": 59,
+      "ndcg": 0.91179,
+      "positive": 271,
+      "total": 360
+    },
+    "lora16RL": {
+      "correct": 306,
+      "top1": 247,
+      "top5": 253,
+      "reject": 59,
+      "ndcg": 0.9175,
+      "positive": 271,
+      "total": 360
+    }
+  },
+  "testMetrics": {
+    "keyword": {
+      "correct": 208,
+      "top1": 120,
+      "top5": 125,
+      "reject": 88,
+      "ndcg": 0.44658,
+      "positive": 270,
+      "total": 360
+    },
+    "production": {
+      "correct": 275,
+      "top1": 243,
+      "top5": 251,
+      "reject": 32,
+      "ndcg": 0.90868,
+      "positive": 270,
+      "total": 360
+    },
+    "distilled": {
+      "correct": 304,
+      "top1": 249,
+      "top5": 256,
+      "reject": 55,
+      "ndcg": 0.92629,
+      "positive": 270,
+      "total": 360
+    },
+    "rankerRL": {
+      "correct": 306,
+      "top1": 251,
+      "top5": 258,
+      "reject": 55,
+      "ndcg": 0.9337,
+      "positive": 270,
+      "total": 360
+    },
+    "lora2": {
+      "correct": 305,
+      "top1": 251,
+      "top5": 259,
+      "reject": 54,
+      "ndcg": 0.93538,
+      "positive": 270,
+      "total": 360
+    },
+    "lora2RL": {
+      "correct": 309,
+      "top1": 251,
+      "top5": 257,
+      "reject": 58,
+      "ndcg": 0.92898,
+      "positive": 270,
+      "total": 360
+    },
+    "lora4": {
+      "correct": 310,
+      "top1": 251,
+      "top5": 257,
+      "reject": 59,
+      "ndcg": 0.92827,
+      "positive": 270,
+      "total": 360
+    },
+    "lora4RL": {
+      "correct": 308,
+      "top1": 251,
+      "top5": 259,
+      "reject": 57,
+      "ndcg": 0.93584,
+      "positive": 270,
+      "total": 360
+    },
+    "lora8": {
+      "correct": 307,
+      "top1": 248,
+      "top5": 256,
+      "reject": 59,
+      "ndcg": 0.92455,
+      "positive": 270,
+      "total": 360
+    },
+    "lora8RL": {
+      "correct": 307,
+      "top1": 248,
+      "top5": 256,
+      "reject": 59,
+      "ndcg": 0.92455,
+      "positive": 270,
+      "total": 360
+    },
+    "lora16": {
+      "correct": 312,
+      "top1": 249,
+      "top5": 257,
+      "reject": 63,
+      "ndcg": 0.92424,
+      "positive": 270,
+      "total": 360
+    },
+    "lora16RL": {
+      "correct": 311,
+      "top1": 249,
+      "top5": 257,
+      "reject": 62,
+      "ndcg": 0.92411,
+      "positive": 270,
+      "total": 360
+    }
+  },
+  "short": {
+    "production": {
+      "correct": 16,
+      "top1": 14,
+      "top5": 16,
+      "reject": 2,
+      "ndcg": 0.83175,
+      "positive": 18,
+      "total": 21
+    },
+    "lora16RL": {
+      "correct": 17,
+      "top1": 15,
+      "top5": 16,
+      "reject": 2,
+      "ndcg": 0.83157,
+      "positive": 18,
+      "total": 21
+    }
+  },
+  "longer": {
+    "production": {
+      "correct": 259,
+      "top1": 229,
+      "top5": 235,
+      "reject": 30,
+      "ndcg": 0.91417,
+      "positive": 252,
+      "total": 339
+    },
+    "lora16RL": {
+      "correct": 294,
+      "top1": 234,
+      "top5": 241,
+      "reject": 60,
+      "ndcg": 0.93072,
+      "positive": 252,
+      "total": 339
+    }
+  },
+  "pairedAgreement": {
+    "wins": 47,
+    "losses": 11,
+    "points": 10,
+    "interval95": [
+      6.94,
+      13.06
+    ]
+  }
+}
