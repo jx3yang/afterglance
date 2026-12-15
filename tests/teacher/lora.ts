@@ -34,18 +34,31 @@ export function derivatives(
   adapter: Adapter,
   rl: boolean,
 ) {
+  return backprop(batch, adapter, (row, i) => {
+    const none = row.length - 1;
+    const p = probabilities(row);
+    const rewards = p.map((_, j) => reward(j, labels[i], none));
+    const avg = dot(p, rewards);
+    return p.map(
+      (prob, j) =>
+        (rl ? prob * (rewards[j] - avg) : Number(j === labels[i]) - prob) /
+        labels.length,
+    );
+  });
+}
+export function backprop(
+  batch: Batch,
+  adapter: Adapter,
+  delta: (row: number[], i: number) => number[],
+) {
   const { u, v, logits } = forward(batch, adapter);
   const none = v.length;
   const du = u.map((r) => r.map(() => 0)),
     dv = v.map((r) => r.map(() => 0));
   for (const [i, row] of logits.entries()) {
-    const p = probabilities(row);
-    const rewards = p.map((_, j) => reward(j, labels[i], none));
-    const avg = dot(p, rewards);
+    const grad = delta(row, i);
     for (let j = 0; j < none; j++) {
-      const g =
-        (rl ? p[j] * (rewards[j] - avg) : Number(j === labels[i]) - p[j]) /
-        labels.length;
+      const g = grad[j];
       for (let k = 0; k < u[i].length; k++) {
         du[i][k] += g * v[j][k];
         dv[j][k] += g * u[i][k];

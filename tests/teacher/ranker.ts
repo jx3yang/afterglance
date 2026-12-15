@@ -51,8 +51,23 @@ export function featurizer(
   const docs = titles.map(prepare);
   return (query: string) => {
     const q = prepare(query);
+    // Large libraries repeat many tokens. Compute each comparison once
+    // per query term and discard the cache before the next query.
+    const memo =
+      docs.length > 256
+        ? q.parts.map(() => new Map<Float32Array, number>())
+        : undefined;
     const rows = docs.map((d) => {
-      const sim = q.parts.map((v) => d.parts.map((t) => dot(v, t)));
+      const sim = q.parts.map((v, i) =>
+        d.parts.map((t) => {
+          if (!memo) return dot(v, t);
+          const hit = memo[i].get(t);
+          if (hit !== undefined) return hit;
+          const score = dot(v, t);
+          memo[i].set(t, score);
+          return score;
+        }),
+      );
       const best = sim.map((row) => Math.max(...row));
       const reverse = d.parts.map((_, i) =>
         Math.max(...sim.map((row) => row[i])),
