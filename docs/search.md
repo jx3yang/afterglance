@@ -28,6 +28,28 @@ The JavaScript encoder approximates tokenization with normalized words, omitting
 
 This offline experiment compares the shipped search with ten learned variants. It uses real public recommendation titles, authored English recall requests and teacher grades. [Review the results](../benchmarks/README.md). Only the collector uses YouTube. The training and scoring code runs locally. No student checkpoint loads into the extension.
 
+### Verify the pipeline from a clean checkout
+
+Use Node 22 and `npm ci`, then run `npm run teacher:smoke`. The offline check uses the committed synthetic examples. It exercises teacher packet routing, distillation, the policy update, all four LoRA ranks, int8 serialization, threshold calibration and scoring on separate examples. It requires no browser, API credentials or local history. Its scores are only a sanity check.
+
+### Exchange teacher packets locally
+
+After collecting all sessions, run `npm run teacher:scale:pack` as an alternative to managing text files by hand in steps 2–4 below. It writes requests under `artifacts/teacher/scale/exchange/{A,B,C}/`. Use one teacher context per letter. Give it only the pending request files assigned to it. Each request includes instructions, a hash, candidate IDs and titles. It includes queries only for independent grading. The command makes no API calls.
+
+Save each response next to its request, changing the suffix from `.json` to `.reply.json`. For example, the response to `C/14-questions.json` is `C/14-questions.reply.json`. Each response is a JSON object containing the unchanged `key` and a `rows` array of strings. Rerun `npm run teacher:scale:pack` to validate and import replies. Held-out questions generate a second packet in a different context, such as `B/14-judgments.json`. Repeat until all 100 sessions are complete. Existing label files are preserved. Fix any cross-pool duplicates reported by `node tests/scale/check.mjs` in the imported text files before training. Keep the packet directory local.
+
+### Replay the follow-up benchmarks
+
+After `npm run teacher:scale`, run the following from the repository root. Each command reads a frozen checkpoint and leaves the installed extension unchanged.
+
+| Command | Measurement | Local report |
+|---|---|---|
+| `npm run teacher:compress` | Float32 and int8 file sizes, first choices, top-five rankings and agreement for ranks 4 and 16 | `artifacts/compression/summary.json` |
+| `npm run teacher:short` | 180 additional short requests, including 30 singular/plural pairs | `artifacts/teacher/scale/short.json` |
+| `npm run teacher:browser` | Offline Chromium timings with cached title projections and a reference ranking check | `artifacts/perfstudent/summary.json` |
+
+The short challenge checks the original checkpoint and title order because its grades use pool-specific IDs. Fresh collections require newly authored grades. The browser comparison requires Playwright Chromium, over 3,000 distinct titles and an otherwise idle machine for representative timings. Detailed inputs, predictions and binaries stay local. [See the published aggregates](../benchmarks/README.md).
+
 ### Repeat the experiment
 
 1. Use Node 22 with `npm ci` and Playwright Chromium installed. Run `npm run teacher:scale:collect` in a fresh checkout. The [collector](../tests/scale/collect.mjs) launches up to three temporary Chromium profiles, checks for empty cookies and never passes a personal user-data directory. It opens the first standard video for each of [100 public topics](../tests/scale/topics.txt), scrolls 34 times by 830 pixels and reads titles and video IDs saved by the extension. Images, media and fonts are blocked on the research page. The collector resumes by skipping completed sessions. It stops scheduling new sessions on a 403 or 429 navigation response. For a transient timeout, rerun the command with the missing session numbers, for example `npm run teacher:scale:collect -- 12`.

@@ -21,7 +21,12 @@
     "teacher:collect": "npm run build && node tests/real/collect.mjs",
     "teacher:pack": "node tests/real/pack.mjs train test",
     "teacher:scale": "node tests/scale/prepare.mjs && node tests/scale/check.mjs && vitest run tests/scale/experiment.test.ts",
-    "teacher:scale:collect": "npm run build && node tests/scale/collect.mjs"
+    "teacher:scale:collect": "npm run build && node tests/scale/collect.mjs",
+    "teacher:scale:pack": "node tests/scale/prepare.mjs && node tests/scale/teacher.mjs",
+    "teacher:smoke": "vitest run tests/unit/fine-tuning.test.ts tests/unit/teacher-exchange.test.ts tests/compression/codec.test.ts",
+    "teacher:compress": "vitest run tests/compression",
+    "teacher:short": "vitest run tests/short",
+    "teacher:browser": "node tests/perfstudent/run.mjs"
   },
   "dependencies": {
     "idb": "^8.0.3",
