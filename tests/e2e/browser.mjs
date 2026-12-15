@@ -1,3 +1,4 @@
+import { verifyIsolation } from "./isolation.mjs";
 import { verify } from "./verify.mjs";
 import assert from "node:assert/strict";
 await verify("fixtures", async ({ context, base, snap, check }) => {
@@ -86,6 +87,7 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   await row("Side story").locator("img").waitFor({ state: "detached" });
   assert.equal(await row("Side story").locator(".tile").innerText(), "S");
   await snap(ui, "04-library");
+  await verifyIsolation(context, ui, base, check);
   const popup = await context.newPage();
   await popup.setViewportSize({ width: 420, height: 600 });
   await popup.goto("chrome-extension://" + base + "/popup.html");

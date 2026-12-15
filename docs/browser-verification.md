@@ -9,6 +9,14 @@ Both commands rebuild the unpacked extension and start Playwright Chromium with 
 
 The browser exits automatically. Exit 0 means pass, 1 means failure and 2 means incomplete live coverage. The HTML report lists evidence for the latest run. Each listed state has a PNG screenshot and an inert DOM text file. The JSON report includes dimensions, horizontal overflow, focus, result counts, errors and individual checks. Filenames are reused. Use the report as the index, since unrelated files from earlier runs can remain. For comparisons, copy the report directory before rerunning.
 
+## History isolation
+
+Run `npm run e2e` to load Afterglance and a second test extension in one fresh Chromium profile. The fixture first confirms that five recommendations exist. The second extension opens the same IndexedDB name and gets a newly created, empty database. It cannot see Afterglance’s local storage marker. Its external read and clear messages have no receiver. The test then verifies the original marker and all five saved video IDs.
+
+Chrome [scopes extension storage to its origin](https://developer.chrome.com/docs/extensions/develop/concepts/storage-and-cookies). The Afterglance worker checks Chrome’s sender ID, origin, frame and page URL before processing requests. Its history API accepts only the bundled Library and popup. The YouTube content script has a separate set of capture operations. Afterglance registers no [external message handlers](https://developer.chrome.com/docs/extensions/develop/concepts/messaging#external), publishes no web-accessible resources and disallows embedding its UI.
+
+This test covers ordinary Chrome extension isolation. Another extension with YouTube access could independently observe visible recommendations. The database is not password-encrypted by Afterglance. Treat browser debugging access, software with access to the local profile and a compromised browser as outside this protection. Thumbnail requests send video IDs to YouTube and can be disabled in Library.
+
 ## Review loop
 
 1. Start with fixtures. Confirm the library includes the card shown between the click and navigation even though the reranked feed omits it. Inspect the Home, watch, reranked and library screenshots together. The one-frame card is verified by the resulting record, with no screenshot pause during the transition.

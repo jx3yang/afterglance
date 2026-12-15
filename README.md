@@ -2,17 +2,23 @@
 
 **Find what caught your eye.**
 
-[Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
-
 Afterglance saves the YouTube recommendations you see so you can find them again, even if you never clicked and your feed has changed.
 
-**Local prototype v0.3.2** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
+![Opening YouTube Home fills Afterglance with three recommendations. After the feed changes, searching for mountain train finds Crossing the Alps by Rail.](docs/demo.gif)
+
+*Real Afterglance popup alongside a simulated YouTube feed. Capture runs automatically while you browse.*
+
+[Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
+
+**Local prototype v0.3.3** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 Use the theme selector in the popup or library to choose System (default), Light or Dark. Both views share the preference on this device.
 
 History retains 200 unique recommendations per surface (Home, Sidebar and End screen). New arrivals evict the oldest entry on that surface. There is no age limit. The library groups repeated video IDs.
 
 **Automatic capture repair** is enabled by default. When visible recommendations stop yielding titles, a small local classifier looks for a replacement field. Open Library to see progress, disable repair or forget learned rules. No model service or page upload is involved.
+
+**History privacy** — Chrome isolates Afterglance’s IndexedDB from other extensions. The YouTube content script can submit visible cards but cannot request saved history. [How we verify this and what it covers](docs/browser-verification.md).
 
 ## Try the extension
 

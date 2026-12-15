@@ -11,6 +11,8 @@ export async function verify(mode, scenario) {
   const live = mode === "live";
   const out = resolve("artifacts/browser", mode);
   const dir = resolve("dist");
+  const extensions =
+    mode === "fixtures" ? [dir, resolve("tests/e2e/neighbor")].join(",") : dir;
   await mkdir(out, { recursive: true });
   const report = {
     mode,
@@ -99,7 +101,10 @@ export async function verify(mode, scenario) {
       headless: true,
       viewport: { width: 1280, height: 900 },
       locale: "en-US",
-      args: ["--disable-extensions-except=" + dir, "--load-extension=" + dir],
+      args: [
+        "--disable-extensions-except=" + extensions,
+        "--load-extension=" + extensions,
+      ],
     });
     context.setDefaultTimeout(live ? 15000 : 7000);
     report.browser = context.browser()?.version();
@@ -107,9 +112,10 @@ export async function verify(mode, scenario) {
       if (!live || e.page()?.url().startsWith("chrome-extension:"))
         report.errors.push(String(e.error()));
     });
+    const primary = (w) => w.url().endsWith("/worker.js");
     const worker =
-      context.serviceWorkers()[0] ??
-      (await context.waitForEvent("serviceworker"));
+      context.serviceWorkers().find(primary) ??
+      (await context.waitForEvent("serviceworker", { predicate: primary }));
     const base = new URL(worker.url()).host;
     await scenario({ context, base, snap, check });
     assert.deepEqual(report.errors, [], "uncaught browser errors");

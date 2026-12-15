@@ -1,8 +1,8 @@
 import { transition, type Evidence } from "../capture/health/repair";
+import { senderRole } from "./sender";
 import * as db from "../storage";
 import type { CaptureItem } from "../shared/types";
 const legacy = "rec-saver-contents-key";
-const yt = "https://www.youtube.com/";
 const init = async () => {
   const data = (await chrome.storage.local.get(legacy))[legacy];
   if (data === undefined) return "";
@@ -61,12 +61,13 @@ function recordRepair(evidence: Evidence, generation: number) {
   return op;
 }
 async function handle(m: any, s: chrome.runtime.MessageSender) {
-  if (s.id !== chrome.runtime.id) throw Error("Invalid sender");
+  const role = senderRole(s, chrome.runtime.id);
+  if (!role) throw Error("Invalid sender");
   const warning = await (ready ??= init().catch((e) => {
     ready = undefined;
     throw e;
   }));
-  if (s.url?.startsWith(yt) && s.frameId === 0) {
+  if (role === "capture") {
     if (m.type === "repair") {
       await recordRepair(m.evidence, m.generation);
       return true;
@@ -94,12 +95,6 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
     }
     throw Error("Invalid capture request");
   }
-  if (
-    !["library", "popup"].some(
-      (p) => s.url?.split(/[?#]/)[0] === chrome.runtime.getURL(p + ".html"),
-    )
-  )
-    throw Error("Untrusted page");
   switch (m.type) {
     case "read":
       return { items: await db.list(), ...(await db.state()), warning };

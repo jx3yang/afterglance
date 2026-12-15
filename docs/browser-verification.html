@@ -22,7 +22,7 @@
 <a href="overview.html">Architecture diagram ↗</a></nav></aside>
 <main id="content">
 <header>Documentation <a href="browser-verification.md">Markdown ↗</a></header>
-<article><h1>Browser verification</h1><nav aria-label="On this page"><a href="#section-1">Review loop</a> <a href="#section-2">Optional signed-in Home check</a></nav>
+<article><h1>Browser verification</h1><nav aria-label="On this page"><a href="#section-1">History isolation</a> <a href="#section-2">Review loop</a> <a href="#section-3">Optional signed-in Home check</a></nav>
 <p>Both commands rebuild the unpacked extension and start Playwright Chromium with a fresh temporary profile. They do not attach to a personal browser, use stored credentials or publish reports. Run from the project root after installing Node 22, npm dependencies and Chromium as described in the README.</p>
 <div class="scroll" tabindex="0"><table>
 <thead>
@@ -44,7 +44,11 @@
 </tr>
 </tbody></table></div>
 <p>The browser exits automatically. Exit 0 means pass, 1 means failure and 2 means incomplete live coverage. The HTML report lists evidence for the latest run. Each listed state has a PNG screenshot and an inert DOM text file. The JSON report includes dimensions, horizontal overflow, focus, result counts, errors and individual checks. Filenames are reused. Use the report as the index, since unrelated files from earlier runs can remain. For comparisons, copy the report directory before rerunning.</p>
-<h2 id="section-1">Review loop</h2>
+<h2 id="section-1">History isolation</h2>
+<p>Run <code>npm run e2e</code> to load Afterglance and a second test extension in one fresh Chromium profile. The fixture first confirms that five recommendations exist. The second extension opens the same IndexedDB name and gets a newly created, empty database. It cannot see Afterglance’s local storage marker. Its external read and clear messages have no receiver. The test then verifies the original marker and all five saved video IDs.</p>
+<p>Chrome <a href="https://developer.chrome.com/docs/extensions/develop/concepts/storage-and-cookies">scopes extension storage to its origin</a>. The Afterglance worker checks Chrome’s sender ID, origin, frame and page URL before processing requests. Its history API accepts only the bundled Library and popup. The YouTube content script has a separate set of capture operations. Afterglance registers no <a href="https://developer.chrome.com/docs/extensions/develop/concepts/messaging#external">external message handlers</a>, publishes no web-accessible resources and disallows embedding its UI.</p>
+<p>This test covers ordinary Chrome extension isolation. Another extension with YouTube access could independently observe visible recommendations. The database is not password-encrypted by Afterglance. Treat browser debugging access, software with access to the local profile and a compromised browser as outside this protection. Thumbnail requests send video IDs to YouTube and can be disabled in Library.</p>
+<h2 id="section-2">Review loop</h2>
 <ol>
 <li>Start with fixtures. Confirm the library includes the card shown between the click and navigation even though the reranked feed omits it. Inspect the Home, watch, reranked and library screenshots together. The one-frame card is verified by the resulting record, with no screenshot pause during the transition.</li>
 <li>Inspect the popup, keyboard focus, semantic query, pause, profile editor and empty states. The popup is opened as an extension document at 420 px wide. Chrome toolbar framing and native dismissal are outside this test. The suite checks overflow, keyboard handling and content. Visual review of screenshots remains useful for clipping, typography and overlapping controls.</li>
@@ -54,7 +58,7 @@
 <li>For a new layout, reduce its DOM to a synthetic regression case with fictional IDs, fix the adapter, and repeat both runs. Inspect failure screenshots and report errors on an assertion failure.</li>
 </ol>
 <p>DOM snapshots strip scripts, styles, embedded documents and most attributes. They retain visible and hidden text, IDs, classes and watch links for debugging. Screenshots may contain public video and channel information. Keep live evidence local. Only synthetic fixture evidence is uploaded by the CI workflow, including on failure, for seven days.</p>
-<h2 id="section-2">Optional signed-in Home check</h2>
+<h2 id="section-3">Optional signed-in Home check</h2>
 <p>For first-time setup, reauthentication and sign-out, follow the <a href="login.html">Afterglance login skill</a> manually or invoke <code>$afterglance-login</code>.</p>
 <p>Run <code>npm run verify:personal</code> locally with an existing trusted build in dist and the dedicated browser window closed. This check runs headlessly by default. Use <code>npm run verify:personal -- --headed</code> for a visible window. It uses the existing Chrome profile at ~/.local/share/recsaver-browser. It checks the account avatar and compares visible Home IDs to recent history. It reports counts only and creates no snapshots or authentication exports. Chrome retains session data and Afterglance retains local recommendations. Keep this profile private and outside CI. If Google requests sign-in, complete it manually in the dedicated browser. Sign out there to end the session.</p>
 <p>The profile directory keeps its original name so existing Afterglance testers can reuse their YouTube sessions. Keep the unpacked extension at its existing path to preserve its local identity.</p>
