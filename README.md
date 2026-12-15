@@ -6,19 +6,19 @@ Afterglance saves the YouTube recommendations you see so you can find them again
 
 ![Opening YouTube Home fills Afterglance with three recommendations. After the feed changes, searching for mountain train finds Crossing the Alps by Rail.](docs/demo.gif)
 
-*The demos use Afterglance v0.6.0 in a fresh Chromium profile, a simulated YouTube feed and illustrated thumbnails. Model setup and search waits are shortened.*
+*The demos use Afterglance v0.7.0 in a fresh Chromium profile, a simulated YouTube feed and illustrated thumbnails. Model setup and search waits are shortened.*
 
 [Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
 
-**Local prototype v0.6.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
+**Local prototype v0.7.1** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 ## Revisit a feed
 
 **Just missed** shows up to 50 other recommendations that were visible around your last click. Open it in the popup or Library after clicking a recommended video. The next qualifying click replaces this selection. Your regular history stays available under All.
 
-**Feed Time Machine** in Library saves the order of visible recommendations as you browse. Revisit up to 180 recent views by date or surface. Clear moments separately to keep your regular history.
+Open **Feed Time Machine** directly in the popup or Library. Use **Older**, **Newer** or the slider to revisit up to 180 recent views in their original order. Filter by date or surface, then click a card to open the video. Switch back to **History** to resume your search. Library also lets you clear moments separately.
 
-**Automatic topics** group related titles locally when semantic search is on. Select a topic to narrow your search. **All topics** includes ungrouped videos.
+**Topics** in the popup and Library groups related titles locally when semantic search is on. Select a topic to narrow your search. **All topics** includes ungrouped videos.
 
 ![Feed Time Machine steps back through three Home feeds to recover the train video. Selecting the Alps rail topic shows four related videos.](docs/rewind.gif)
 

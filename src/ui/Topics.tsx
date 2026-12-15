@@ -6,21 +6,25 @@ import "./topics.css";
 
 export function useTopics(items: CaptureItem[], enabled: boolean) {
   const [topics, setTopics] = useState<Topic[]>([]);
+  const [pending, setPending] = useState(false);
   const [selected, select] = useState("");
   const [expanded, expand] = useState(false);
 
   useEffect(() => {
     const model = enabled && getSemanticEncoder();
     if (!model || items.length < 2) {
+      setPending(false);
       setTopics((current) => (current.length ? [] : current));
       select("");
       expand(false);
       return;
     }
+    setPending(true);
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       void clusterTopics(items, model, controller.signal).then((groups) => {
         if (controller.signal.aborted) return;
+        setPending(false);
         setTopics(groups);
         select((current) =>
           groups.some((g) => g.label === current) ? current : "",
@@ -41,6 +45,7 @@ export function useTopics(items: CaptureItem[], enabled: boolean) {
   const visible = expanded ? topics : topics.slice(0, 3);
   if (chosen && !visible.includes(chosen)) visible[2] = chosen;
   return {
+    pending,
     items: filtered,
     active: !!chosen,
     clear,

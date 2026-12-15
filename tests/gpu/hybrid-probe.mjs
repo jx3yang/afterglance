@@ -11,6 +11,8 @@ proto.dispatchWorkgroups = function (...args) {
 };
 const adapterRequest = GPU.prototype.requestAdapter;
 GPU.prototype.requestAdapter = async function (options) {
+  if (options?.powerPreference !== undefined)
+    throw Error("Unexpected WebGPU power hint in ranking worker");
   const adapter = await adapterRequest.call(this, options);
   if (adapter) {
     const { vendor, architecture, isFallbackAdapter } = adapter.info;

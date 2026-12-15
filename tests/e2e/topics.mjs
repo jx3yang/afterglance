@@ -48,10 +48,28 @@ await verify("topics", async ({ context, base, snap, check }) => {
     (await saved.allTextContents()).every((title) => train.includes(title)),
   );
   await search.clear();
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 420, height: 600 });
+  await popup.goto("chrome-extension://" + base + "/popup.html");
+  await popup.getByRole("button", { name: "Topics", exact: true }).click();
+  await popup
+    .locator(".topics")
+    .getByRole("button", { name: /Rail|Train/ })
+    .click();
+  const matches = popup.locator("article b");
+  assert.deepEqual((await matches.allTextContents()).sort(), [...train].sort());
+  await snap(popup, "popup-topics");
+  await popup.getByRole("button", { name: "History", exact: true }).click();
+  assert.equal(await matches.count(), titles.length);
+  await popup.getByRole("button", { name: "Topics", exact: true }).click();
+  check("Popup groups titles on demand and restores unfiltered history");
+
   await topics.getByRole("button", { name: "All topics", exact: true }).click();
   assert.equal(await saved.count(), titles.length);
   await railway.click();
   await ui.getByRole("checkbox", { name: /Semantic search/ }).uncheck();
+  await popup.getByText(/Turn on Semantic search/).waitFor();
+  assert.equal(await matches.count(), titles.length);
   await topics.waitFor({ state: "detached" });
   assert.equal(await saved.count(), titles.length);
   check(

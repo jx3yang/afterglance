@@ -1,3 +1,4 @@
+import { hardwareAdapter } from "../../shared/gpu";
 import { useEffect, useState, useRef } from "react";
 import {
   hasAsset,
@@ -259,26 +260,11 @@ export function Dashboard({
   useEffect(() => {
     if (!open) return;
     let active = true;
-    const gpu = (
-      navigator as Navigator & {
-        gpu?: {
-          requestAdapter(o: object): Promise<{
-            info?: {
-              vendor: string;
-              architecture: string;
-              isFallbackAdapter: boolean;
-            };
-          } | null>;
-        };
-      }
-    ).gpu;
     void (async () => {
-      const a = await gpu
-        ?.requestAdapter({ powerPreference: "high-performance" })
-        .catch(() => null);
+      const a = await hardwareAdapter();
       if (active)
         setDevice(
-          a?.info && !a.info.isFallbackAdapter
+          a?.info
             ? ["WebGPU", a.info.vendor, a.info.architecture].join(" ")
             : "CPU · WebAssembly",
         );

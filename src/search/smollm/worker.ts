@@ -1,3 +1,4 @@
+import { hardwareAdapter } from "../../shared/gpu";
 import { Tokenizer } from "@huggingface/tokenizers";
 import * as ort from "onnxruntime-web/webgpu";
 import { readPack } from "./storage";
@@ -15,23 +16,11 @@ async function initialize(
   model: "tiny" | "smollm",
   gpuOnly = false,
 ) {
-  const gpu = (
-    navigator as Navigator & {
-      gpu?: {
-        requestAdapter(
-          options: object,
-        ): Promise<{ info: { isFallbackAdapter: boolean } } | null>;
-      };
-    }
-  ).gpu;
-  const adapter = cpu
-    ? undefined
-    : await gpu?.requestAdapter({ powerPreference: "high-performance" });
-  const backend =
-    adapter && !adapter.info.isFallbackAdapter ? "webgpu" : "wasm";
+  const adapter = cpu ? undefined : await hardwareAdapter();
+  const backend = adapter ? "webgpu" : "wasm";
   if (gpuOnly && backend === "wasm") return undefined;
   const { tokenizer, graph } = await readPack(model);
-  if (adapter && backend === "webgpu") ort.env.webgpu.adapter = adapter;
+  if (adapter) ort.env.webgpu.adapter = adapter;
   self.postMessage({ backend, model });
   const session = await ort.InferenceSession.create(graph, {
     executionProviders: [backend],

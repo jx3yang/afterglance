@@ -94,7 +94,7 @@ const feed = (start, end) =>
       gif = GIFEncoder();
     }
     async function shot(num, label, delay) {
-      const pages = name === "demo" ? [home, pop] : [library];
+      const pages = name === "discovery" ? [library] : [home, pop];
       const pics = await Promise.all(
         pages.map(async (p) =>
           data(await p.screenshot({ caret: "hide", animations: "disabled" })),
@@ -211,6 +211,40 @@ const feed = (start, end) =>
         await chrome.runtime.sendMessage({ type: "timeline" })
       ).value?.[0]?.ids?.includes("IIIIIIIIIII"),
     );
+    name = "rewind";
+    total = 4;
+    await pop.bringToFront();
+    const action = (name) =>
+      pop.getByRole("button", { name, exact: true }).click();
+    await box.clear();
+    await action("All");
+    await ready(9);
+    await shot(1, "Open Feed Time Machine in the popup", 2100);
+    await action("Feed Time Machine");
+    await pop.locator(".tm-grid a").first().waitFor();
+    const moment = async (step, title) => {
+      await pop.mouse.move(1, 1);
+      await pop
+        .locator(".tm-grid img")
+        .evaluateAll((ims) => Promise.all(ims.map((im) => im.decode())));
+      await shot(step, title, 2100);
+    };
+    await moment(2, "See the latest feed in order");
+    await action("← Older");
+    await moment(3, "Step back to an earlier view");
+    await action("← Older");
+    await pop.locator(".tm-grid").getByText(titles[0]).waitFor();
+    await moment(3, "There’s the train from the first feed");
+    await action("Topics");
+    await pop
+      .locator(".topics button[title]")
+      .filter({ hasText: /rail|train|alps/i })
+      .first()
+      .click();
+    await ready(4);
+    assert.equal(await pop.locator("article").count(), 4);
+    await shot(4, "Filter by topic", 3300);
+    save();
     const library = await c.newPage();
     const { serveClip } = await import("../tests/e2e/clip-fixtures.mjs");
     await serveClip(library);
@@ -254,32 +288,6 @@ const feed = (start, end) =>
         );
       await shot(step, title, ms);
     };
-    name = "rewind";
-    total = 4;
-    await button("All topics").waitFor();
-    await label(1, "Open Feed Time Machine in Library");
-    await library.locator(".time-machine summary").click();
-    await library.locator(".tm-grid a").first().waitFor();
-    await view(".time-machine");
-    await label(2, "See the latest feed in order");
-    await button("← Older").click();
-    await view(".time-machine");
-    await label(3, "Step back to an earlier view", 1550);
-    await button("← Older").click();
-    await view(".time-machine");
-    await library.locator(".tm-grid").getByText(titles[0]).waitFor();
-    await label(3, "There’s the train from the first feed", 2450);
-    await library.locator(".time-machine summary").click();
-    const topic = library
-      .locator(".topics button[title]")
-      .filter({ hasText: /rail|train|alps/i })
-      .first();
-    await topic.click();
-    await view(".search");
-    assert.ok((await library.locator("article").count()) >= 2);
-    await label(4, "Filter by topic", 3300);
-    save();
-    await button("All topics").click();
     name = "discovery";
     total = 5;
     await library.getByLabel("Theme").selectOption("dark");

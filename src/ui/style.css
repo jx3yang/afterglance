@@ -449,3 +449,24 @@ nav {
 .refine .semantic-toggle:has(:disabled) {
   opacity: 0.65;
 }
+.popup header {
+  padding: 13px 0;
+}
+.popup-views {
+  display: grid;
+  grid-template-columns: 1fr 1.8fr 1fr;
+  background: var(--hover);
+  border-radius: 13px;
+  padding: 3px;
+  margin-bottom: 12px;
+}
+.popup-views button {
+  padding: 7px 3px;
+}
+.popup nav {
+  margin: 8px 0;
+}
+.popup .topics button {
+  font-size: 12px;
+  padding: 4px 8px;
+}

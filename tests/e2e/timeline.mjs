@@ -49,6 +49,47 @@ await verify("timeline", async ({ context, base, check, snap }) => {
     "Middle story",
     "Last story",
   ]);
+  const popup = await context.newPage();
+  await popup.setViewportSize({ width: 420, height: 600 });
+  await popup.goto("chrome-extension://" + base + "/popup.html");
+  const search = popup.getByRole("searchbox");
+  await search.fill("Middle");
+  await popup.getByRole("button", { name: "Feed Time Machine" }).click();
+  const gridTitles = popup.locator(".tm-grid b");
+  await popup.getByText("Last story").waitFor();
+  assert.deepEqual(await gridTitles.allTextContents(), [
+    "Middle story",
+    "Last story",
+  ]);
+  await popup.getByText("← Older").click();
+  assert.deepEqual(await gridTitles.allTextContents(), [
+    "First story",
+    "Middle story",
+  ]);
+  assert.equal(await popup.locator(".tm-grid img").count(), 0);
+  assert.equal(
+    await popup.locator(".tm-grid a").first().getAttribute("href"),
+    "https://www.youtube.com/watch?v=AAAAAAAAAAA",
+  );
+  await popup.getByLabel("Moment surface").selectOption("home");
+  const date = popup.getByLabel("Moment date");
+  await date.fill(await date.getAttribute("max"));
+  await snap(popup, "popup-older");
+  await popup.getByLabel("Browse moments").press("Home");
+  assert.deepEqual(await gridTitles.allTextContents(), [
+    "First story",
+    "Middle story",
+  ]);
+  await popup.getByText("Newer →").click();
+  await popup.getByLabel("Moment surface").selectOption("sidebar");
+  await popup.getByText(/No saved moments/).waitFor();
+  await popup.getByText("Reset filters").click();
+  await popup.getByRole("button", { name: "History", exact: true }).click();
+  assert.equal(await search.inputValue(), "Middle");
+  await popup.getByRole("button", { name: "Feed Time Machine" }).click();
+  await popup.getByText("Middle story").waitFor();
+  await ui.bringToFront();
+  check("Popup browses ordered moments independently and restores search");
   await ui
     .getByRole("button", { name: "Remove Middle story", exact: true })
     .click();
@@ -60,6 +101,7 @@ await verify("timeline", async ({ context, base, check, snap }) => {
   await panel.getByText("Confirm clear moments").click();
   await panel.getByText(/New moments will appear/).waitFor();
   assert.equal(await ui.locator("article").count(), 2);
+  await popup.getByText(/New moments will appear/).waitFor();
   await ui.reload();
   await panel.locator("summary").click();
   await panel.getByText(/New moments will appear/).waitFor();

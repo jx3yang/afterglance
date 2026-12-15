@@ -1,4 +1,4 @@
-import { TimeMachine } from "./TimeMachine";
+import { TimeMachine, Timeline } from "./TimeMachine";
 import { useTopics } from "./Topics";
 import { useVisualSearch } from "./VisualSearch";
 import { useModels, Dashboard } from "./settings/Models";
@@ -204,7 +204,11 @@ function App() {
   const ready = enabled && model === "On-device search";
   const models = useModels();
   const [settings, setSettings] = useState(false);
-  const topics = useTopics(items, !popup && !!ready);
+  const [view, setView] = useState<"History" | "Feed Time Machine" | "Topics">(
+    "History",
+  );
+  const timeline = popup && view === "Feed Time Machine";
+  const topics = useTopics(items, (!popup || view === "Topics") && !!ready);
   const scoped = useMemo(
     () =>
       topics.items.filter((i) =>
@@ -284,6 +288,7 @@ function App() {
   return (
     <main
       onKeyDown={(e) => {
+        if (timeline) return;
         if (e.key === "Escape" && query) {
           e.preventDefault();
           setQuery("");
@@ -324,63 +329,25 @@ function App() {
       </header>
       {!popup && <Dashboard models={models} open={settings} metric={metric} />}
       {!popup && <h1>Find it again.</h1>}
-      <div className="search">
-        <svg
-          width="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
+      {popup && (
+        <div
+          className="popup-views"
+          role="group"
+          aria-label="Browse saved videos"
         >
-          <circle cx="10" cy="10" r="7" />
-          <path d="m15 15 6 6" />
-        </svg>
-        <input
-          autoFocus
-          ref={input}
-          type="search"
-          placeholder="What do you remember?"
-          aria-label="Search recommendations"
-          value={query}
-          onChange={(e) => {
-            setLimit(30);
-            setQuery(e.target.value);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter")
-              document.querySelector<HTMLAnchorElement>("article a")?.click();
-          }}
-        />
-      </div>
-      <nav>
-        {(["all", "missed", "home", "sidebar", "endscreen"] as const).map(
-          (s) => (
+          {(["History", "Feed Time Machine", "Topics"] as const).map((name) => (
             <button
-              key={s}
-              aria-pressed={source === s}
+              key={name}
+              aria-pressed={view === name}
               onClick={() => {
-                setLimit(30);
-                setSource(s);
+                setView(name);
+                setConfirm(false);
               }}
             >
-              {s === "all"
-                ? "All"
-                : s === "missed"
-                  ? "Just missed"
-                  : surfaces[s]}
+              {name}
             </button>
-          ),
-        )}
-        {colors.toggle}
-      </nav>
-      {colors.tools}
-      {topics.control}
-      {visual.control}
-      {!popup && <TimeMachine items={items} thumbnails={thumbnails} />}
-      {source === "missed" && !!missed?.ids.length && (
-        <small>
-          On screen around your last click · {time(missed.clickedAt)}
-        </small>
+          ))}
+        </div>
       )}
       {error && (
         <p role="alert">
@@ -388,90 +355,170 @@ function App() {
         </p>
       )}
       {history?.warning && <p role="alert">{history.warning}</p>}
-      <section>
-        <div className="result-summary">
-          <b>
-            {query || colors.color
-              ? "Matches"
-              : source === "missed"
-                ? "Just missed"
-                : "Recent"}{" "}
-            · {results.length}
-          </b>
-          <small
-            title={
-              ready && query && !colors.color && !visual.active
-                ? "Extra matches from semantic search · " + stats.semanticOnly
-                : undefined
-            }
-          >
-            {visual.active
-              ? "Visual search"
-              : enabled
-                ? model
-                : "Keyword search"}
-          </small>
+      {timeline ? (
+        <div className="time-machine">
+          <Timeline items={items} thumbnails={thumbnails} compact />
         </div>
-        {popup && semanticToggle}
-      </section>
-      {!visual.active && control}
-      {!history ? (
-        <p>Opening library…</p>
-      ) : source === "missed" && !missed?.ids.length ? (
-        <div className="empty">
-          <h2>Nothing missed yet</h2>
-          {history.paused
-            ? "Resume capture to track your next click."
-            : "Open a recommended video on YouTube. Other visible cards from that moment will appear here."}
-        </div>
-      ) : !results.length ? (
-        <div className="empty">
-          <h2>{items.length ? "No matches" : "Your library is empty"}</h2>
-          {items.length
-            ? colors.color
-              ? "Choose Any color or try a different search."
-              : "Try fewer words or choose All."
-            : history.paused
-              ? "Resume capture to save recommendations."
-              : "Browse YouTube to save the recommendations you see."}
-        </div>
-      ) : null}
-      {results.slice(0, limit).map((i) => (
-        <article key={i.videoId}>
-          <a
-            href={"https://www.youtube.com/watch?v=" + i.videoId}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Thumbnail
-              item={i}
-              enabled={thumbnails}
-              sample={
-                colors.open && !colors.samples.has(i.videoId)
-                  ? colors.remember
-                  : undefined
-              }
+      ) : (
+        <>
+          <div className="search">
+            <svg
+              width="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <circle cx="10" cy="10" r="7" />
+              <path d="m15 15 6 6" />
+            </svg>
+            <input
+              autoFocus
+              ref={input}
+              type="search"
+              placeholder="What do you remember?"
+              aria-label="Search recommendations"
+              value={query}
+              onChange={(e) => {
+                setLimit(30);
+                setQuery(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter")
+                  document
+                    .querySelector<HTMLAnchorElement>("article a")
+                    ?.click();
+              }}
             />
-            <span>
-              <b>{i.title}</b>
-              <small>
-                {[i.channel, surfaces[i.surface], time(i.capturedAt)]
-                  .filter(Boolean)
-                  .join(" · ")}
+          </div>
+          <nav>
+            {(["all", "missed", "home", "sidebar", "endscreen"] as const).map(
+              (s) => (
+                <button
+                  key={s}
+                  aria-pressed={source === s}
+                  onClick={() => {
+                    setLimit(30);
+                    setSource(s);
+                  }}
+                >
+                  {s === "all"
+                    ? "All"
+                    : s === "missed"
+                      ? "Just missed"
+                      : surfaces[s]}
+                </button>
+              ),
+            )}
+            {colors.toggle}
+          </nav>
+          {colors.tools}
+          {topics.control}
+          {popup && view === "Topics" && !topics.control && (
+            <small role="status">
+              {enabled === false
+                ? "Turn on Semantic search below to group related videos."
+                : !ready
+                  ? model
+                  : topics.pending
+                    ? "Grouping related videos…"
+                    : "No topics yet. Browse more videos with similar titles."}
+            </small>
+          )}
+          {visual.control}
+          {!popup && <TimeMachine items={items} thumbnails={thumbnails} />}
+          {source === "missed" && !!missed?.ids.length && (
+            <small>
+              On screen around your last click · {time(missed.clickedAt)}
+            </small>
+          )}
+          <section>
+            <div className="result-summary">
+              <b>
+                {query || colors.color
+                  ? "Matches"
+                  : source === "missed"
+                    ? "Just missed"
+                    : "Recent"}{" "}
+                · {results.length}
+              </b>
+              <small
+                title={
+                  ready && query && !colors.color && !visual.active
+                    ? "Extra matches from semantic search · " +
+                      stats.semanticOnly
+                    : undefined
+                }
+              >
+                {visual.active
+                  ? "Visual search"
+                  : enabled
+                    ? model
+                    : "Keyword search"}
               </small>
-            </span>
-          </a>
-          <button
-            aria-label={"Remove " + i.title}
-            title="Remove"
-            onClick={() => act("remove", { id: i.videoId })}
-          >
-            ×
-          </button>
-        </article>
-      ))}
-      {results.length > limit && (
-        <button onClick={() => setLimit(limit + 30)}>Show more</button>
+            </div>
+            {popup && semanticToggle}
+          </section>
+          {!visual.active && control}
+          {!history ? (
+            <p>Opening library…</p>
+          ) : source === "missed" && !missed?.ids.length ? (
+            <div className="empty">
+              <h2>Nothing missed yet</h2>
+              {history.paused
+                ? "Resume capture to track your next click."
+                : "Open a recommended video on YouTube. Other visible cards from that moment will appear here."}
+            </div>
+          ) : !results.length ? (
+            <div className="empty">
+              <h2>{items.length ? "No matches" : "Your library is empty"}</h2>
+              {items.length
+                ? colors.color
+                  ? "Choose Any color or try a different search."
+                  : "Try fewer words or choose All."
+                : history.paused
+                  ? "Resume capture to save recommendations."
+                  : "Browse YouTube to save the recommendations you see."}
+            </div>
+          ) : null}
+          {results.slice(0, limit).map((i) => (
+            <article key={i.videoId}>
+              <a
+                href={"https://www.youtube.com/watch?v=" + i.videoId}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Thumbnail
+                  item={i}
+                  enabled={thumbnails}
+                  sample={
+                    colors.open && !colors.samples.has(i.videoId)
+                      ? colors.remember
+                      : undefined
+                  }
+                />
+                <span>
+                  <b>{i.title}</b>
+                  <small>
+                    {[i.channel, surfaces[i.surface], time(i.capturedAt)]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                </span>
+              </a>
+              <button
+                aria-label={"Remove " + i.title}
+                title="Remove"
+                onClick={() => act("remove", { id: i.videoId })}
+              >
+                ×
+              </button>
+            </article>
+          ))}
+          {results.length > limit && (
+            <button onClick={() => setLimit(limit + 30)}>Show more</button>
+          )}
+        </>
       )}
       {!popup && (
         <aside>
@@ -533,12 +580,14 @@ function App() {
             >
               {history?.paused ? "Resume" : "Pause"}
             </button>
-            <button
-              disabled={!items.length && !history?.warning}
-              onClick={() => setConfirm(true)}
-            >
-              Clear history
-            </button>
+            {!timeline && (
+              <button
+                disabled={!items.length && !history?.warning}
+                onClick={() => setConfirm(true)}
+              >
+                Clear history
+              </button>
+            )}
           </>
         )}
       </footer>

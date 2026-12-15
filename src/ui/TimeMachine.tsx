@@ -42,12 +42,14 @@ export function TimeMachine({
   );
 }
 
-function Timeline({
+export function Timeline({
+  compact = false,
   items,
   thumbnails,
 }: {
   items: CaptureItem[];
   thumbnails: boolean;
+  compact?: boolean;
 }) {
   const [moments, setMoments] = useState<Moment[]>();
   const [surface, setSurface] = useState("");
@@ -120,11 +122,13 @@ function Timeline({
   }
   return (
     <>
-      <small>
-        Revisit up to {maxMoments} recent views, with up to {maxVisible} visible
-        cards each. Titles and thumbnails can change. Removing a saved video
-        also removes it here.
-      </small>
+      {!compact && (
+        <small>
+          Revisit up to {maxMoments} recent views, with up to {maxVisible}{" "}
+          visible cards each. Titles and thumbnails can change. Removing a saved
+          video also removes it here.
+        </small>
+      )}
       {error && (
         <div role="status">
           {error} <button onClick={() => setReload((n) => n + 1)}>Retry</button>
@@ -251,25 +255,27 @@ function Timeline({
               </div>
             </>
           )}
-          <div className="tm-row">
-            {confirm ? (
-              <>
-                <span>Clear all moments and keep saved videos?</span>
-                <button disabled={busy} onClick={() => setConfirm(false)}>
-                  Cancel
-                </button>
-                <button
-                  className="danger"
-                  disabled={busy}
-                  onClick={() => void clear()}
-                >
-                  Confirm clear moments
-                </button>
-              </>
-            ) : (
-              <button onClick={() => setConfirm(true)}>Clear moments</button>
-            )}
-          </div>
+          {!compact && (
+            <div className="tm-row">
+              {confirm ? (
+                <>
+                  <span>Clear all moments and keep saved videos?</span>
+                  <button disabled={busy} onClick={() => setConfirm(false)}>
+                    Cancel
+                  </button>
+                  <button
+                    className="danger"
+                    disabled={busy}
+                    onClick={() => void clear()}
+                  >
+                    Confirm clear moments
+                  </button>
+                </>
+              ) : (
+                <button onClick={() => setConfirm(true)}>Clear moments</button>
+              )}
+            </div>
+          )}
         </>
       )}
     </>

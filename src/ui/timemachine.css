@@ -56,3 +56,25 @@
 .tm-grid a:hover b {
   text-decoration: underline;
 }
+.popup .time-machine {
+  padding: 0;
+  border: none;
+  margin: 0 0 12px;
+}
+.popup .time-machine .tm-row {
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.popup .time-machine .tm-row:first-of-type > :is(input, select) {
+  flex: 1;
+  min-width: 0;
+  padding: 4px;
+}
+.popup .tm-stamp {
+  font-size: 13px;
+}
+.popup .tm-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  font-size: 13px;
+}
