@@ -1,0 +1,161 @@
+{
+  "teacher": "gpt-6.3-astra",
+  "version": "0.4.0",
+  "checkpoint": "e6feeb17667e633b6dd3bb55a1169b46863559c91dda9ac60334e7e6848acd12",
+  "training": {
+    "key": "fa2ebe74ea7c470924b86942c9b287f61d6a498fd13b3369b39e7cde2fa4a031",
+    "labels": "abe4103bea5cb068ccad4afe2c35738a51976b5086adf23cdf22ceaf80dfc67d",
+    "metrics": {
+      "keyword": {
+        "hits": 34,
+        "total": 72,
+        "percent": 47.2,
+        "kappa": 0.258,
+        "top1": 10,
+        "top5": 10,
+        "positives": 48,
+        "rejections": 24,
+        "negatives": 24,
+        "reward": 34
+      },
+      "production": {
+        "hits": 52,
+        "total": 72,
+        "percent": 72.2,
+        "kappa": 0.707,
+        "top1": 43,
+        "top5": 44,
+        "positives": 48,
+        "rejections": 9,
+        "negatives": 24,
+        "reward": 17
+      },
+      "distilled": {
+        "hits": 58,
+        "total": 72,
+        "percent": 80.6,
+        "kappa": 0.777,
+        "top1": 39,
+        "top5": 39,
+        "positives": 48,
+        "rejections": 19,
+        "negatives": 24,
+        "reward": 46
+      },
+      "rankerRL": {
+        "hits": 55,
+        "total": 72,
+        "percent": 76.4,
+        "kappa": 0.71,
+        "top1": 32,
+        "top5": 32,
+        "positives": 48,
+        "rejections": 23,
+        "negatives": 24,
+        "reward": 53
+      },
+      "lora": {
+        "hits": 72,
+        "total": 72,
+        "percent": 100,
+        "kappa": 1,
+        "top1": 48,
+        "top5": 48,
+        "positives": 48,
+        "rejections": 24,
+        "negatives": 24,
+        "reward": 72
+      },
+      "loraRL": {
+        "hits": 72,
+        "total": 72,
+        "percent": 100,
+        "kappa": 1,
+        "top1": 48,
+        "top5": 48,
+        "positives": 48,
+        "rejections": 24,
+        "negatives": 24,
+        "reward": 72
+      }
+    }
+  },
+  "test": {
+    "key": "994d61e2873c3253d2949f0c0bc1d8760fabcf0f0ed58c404f0b64aa38e94faa",
+    "labels": "61f20e460e752349ba4beb512a7b614dbfacb86fb35affb870f2d90517dcebf5",
+    "metrics": {
+      "keyword": {
+        "hits": 33,
+        "total": 72,
+        "percent": 45.8,
+        "kappa": 0.243,
+        "top1": 10,
+        "top5": 10,
+        "positives": 48,
+        "rejections": 23,
+        "negatives": 24,
+        "reward": 31
+      },
+      "production": {
+        "hits": 46,
+        "total": 72,
+        "percent": 63.9,
+        "kappa": 0.625,
+        "top1": 40,
+        "top5": 41,
+        "positives": 48,
+        "rejections": 6,
+        "negatives": 24,
+        "reward": 2
+      },
+      "distilled": {
+        "hits": 56,
+        "total": 72,
+        "percent": 77.8,
+        "kappa": 0.745,
+        "top1": 38,
+        "top5": 39,
+        "positives": 48,
+        "rejections": 18,
+        "negatives": 24,
+        "reward": 42
+      },
+      "rankerRL": {
+        "hits": 52,
+        "total": 72,
+        "percent": 72.2,
+        "kappa": 0.656,
+        "top1": 30,
+        "top5": 30,
+        "positives": 48,
+        "rejections": 22,
+        "negatives": 24,
+        "reward": 48
+      },
+      "lora": {
+        "hits": 56,
+        "total": 72,
+        "percent": 77.8,
+        "kappa": 0.745,
+        "top1": 38,
+        "top5": 38,
+        "positives": 48,
+        "rejections": 18,
+        "negatives": 24,
+        "reward": 42
+      },
+      "loraRL": {
+        "hits": 55,
+        "total": 72,
+        "percent": 76.4,
+        "kappa": 0.729,
+        "top1": 37,
+        "top5": 38,
+        "positives": 48,
+        "rejections": 18,
+        "negatives": 24,
+        "reward": 40
+      }
+    }
+  }
+}

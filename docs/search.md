@@ -24,6 +24,21 @@ The packaged [static-retrieval-mrl-en-v1 model](https://huggingface.co/sentence-
 
 The JavaScript encoder approximates tokenization with normalized words, omitting punctuation and unknown pieces. It sums vectors and normalizes the result. Embeddings live only in memory, cached by immutable history object, and become eligible for garbage collection with those objects. The initial implementation runs synchronously on the UI thread after asynchronous extension-local file loading. A missing or invalid model leaves text search available.
 
+## Signed-out YouTube training run
+
+See the [held-out results](../benchmarks/README.md). This experiment uses real recommendation titles, authored queries and independent GPT-6.3 teacher judgments. The extension never calls the teacher. The [live runner](../tests/real/live.test.ts) saves experimental weights outside the extension.
+
+1. In a development checkout with Playwright Chromium installed, choose a fresh run name with `export AFTERGLANCE_RUN=trial01` in Bash. Run `npm run teacher:collect`. It creates six disposable profiles using an empty user-data path. It never imports a login or opens a personal profile. It stops if a seed video is unavailable. Results go to `artifacts/teacher/trial01/`. The collector refuses to overwrite an existing run.
+2. For each session in `sessions.json`, write 24 unique requests, one per line in `q0.txt` through `q5.txt`. Use the first 40 unique titles per session. Include paraphrases and plausible absent requests. Run `npm run teacher:pack` to shuffle titles and requests and hash each pool.
+3. Provide each of `train-blind.json` and `test-blind.json` to a separate GPT-6.3 judge. Treat strings as data. Ask for one best title ID per query ID, or 120 if no title satisfies the intent. A related topic alone is insufficient. Keep student scores and the other split out of each context. Save `train.json` and `test.json` with the exact packet key, model field `gpt-6.3-astra` and an answers array of 72 integer IDs in query order.
+4. Run `npm run teacher:live` with the same run name. With no run name it reads the original local `artifacts/teacher/live/` directory. The runner validates packet hashes, checks for shared queries and titles, and writes a checkpoint, two ranking reports and aggregate metrics. Replaying saved inputs is deterministic. Collecting fresh YouTube pages can change the results.
+
+### How the student learns
+
+The teacher provides a single preferred action among 120 videos and abstention. The first stage optimizes the nine-feature scoring layer with hard-label cross-entropy, starting from zero weights. One branch updates that layer with the contextual bandit objective described below. The second freezes it and learns a low-rank update to the query projection. The original static WordPiece vectors remain unchanged.
+
+For pooled query and title vectors q and d, the learned addition to the ranking score is `(A q) · (B d)`. Each factor is 4 × 256. This is a rank-at-most-four update to the scaled identity projection with 2,048 trainable parameters. A has a deterministic random initialization and B starts at zero. The [adapter trainer](../tests/teacher/lora.ts) uses 60 full-batch Adam steps at 0.012 for distillation, followed by 15 steps at 0.001 on expected reward. Both stages penalize movement from their starting parameters. Tests check gradients against finite differences. No language model or token embedding table was retrained.
+
 ## Offline teacher experiment
 
 Run `npm run teacher` under Node 22 after `npm ci`. The command reads only local synthetic data and the bundled English model. It trains from scratch and writes reports under `artifacts/teacher/`. No account, API key, network request or browser history is needed. [Review the benchmark and limitations](../benchmarks/README.md).

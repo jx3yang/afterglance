@@ -16,7 +16,10 @@
     "bench": "npm run build && node tests/bench/run.mjs",
     "docs": "node scripts/docs.mjs",
     "docs:check": "node scripts/docs.mjs --check",
-    "teacher": "vitest run tests/teacher"
+    "teacher": "vitest run tests/teacher",
+    "teacher:live": "vitest run tests/real/live.test.ts",
+    "teacher:collect": "npm run build && node tests/real/collect.mjs",
+    "teacher:pack": "node tests/real/pack.mjs train test"
   },
   "dependencies": {
     "idb": "^8.0.3",

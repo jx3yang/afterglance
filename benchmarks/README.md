@@ -2,6 +2,27 @@
 
 These reviewed snapshots contain aggregate timings and synthetic evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
 
+## 2026-12-15 UTC · Signed-out YouTube teacher experiment
+
+[Aggregate scores and hashes](2026-12-15-youtube/summary.json) · [Training procedure](../docs/search.md)
+
+Afterglance v0.4.0 captured **592 entries and 582 distinct normalized titles** across six separate temporary Chromium profiles. Each started with no cookies. Home showed no watch links, so each session searched for a public topic, opened the first standard video result and scrolled its watch page 24 times by 650 pixels. Only titles saved by the extension were eligible. The first 40 unique titles per session in Library order formed the candidate pools. Per-session counts before sampling were 105, 109, 114, 76, 108 and 80.
+
+Three sessions on Swiss rail travel, sourdough and computers supplied training data. Three on wildlife, film photography and Japanese street food supplied the test data. Each pool had 120 titles and 72 assistant-written English queries. Two separate judging sessions were configured with `gpt-6.3-astra`, one per split. Each saw the shuffled titles and queries with no student predictions. Each chose a title for 48 requests and no match for 24. The model name records the requested deployment. There was no independent runtime attestation.
+
+| Search method | Training agreement | Test agreement | First choice | Top five | Correct no match |
+|---|---:|---:|---:|---:|---:|
+| Keywords | 34/72 | 33/72 (45.8%) | 10/48 | 10/48 | 23/24 |
+| Afterglance v0.4.0 | 52/72 | 46/72 (63.9%) | 40/48 | 41/48 | 6/24 |
+| Distilled ranking layer | 58/72 | 56/72 (77.8%) | 38/48 | 39/48 | 18/24 |
+| Ranking layer + RL | 55/72 | 52/72 (72.2%) | 30/48 | 30/48 | 22/24 |
+| Distilled ranking layer + rank-4 LoRA | 72/72 | 56/72 (77.8%) | 38/48 | 38/48 | 18/24 |
+| LoRA + RL | 72/72 | 55/72 (76.4%) | 37/48 | 38/48 | 18/24 |
+
+Agreement includes matching the teacher’s decision to return nothing. The last three columns use only test queries. Production found more requested videos. Distillation rejected more irrelevant ones, for example a noodle shop for a query about growing garlic. It also dropped a correct result for a grandmother making rice balls. LoRA fit the training set perfectly without improving test agreement over the small ranker.
+
+**Decision** — keep the deployed search unchanged. A single label per request can miss alternatives. The queries were constructed from titles, not recorded from users. The benchmark uses title text alone with blank channels and fixed timestamps. It measures agreement on these three new topics and does not establish accuracy on a personal feed. No live titles, model checkpoints, profiles or cookies are committed.
+
 ## 2026-12-15 UTC · Teacher agreement pilot
 
 [Full rankings, metrics and learned weights](2026-12-15-teacher/pilot.json) · [Reproduction instructions](../docs/search.md)

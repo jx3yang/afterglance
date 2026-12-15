@@ -1,7 +1,7 @@
 import { normalize, type StaticEncoder } from "../../src/search/model/static";
 
 // Offline experiment. Learn global weights, never a per-title or per-query ID.
-const dot = (a: ArrayLike<number>, b: ArrayLike<number>) => {
+export const dot = (a: ArrayLike<number>, b: ArrayLike<number>) => {
   let sum = 0;
   for (let i = 0; i < a.length; i++) sum += a[i] * b[i];
   return sum;
@@ -11,7 +11,7 @@ const stop = new Set(
     " ",
   ),
 );
-function words(text: string) {
+export function words(text: string) {
   const tokens = normalize(text).split(" ");
   const useful = tokens.filter((t) => !stop.has(t));
   return useful.length ? useful : tokens;
