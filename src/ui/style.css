@@ -402,3 +402,39 @@ nav {
 .trim p {
   margin: 0 0 10px;
 }
+.library .result-summary {
+  display: contents;
+}
+.popup .semantic-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+  font-weight: 550;
+}
+.popup .semantic-toggle input {
+  appearance: none;
+  order: 1;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--muted);
+  cursor: pointer;
+}
+.popup .semantic-toggle input::before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--page);
+}
+.popup .semantic-toggle input:checked {
+  background: var(--focus);
+}
+.popup .semantic-toggle input:checked::before {
+  transform: translateX(14px);
+}

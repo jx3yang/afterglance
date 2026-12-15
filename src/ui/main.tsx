@@ -217,6 +217,20 @@ function App() {
     // Never log user text, titles, URLs, dates, or video IDs.
     if (history && query.trim()) console.info("[Afterglance] search", stats);
   }, [stats]);
+  const semanticToggle = (
+    <label className="semantic-toggle">
+      <input
+        type="checkbox"
+        disabled={enabled === undefined}
+        checked={!!enabled}
+        onChange={(e) => {
+          setEnabled(e.target.checked);
+          void chrome.storage.local.set({ semantic: e.target.checked });
+        }}
+      />{" "}
+      {popup ? "Semantic search" : "Semantic search on this device"}
+    </label>
+  );
   return (
     <main
       onKeyDown={(e) => {
@@ -314,23 +328,26 @@ function App() {
       )}
       {history?.warning && <p role="alert">{history.warning}</p>}
       <section>
-        <b>
-          {query || colors.color
-            ? "Matches"
-            : source === "missed"
-              ? "Just missed"
-              : "Recent"}{" "}
-          · {results.length}
-        </b>
-        <small
-          title={
-            ready && query && !colors.color
-              ? "Extra matches from semantic search · " + stats.semanticOnly
-              : undefined
-          }
-        >
-          {enabled ? model : "Keyword search"}
-        </small>
+        <div className="result-summary">
+          <b>
+            {query || colors.color
+              ? "Matches"
+              : source === "missed"
+                ? "Just missed"
+                : "Recent"}{" "}
+            · {results.length}
+          </b>
+          <small
+            title={
+              ready && query && !colors.color
+                ? "Extra matches from semantic search · " + stats.semanticOnly
+                : undefined
+            }
+          >
+            {enabled ? model : "Keyword search"}
+          </small>
+        </div>
+        {popup && semanticToggle}
       </section>
       {!history ? (
         <p>Opening library…</p>
@@ -392,17 +409,7 @@ function App() {
       )}
       {!popup && (
         <aside>
-          <label>
-            <input
-              type="checkbox"
-              checked={!!enabled}
-              onChange={(e) => {
-                setEnabled(e.target.checked);
-                void chrome.storage.local.set({ semantic: e.target.checked });
-              }}
-            />{" "}
-            Semantic search on this device
-          </label>
+          {semanticToggle}
           <label>
             <input
               type="checkbox"

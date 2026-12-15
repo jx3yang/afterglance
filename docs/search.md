@@ -12,7 +12,7 @@ This filter uses a local 32 × 18 canvas to identify up to three prominent color
 
 ## Check semantic search in Chrome
 
-Open Afterglance Library and enable **Semantic search on this device**. The status **On-device search** means the model loaded. Hover over it after searching to see how many unique matches the model added. A zero count can still mean the model reordered keyword matches. If a model file fails to load, **Model unavailable · keywords** appears and text search continues.
+Use **Semantic search** in the toolbar popup or **Semantic search on this device** in Library. Both controls share one saved preference. Switching it off immediately uses keyword search for the current query. The status **On-device search** means the model loaded. Hover over it after searching to see how many unique matches the model added. A zero count can still mean the model reordered keyword matches. If a model file fails to load, **Model unavailable · keywords** appears and text search continues.
 
 In the Library tab open Developer Tools, choose Console, enable Info messages and filter for `[Afterglance]`. Reload to see model loading time. Search logs show the mode, input record count, unique matches, additional semantic matches (`semanticOnly`) and elapsed milliseconds. The modes `aligned` and `cosine` use the model. The other modes are `keyword` and `browse`. The extension logs no query text, titles, IDs or URLs and does not store or transmit these diagnostics.
 

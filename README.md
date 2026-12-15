@@ -29,7 +29,7 @@ Use the theme selector in the popup or library to choose System (default), Light
 1. Open chrome://extensions in a separate Chrome test profile and enable Developer mode.
 2. Choose Load unpacked and select the dist directory. If using the ZIP, extract it first and choose the folder containing manifest.json.
 3. Refresh YouTube tabs, browse Home, click a video, and open Afterglance from the extensions menu. Check Just missed before going back. Try a phrase such as “mountain train” or filter by “sidebar yesterday”.
-4. Open Library for the semantic search toggle and advanced capture profile controls. Pause before clearing if you want the library to stay empty.
+4. Switch **Semantic search** off in the popup for keyword-only results. The setting also applies to Library, where you can adjust capture profiles. Pause before clearing if you want the library to stay empty.
 
 A separate unpacked installation has its own history. The v1 importer requires the original extension identity and storage. Never test migration against your only copy of real history.
 

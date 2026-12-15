@@ -435,8 +435,9 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   const semanticToggle = library.getByRole("checkbox", {
     name: /Semantic search/,
   });
+  const popupToggle = ui.getByRole("checkbox", { name: "Semantic search" });
   for (const enabled of [true, false]) {
-    await semanticToggle.setChecked(enabled);
+    await popupToggle.setChecked(enabled);
     for (const view of [ui, library]) {
       await view
         .getByText(enabled ? "On-device search" : "Keyword search", {
@@ -482,7 +483,19 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
     }
   }
   check("Popup and library agree on game plurals and semantic-only retrieval");
+  assert.equal(await semanticToggle.isChecked(), false);
+  await ui.reload();
+  await ui.getByText("Keyword search", { exact: true }).waitFor();
+  await ui.getByText("Video Game Design").waitFor();
+  assert.equal(await popupToggle.isChecked(), false);
   await semanticToggle.check();
+  await ui.getByText("On-device search", { exact: true }).waitFor();
+  assert.equal(await popupToggle.isChecked(), true);
+  await popupToggle.uncheck();
+  await ui.getByText("Keyword search", { exact: true }).waitFor();
+  await popupToggle.check();
+  await library.getByText("On-device search", { exact: true }).waitFor();
+  check("Popup semantic preference persists and syncs in both directions");
   const fallback = await context.newPage();
   await fallback.addInitScript(() => {
     const original = window.fetch;
