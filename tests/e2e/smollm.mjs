@@ -46,7 +46,8 @@ await verify("smollm", async ({ context, base, check, snap }) => {
   const refine = toggle(ui);
   await search.fill("train");
   assert.equal(await refine.count(), 0);
-  await ui.locator(".smollm summary").click();
+  const settings = ui.getByRole("button", { name: "AI settings" });
+  await settings.click();
   const picker = ui.locator(".smollm input");
   await picker.setInputFiles({
     name: spec.file,
@@ -105,8 +106,15 @@ await verify("smollm", async ({ context, base, check, snap }) => {
   await popup.locator(".refine input:disabled").waitFor();
   await ui.getByRole("checkbox", { name: /Semantic search/ }).check();
   await popup.locator(".refine input:enabled:checked").waitFor();
-  await ui.locator(".smollm summary").click();
-  await ui.getByText("Remove SmolLM2").click();
+  await settings.click();
+  await ui.getByText("Checking…").waitFor({ state: "hidden" });
+  await snap(ui, "dashboard");
+  const remove = ui.getByRole("button", { name: "Remove SmolLM2" });
+  await remove.click();
+  await ui.locator(".smollm").getByRole("button", { name: "Cancel" }).click();
+  assert.equal(await popupRefine.isChecked(), true);
+  await remove.click();
+  await ui.getByRole("button", { name: "Confirm removal" }).click();
   await popupRefine.waitFor({ state: "detached" });
   assert.equal(
     await ui.evaluate(
@@ -115,7 +123,28 @@ await verify("smollm", async ({ context, base, check, snap }) => {
     undefined,
   );
   await ui.reload();
-  await ui.getByText(/SmolLM2 · Optional/).waitFor();
+  await settings.click();
+  await ui.getByRole("button", { name: "Download SmolLM2" }).waitFor();
   assert.equal(await ui.locator("article").count(), 3);
-  check("Popup follows semantic toggle and model removal, history preserved");
+  assert.equal(
+    await ui.evaluate(async () => {
+      const req = indexedDB.open("afterglance-models");
+      return new Promise((resolve, reject) => {
+        req.onerror = () => reject(req.error);
+        req.onsuccess = () => {
+          const count = req.result
+            .transaction("packs")
+            .objectStore("packs")
+            .count();
+          count.onsuccess = () => resolve(count.result);
+          count.onerror = () => reject(count.error);
+          req.result.close();
+        };
+      });
+    }),
+    0,
+  );
+  check(
+    "Visible removal, cancellation, empty model store, synced toggle and preserved history",
+  );
 });

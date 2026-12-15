@@ -4,16 +4,37 @@ The popup and library use a common search function. Source and date constraints 
 
 Text search checks titles and channels. Exact matches and 60% term coverage qualify directly. Semantic search compares the query with titles, omitting common English words and deduplicating title tokens. For two to eight content words it combines whole-title cosine with each query word’s best match in the title. Words that recur across different videos have less influence. Short queries need evidence for both words. Longer descriptions can qualify with partial word coverage and strong overall similarity. Single words and queries above eight content words use a cosine cutoff of 0.32. Exact and phrase bonuses keep literal matches prominent. Repeats are resolved by score and recency.
 
-## Optional SmolLM2 refinement
+## AI settings
 
-Afterglance works without this model. The extension includes the inference runtime. The 137,664,404-byte model and tokenizer are a separate file. For a local build use `artifacts/models/afterglance-smollm2-v1.agmodel`. For a published model, use **View model releases** in Library to download that exact file from GitHub. The model must be published separately before the download is available.
+Open **Library → AI settings**. The dashboard shows the WebGPU adapter the browser offers or CPU fallback, the size of installed optional models, the storage estimate for this extension and the last title reranking time in this Library tab. That time includes worker startup on a cold run and excludes the typing delay. Disk usage does not measure GPU memory.
 
-1. Open **Library → SmolLM2 → Import model**. Choose the file. The extension verifies its size and SHA-256 against the [pack specification](../src/search/smollm/pack.json) before saving a copy in extension IndexedDB. You can delete the downloaded file after import.
-2. Enable semantic search and turn on **Refine with SmolLM2** in the popup or Library. This switch starts off and both views remember your choice. Each text search with at least two matches shows results immediately. After a 300 ms typing pause, a worker automatically scores the first 32 filtered matches using their titles. Other matches stay in place. Refinement cannot recover a video omitted by the initial search.
-3. Keep the view open. Hardware WebGPU is preferred. CPU fallback can take tens of seconds. Changing the search cancels outdated work. Switching refinement off stops the worker and restores the original order. Disabling semantic search pauses refinement until you re-enable it. The worker releases the model after a minute of inactivity.
-4. Choose **Remove SmolLM2** in Library to delete the stored model and reset the toggle without affecting history. A file you kept in Downloads stays there.
+Choose **Download** beside a model. Chrome may request access to the GitHub API and release asset hosts for text packs. You can decline and import a local file instead. CLIP uses public Hugging Face downloads. Keep the Library tab open until the model shows **Installed**. Cancel stops a transfer. The extension requests fixed model files without cookies or a referrer, checks byte counts and SHA-256, then saves a complete verified set in extension IndexedDB. No executable JavaScript or WebAssembly comes from the model host. For an offline text install, download a [model pack](https://github.com/jx3yang/afterglance/releases/tag/models-v1) separately and choose **Import**. Previously imported SmolLM2 v1 packs continue to work.
 
-The model never receives a network request. Clicking the GitHub link opens a separate browser tab. No search text or titles are sent there. The model is the full fine-tuned SmolLM2-135M export. The [browser benchmarks](../benchmarks/README.md) measure scoring on prepared lists. They do not measure end-to-end quality of the combined search.
+Use **Remove** beside an installed model, then **Confirm removal**. This deletes its local copy. Saved history, other packs and any original downloads stay intact. Removing the selected text model resets automatic refinement.
+
+## Title ranking
+
+Enable semantic search. Choose a title reranker in AI settings and turn on **Refine with** that model near the results. This switch starts off. The popup and Library remember your choice. Each text search with at least two matches shows results immediately. After a 300 ms typing pause, a worker scores up to 32 filtered matches. Other matches stay in place. Refinement cannot recover a title missed by the first search.
+
+| Selection | Models to download | Behavior |
+|---|---|---|
+| TinyBERT | TinyBERT, 18 MB | CPU ranking of the first 32 matches |
+| SmolLM2 | SmolLM2, 138 MB | Hardware WebGPU preferred. CPU fallback can take tens of seconds |
+| Hybrid | Both text models | TinyBERT on CPU, followed by SmolLM2 on up to eight titles when hardware WebGPU is available |
+
+In Hybrid, the first pass stays visible if the GPU pass fails. The rest of the list retains its TinyBERT order. Switching queries cancels stale work. Turning refinement off restores the original order. An idle title worker shuts down after a minute. See the [browser measurements](../benchmarks/README.md).
+
+## Visual semantic search
+
+Download **CLIP** (156 MB) from AI settings. The extension fetches [pinned quantized CLIP models and a tokenizer](https://huggingface.co/Xenova/clip-vit-base-patch32/tree/6b7c523703ae26e39be4b03774966f8571c7f523) from Hugging Face. Enable semantic search and YouTube thumbnails. In Library choose **Search thumbnails**, then describe an image. The model compares image and text embeddings directly, including videos whose titles share no words with the prompt.
+
+One batch indexes up to 32 recent videos in the selected scope. **Index more** expands coverage. The scope respects topic, date and surface filters. YouTube receives requested video IDs when thumbnails load. Unreadable images are skipped. Images are center-cropped, so details near the edges may be missed. The strongest visual match comes first even if all scores are weak. Title refinement pauses during visual search. **Exit visual search** discards this tab’s visual vectors. The browser may cache thumbnails separately.
+
+## Topics and feed history
+
+When semantic search is on, Library computes up to 12 groups from title embeddings. Labels come from repeated words in related titles. The groups change with the library. Use **All topics** to include outliers. This feature needs no additional model.
+
+Open **Feed Time Machine** to step through new views by date and surface. Up to 180 moments keep the ordered IDs of at most 32 visible cards each. They refer to retained library records. A view can therefore shrink or disappear when videos expire or are removed. The reconstruction uses current titles and thumbnail URLs. Earlier history cannot recreate a view from before the feature was installed. **Clear moments** preserves regular history. **Clear history** also removes moments.
 
 ## Filter thumbnails by color
 

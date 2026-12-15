@@ -438,20 +438,6 @@ nav {
 :is(.popup, .refine) .semantic-toggle input:checked::before {
   transform: translateX(14px);
 }
-.smollm {
-  border: 1px solid var(--divider);
-  border-radius: 12px;
-  padding: 0 14px;
-  margin: 14px 0;
-}
-.smollm[open] {
-  padding-bottom: 14px;
-}
-.smollm a {
-  display: inline-block;
-  color: var(--focus);
-  margin-right: 12px;
-}
 .refine {
   display: flex;
   align-items: center;

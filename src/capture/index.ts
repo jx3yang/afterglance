@@ -17,6 +17,7 @@ import {
 } from './profiles'
 import { visible } from './visibility'
 import { monitor } from './health'
+import { maxVisible, type Viewport } from '../storage/timeline'
 
 const anchors = 'a[href*="watch"]'
 const isHome = () => location.pathname === '/'
@@ -26,6 +27,8 @@ export function startCapture(
   health: (message: string) => void,
   submit?: (e: Evidence) => void,
   missed?: (ids: string[], clickedAt: number) => void,
+  viewport?: (frame: Viewport) => void,
+  generation?: () => number,
 ): () => void {
   let profiles: Profile[] = []
   let cardSelector = cards
@@ -56,6 +59,7 @@ export function startCapture(
   let pending:
     | {
         clicked: string
+        visibleLinks: HTMLAnchorElement[]
         clickedAt: number
         ids: Set<string>
         region: Element | null
@@ -69,6 +73,57 @@ export function startCapture(
     deadline = undefined
   }
 
+  // Keep the order of visible recommendation links, including cards seen on
+  // previous scrolls. Intersection callbacks arrive in observation order.
+  let settle: number | undefined
+  const signatures = new Map<CaptureItem['surface'], string>()
+  function recordViewport(
+    links: Iterable<HTMLAnchorElement>,
+    alreadyVisible = false,
+  ) {
+    if (!viewport || stopped || document.visibilityState !== 'visible') return
+    const groups = new Map<CaptureItem['surface'], Set<string>>()
+    const ordered = [...new Set(links)].filter((link) => link.isConnected)
+    ordered.sort((a, b) =>
+      a === b
+        ? 0
+        : a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING
+          ? -1
+          : 1,
+    )
+    for (const link of ordered) {
+      const surface = surfaceOf(link, outgoingHome || isHome())
+      const id = surface && videoId(link)
+      if (!surface || !id || !seen.has(surface + '/' + id)) continue
+      const ids = groups.get(surface) ?? new Set<string>()
+      if (
+        ids.size >= maxVisible ||
+        ids.has(id) ||
+        (!alreadyVisible && !visible(link))
+      )
+        continue
+      ids.add(id)
+      groups.set(surface, ids)
+    }
+    for (const key of signatures.keys())
+      if (!groups.has(key)) signatures.delete(key)
+    for (const [surface, ids] of groups) {
+      const signature = [...ids].join(',')
+      if (signatures.get(surface) === signature) continue
+      signatures.set(surface, signature)
+      viewport({ surface, ids: [...ids], at: Date.now() })
+    }
+  }
+  function scheduleViewport() {
+    if (!viewport) return
+    window.clearTimeout(settle)
+    const revision = generation?.()
+    settle = window.setTimeout(() => {
+      // A pending scroll must not repopulate a freshly cleared timeline.
+      if (generation?.() === revision) recordViewport(nearby)
+    }, 180)
+  }
+
   function inspect(
     links: Iterable<HTMLAnchorElement>,
     audit = false,
@@ -76,6 +131,7 @@ export function startCapture(
   ) {
     if (stopped || document.visibilityState !== 'visible') return
     const snapshot = pending
+    const clickedView = initial && viewport ? snapshot?.visibleLinks : undefined
     const previousSize = snapshot?.ids.size
     const baseline = new Set<string>()
     const misses = new Map<
@@ -93,6 +149,8 @@ export function startCapture(
       const id = videoId(link)
       const key = surface + '/' + id
       if (!id) continue
+      if (clickedView && clickedView.length < maxVisible * 4)
+        clickedView.push(link)
       // During the first pass include all visible surfaces. Afterwards only
       // extend the snapshot within the outgoing region, not the incoming feed.
       const remember =
@@ -145,6 +203,14 @@ export function startCapture(
       batch.push({ ...data, capturedAt: Date.now() })
     }
     for (let i = 0; i < batch.length; i += 32) send(batch.slice(i, i + 32))
+    if (viewport) {
+      // Save fleeting outgoing cards synchronously, before YouTube removes
+      // them. At other times coalesce rapid scrolling and animation.
+      if (clickedView) recordViewport(clickedView, true)
+      else if (batch.length && snapshot)
+        recordViewport([...snapshot.visibleLinks, ...nearby, ...links])
+      else if (batch.length) scheduleViewport()
+    }
     if (snapshot && (initial || snapshot.ids.size !== previousSize))
       missed?.([...snapshot.ids], snapshot.clickedAt)
     for (const [surface, links] of counts) {
@@ -186,6 +252,7 @@ export function startCapture(
               else nearby.delete(link)
             }
             inspect(nearby)
+            scheduleViewport()
             auditLater()
           },
           { threshold: [0, 0.000001] },
@@ -272,6 +339,7 @@ export function startCapture(
     endClick()
     pending = {
       clicked,
+      visibleLinks: [],
       clickedAt: Date.now(),
       ids: new Set(),
       surface,
@@ -303,6 +371,7 @@ export function startCapture(
     window.clearTimeout(timer)
     timer = undefined
     seen.clear()
+    signatures.clear()
     scan()
   }
 
@@ -318,6 +387,7 @@ export function startCapture(
   window.addEventListener('pageshow', scan, options)
   window.addEventListener('popstate', flush, options)
   if (!intersection) window.addEventListener('scroll', flush, options)
+  if (viewport) window.addEventListener('scroll', scheduleViewport, options)
   mutations.observe(document, {
     subtree: true,
     childList: true,
@@ -370,6 +440,7 @@ export function startCapture(
     endClick()
     unwatchRepairs()
     stopped = true
+    window.clearTimeout(settle)
     listeners.abort()
     window.clearTimeout(timer)
     mutations.disconnect()

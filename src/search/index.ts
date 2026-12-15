@@ -11,6 +11,12 @@ function searchText(text: string) {
 
 let encoder: StaticEncoder | undefined;
 let loading: Promise<void> | undefined;
+
+// Topic discovery shares the local encoder already loaded for semantic search.
+export function getSemanticEncoder() {
+  return encoder;
+}
+
 const vectors = new WeakMap<CaptureItem, Float32Array>();
 const titles = new WeakMap<CaptureItem, string[]>();
 // The weak maps share the lifetime of each immutable history row.

@@ -1,0 +1,58 @@
+.time-machine {
+  border: 1px solid var(--divider);
+  border-radius: 14px;
+  margin: 8px 0;
+  padding: 0 14px;
+}
+.time-machine summary {
+  margin: 10px 0;
+  font-weight: 600;
+}
+.time-machine .tm-row,
+.tm-stamp {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.tm-stamp {
+  justify-content: space-between;
+}
+.time-machine input,
+.time-machine select {
+  height: 34px;
+  width: auto;
+  max-width: 100%;
+  font: inherit;
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 4px 8px;
+}
+.time-machine input[type="range"] {
+  height: 24px;
+  flex: 1;
+  min-width: 60px;
+  accent-color: var(--focus);
+  padding: 0;
+}
+.time-machine button {
+  background: var(--hover);
+}
+.tm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  gap: 16px 10px;
+}
+.time-machine .tm-grid a {
+  display: block;
+  max-width: 270px;
+}
+.tm-grid .tile {
+  margin-bottom: 6px;
+}
+.tm-grid a:hover b {
+  text-decoration: underline;
+}

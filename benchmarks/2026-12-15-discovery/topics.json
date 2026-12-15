@@ -1,0 +1,77 @@
+{
+  "inputSha256": "f8b5d5451458e78a2dab46038b11c08f6b00c69d3b6b9a153107c495721d621e",
+  "node": "v22.16.0",
+  "workloads": [
+    {
+      "size": 128,
+      "libraries": 25,
+      "grouped": 1616,
+      "pairs": 8009,
+      "sameSession": 7940,
+      "coverage": 0.505,
+      "sameSessionPairRate": 0.9913846922212511,
+      "elapsedMs": [
+        27,
+        16,
+        18,
+        18,
+        4,
+        4,
+        5,
+        4,
+        4,
+        4,
+        9,
+        5,
+        6,
+        5,
+        4,
+        6,
+        14,
+        11,
+        7,
+        3,
+        4,
+        4,
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "size": 256,
+      "libraries": 12,
+      "grouped": 1304,
+      "pairs": 7561,
+      "sameSession": 7412,
+      "coverage": 0.4244791666666667,
+      "sameSessionPairRate": 0.9802936119560904,
+      "elapsedMs": [
+        9,
+        9,
+        14,
+        13,
+        8,
+        10,
+        10,
+        9,
+        9,
+        12,
+        10,
+        9
+      ]
+    },
+    {
+      "size": 3000,
+      "libraries": 1,
+      "grouped": 364,
+      "pairs": 5638,
+      "sameSession": 1976,
+      "coverage": 0.12133333333333333,
+      "sameSessionPairRate": 0.3504788932245477,
+      "elapsedMs": [
+        155
+      ]
+    }
+  ]
+}

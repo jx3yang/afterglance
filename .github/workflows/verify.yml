@@ -17,6 +17,7 @@ jobs:
       - run: npm run eval
       - run: npx playwright install --with-deps chromium --no-shell
       - run: npm run e2e
+      - run: node tests/e2e/topics.mjs && node tests/e2e/timeline.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

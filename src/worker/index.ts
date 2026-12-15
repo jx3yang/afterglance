@@ -73,6 +73,14 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
       return true;
     }
     if (m.type === "state") return db.state();
+    if (m.type === "viewport") {
+      if (await db.saveViewport(m.frame, m.generation))
+        void chrome.runtime
+          .sendMessage({ type: "timelineChanged" })
+          .catch(() => {});
+      // Do not reveal whether a supplied ID exists in the library.
+      return true;
+    }
     if (m.type === "missed") {
       const accepted = await db.saveMissed(m.ids, m.clickedAt, m.generation);
       if (accepted)
@@ -102,6 +110,11 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
     throw Error("Invalid capture request");
   }
   switch (m.type) {
+    case "timeline":
+      return db.timeline();
+    case "clearTimeline":
+      await db.clearTimeline();
+      break;
     case "read":
       return { ...(await db.library()), warning };
     case "retention":

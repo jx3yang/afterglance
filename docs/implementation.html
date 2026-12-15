@@ -22,7 +22,7 @@
 <a href="overview.html">Architecture diagram ↗</a></nav></aside>
 <main id="content">
 <header>Documentation <a href="implementation.md">Markdown ↗</a></header>
-<article><h1>Implementation sequence</h1>
+<article><h1>Implementation sequence</h1><nav aria-label="On this page"><a href="#section-1">Personalized ranking proposal · deferred</a></nav>
 <p>Each milestone ends with a demonstrable result. Estimates and release dates should follow the feasibility work.</p>
 <div class="scroll" tabindex="0"><table>
 <thead>
@@ -74,6 +74,13 @@
 </tr>
 </tbody></table></div>
 <p>Start with the navigation regression fixture. Follow with the retrieval benchmark. Choose the encoder only after comparing against the same corpus and query set. If semantic quality misses the gate, keep the build internal and revisit retrieval before advertising AI support.</p>
+<h2 id="section-1">Personalized ranking proposal · deferred</h2>
+<p>The goal would be to recover a specific remembered video from the user’s own library. YouTube already personalizes discovery, so first measure whether personal preferences help this separate recall task. Version 0.6.0 has no personalization training, preference profile or new click collection for this proposal.</p>
+<ol>
+<li>Start with a voluntary offline comparison using synthetic histories and explicit “this was the one” judgments. Compare title ranking and hybrid ranking with a small preference adjustment for ambiguous requests. Preserve exact title and explicit date matches.</li>
+<li>Split evaluation chronologically. Measure first-hit and top-five recall, time to find a video, incorrect promotions and results from less frequent topics. Do not treat an ignored result as negative feedback.</li>
+<li>Only consider an opt-in local pilot if recall improves without hiding rare topics. A pilot would need a visible reset, short retention, deletion tied to history and a return to the unpersonalized order. No remote training or profile synchronization is proposed.</li>
+</ol>
 </article>
 <footer><a href="index.html">Documentation home</a><a href="#content">Back to top ↑</a></footer>
 </main></body></html>

@@ -1,0 +1,11 @@
+.visual-search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin: 12px 0;
+}
+.visual-search button {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}

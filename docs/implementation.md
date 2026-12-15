@@ -14,3 +14,11 @@ Each milestone ends with a demonstrable result. Estimates and release dates shou
 | 6. Release | Audit permissions, rehearse upgrades and recovery, package and test the release candidate. | All release gates pass and a reviewer signs off on store disclosures. |
 
 Start with the navigation regression fixture. Follow with the retrieval benchmark. Choose the encoder only after comparing against the same corpus and query set. If semantic quality misses the gate, keep the build internal and revisit retrieval before advertising AI support.
+
+## Personalized ranking proposal · deferred
+
+The goal would be to recover a specific remembered video from the user’s own library. YouTube already personalizes discovery, so first measure whether personal preferences help this separate recall task. Version 0.6.0 has no personalization training, preference profile or new click collection for this proposal.
+
+1. Start with a voluntary offline comparison using synthetic histories and explicit “this was the one” judgments. Compare title ranking and hybrid ranking with a small preference adjustment for ambiguous requests. Preserve exact title and explicit date matches.
+2. Split evaluation chronologically. Measure first-hit and top-five recall, time to find a video, incorrect promotions and results from less frequent topics. Do not treat an ignored result as negative feedback.
+3. Only consider an opt-in local pilot if recall improves without hiding rare topics. A pilot would need a visible reset, short retention, deletion tied to history and a return to the unpersonalized order. No remote training or profile synchronization is proposed.

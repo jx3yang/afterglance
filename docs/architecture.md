@@ -15,7 +15,7 @@ Keep inference in a dedicated extension-page worker. The service worker can rest
 
 Parse explicit dates and sources with deterministic rules and editable chips. Filter occurrences first, then collapse by video ID. Rank exact title and channel matches first. For other candidates combine lexical and cosine similarity ranks using reciprocal rank fusion with initial constant 60. Break ties by recency. Calibrate a minimum semantic score on development examples so unrelated queries can return nothing. The default is 600 occurrences across surfaces. Test linear search at the configurable maximum of 3,000 as well.
 
-Evaluate a compact quantized sentence encoder with packaged tokenizer and WASM runtime. Verify license, artifact hashes, CSP, memory and offline loading. Disable remote model downloads. If popup startup is too slow, keep instant lexical results there and offer semantic refinement in the library. Record that decision after measurement.
+Evaluate a compact quantized sentence encoder with packaged tokenizer and WASM runtime. Verify license, artifact hashes, CSP, memory and offline loading. Package runtime code locally. Only fetch pinned optional model data when the user requests a download in AI settings. If popup startup is too slow, keep instant lexical results there and offer semantic refinement in the library. Record that decision after measurement.
 
 ## Upgrade contract
 

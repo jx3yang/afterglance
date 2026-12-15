@@ -1,12 +1,16 @@
 {
   "manifest_version": 3,
   "name": "Afterglance",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Find the YouTube recommendations you saw, even after your feed changes. Search stays on this device.",
   "content_security_policy": {
-    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self'; img-src 'self' https://i.ytimg.com; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' https://api.github.com/repos/jx3yang/afterglance/releases/assets/ https://release-assets.githubusercontent.com https://huggingface.co/Xenova/clip-vit-base-patch32/ https://*.cdn.hf.co https://*.xethub.hf.co; img-src 'self' https://i.ytimg.com; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
   },
   "permissions": ["storage"],
+  "optional_host_permissions": [
+    "https://api.github.com/*",
+    "https://release-assets.githubusercontent.com/*"
+  ],
   "icons": {
     "16": "icons/16.png",
     "32": "icons/32.png",

@@ -7,10 +7,10 @@ const escape = (s) =>
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
-export async function verify(mode, scenario) {
+export async function verify(mode, scenario, buildDir = "dist") {
   const live = mode === "live";
   const out = resolve("artifacts/browser", mode);
-  const dir = resolve("dist");
+  const dir = resolve(buildDir);
   const extensions =
     mode === "fixtures" ? [dir, resolve("tests/e2e/neighbor")].join(",") : dir;
   await mkdir(out, { recursive: true });

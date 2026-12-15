@@ -26,7 +26,7 @@ A user remembers â€œthe train through the mountains next to a video yesterday.â€
 
 ## Scope
 
-Prioritize finding actual saved recommendations. Defer generated answers, sync, automatic collections and other platforms. Titles alone cannot reliably identify visual details like thumbnail color. Do not promise visual search.
+Prioritize finding actual saved recommendations. Library supports local topic groups and optional visual search over explicitly indexed thumbnails. Keep generated answers, sync and other platforms out of scope.
 
 ## The click that matters
 

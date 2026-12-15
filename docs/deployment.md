@@ -17,11 +17,11 @@ Always bump the extension version after a significant change. Do this before pac
 
 ## Optional model distribution
 
-After exporting the exact reviewed full SmolLM2 checkpoint, run `npm run model:pack`. The packer verifies the pinned tokenizer size, total size and SHA-256. It writes the tokenizer JSON followed by the exported ONNX graph to `artifacts/models/afterglance-smollm2-v1.agmodel`. New weights require a fresh version and reviewed digest in the extension.
+After exporting the reviewed checkpoints, run `npm run model:pack` for SmolLM2 and `npm run model:tiny` for TinyBERT. The packer verifies the pinned tokenizer size, total size and SHA-256. Each file in `artifacts/models/` contains tokenizer JSON followed by the exported ONNX graph. New weights require a fresh version and reviewed digest in the extension.
 
-Run `npm run model:test` with the local pack present. This builds the extension and exercises the offline import, ranking, cancellation, preferences and removal in a disposable browser. The ZIP builder rejects model packs and raw ONNX or safetensors files. Runtime JavaScript and WebAssembly ship in the ZIP. The manifest allows local WebAssembly compilation and retains same-origin connections.
+Run `npm run model:test` with the local pack present. This builds the extension and exercises the offline import, ranking, cancellation, preferences and removal in a disposable browser. The ZIP builder rejects model packs and raw ONNX or safetensors files. Runtime JavaScript and WebAssembly ship in the ZIP. The manifest allows local WebAssembly compilation and limits model connections to the pinned GitHub and Hugging Face paths and their download hosts.
 
-For public distribution, review the model license and notices, then attach the verified pack, checksum and notices to a separate GitHub model release. The Library link opens the project's releases page. No build script publishes the pack or includes it in Git.
+For public distribution, review the model license and notices, then attach the verified pack, checksum and notices to a separate GitHub model release. Verify the release asset IDs in `src/search/smollm/storage.ts` and test the public downloads before distributing the extension. No build script publishes the pack or includes it in Git.
 
 ## Rollout
 

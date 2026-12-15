@@ -10,7 +10,7 @@ Afterglance saves the YouTube recommendations you see so you can find them again
 
 [Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
 
-**Local prototype v0.5.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
+**Local prototype v0.6.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 Use the theme selector in the popup or library to choose System (default), Light or Dark. Both views share the preference on this device.
 
@@ -20,7 +20,21 @@ Use the theme selector in the popup or library to choose System (default), Light
 
 **History per surface** in Library lets you keep 200 (default), 500 or 1,000 videos each for Home, Sidebar and End screen. New arrivals evict the oldest entry on that surface. Lowering the limit requires confirmation and removes entries beyond the new cap. The library groups repeated video IDs.
 
-**Optional SmolLM2 refinement** automatically reranks each text search when enabled. In Library, expand **SmolLM2** and import the separate `afterglance-smollm2-v1.agmodel` file (138 MB). With semantic search on, switch on **Refine with SmolLM2** in the popup or Library. Both views remember this setting. Initial results appear immediately, then SmolLM2 reorders up to 32 matches. Switch it off to restore the original order. [Setup and limitations](docs/search.md).
+**Feed Time Machine** in Library saves the order of visible recommendations as you browse. Revisit up to 180 recent views by date or surface. Clear moments separately to keep your regular history.
+
+**Automatic topics** group related titles locally when semantic search is on. Select a topic to narrow your search. **All topics** includes ungrouped videos.
+
+**AI settings** in Library shows available compute, installed model size and the most recent title reranking time in this tab. Download, cancel or remove optional models here. Every file is verified locally. Keeping the tab open lets the download finish.
+
+| Optional model | Size | What to try |
+|---|---:|---|
+| TinyBERT | 18 MB | Fast CPU ranking for up to 32 matches |
+| SmolLM2 | 138 MB | Title ranking with WebGPU and CPU fallback |
+| CLIP | 156 MB | Find a video by describing its thumbnail |
+
+With both text models installed, choose **Hybrid** and turn on **Refine with Hybrid**. TinyBERT orders matches first. On hardware WebGPU, SmolLM2 refines the best eight. To search images, enable thumbnails and semantic search, choose **Search thumbnails**, then type a description like “red car in snow”. Each batch loads up to 32 images from YouTube.
+
+[Model setup and limitations](docs/search.md) · [Optional text packs on GitHub](https://github.com/jx3yang/afterglance/releases/tag/models-v1)
 
 **Automatic capture repair** is enabled by default. When visible recommendations stop yielding titles, a small local classifier looks for a replacement field. Open Library to see progress, disable repair or forget learned rules. No model service or page upload is involved.
 
@@ -67,7 +81,7 @@ The browser test intercepts YouTube requests with synthetic fixtures. The packag
 - Exposure is estimated from geometry and foreground state. Occlusion and very short exposures can be missed. A synthetic one-frame regression is covered. Live coverage varies with the signed-out feed and player state. Check the latest report for each surface.
 - Local repair handles missing title fields in recognizable recommendation regions. It cannot recover an entirely new surface, a changed watch URL format or a plausible but wrong title. Manual profiles are still available.
 - The [English retrieval model and benchmark](docs/search.md) use in-memory vectors. Search recovered 21 of 30 longer paraphrases in the expanded regression set, below the 90% target. This is an internal preview.
-- The architecture and roadmap describe future work. The current build uses esbuild, local IndexedDB records and in-memory title embeddings. The planned inference worker, remote repair and store deployment are pending.
+- The architecture and roadmap describe future work. The current build uses esbuild, local IndexedDB records and in-memory title embeddings. Optional models run in local workers. Remote repair and store deployment remain pending.
 
 ## How it works
 

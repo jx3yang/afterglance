@@ -11,6 +11,20 @@ All numeric gates below are proposed targets, pending baseline measurements.
 | Privacy | Inspect requests during local search, malicious title markup, invalid sender, late inference after clear | No outbound inference or history traffic, no script execution, no stale writes |
 | Manual | Chrome stable, light and dark themes, 200% zoom, screen reader, signed-in and signed-out YouTube | Record browser version and adapter results without retaining personal data |
 
+## Discovery and model checks
+
+Each browser test uses a fresh Chromium profile. Test artifacts under `artifacts/browser/` stay local.
+
+| Command | Scope |
+|---|---|
+| `npm run discovery:test` | Offline topic filters, scrolling, moment navigation, deletion and retention |
+| `npm run model:test` | Invalid import, offline SmolLM2 ranking, cancellation, persistence, cross-window behavior and removal. Requires the reviewed pack under `artifacts/models/` |
+| `npm run visual:prepare` then `npm run visual:test` | Prepare verified CLIP fixtures from Hugging Face. Exercise the real installer with local file streams and score synthetic thumbnails with unrelated titles |
+| `npm run model:live` | Use the Download buttons with GitHub and Hugging Face, then go offline and try Hybrid on synthetic titles. The test pre-grants only the two optional GitHub hosts in an isolated build copy. Check Chrome’s first-use consent dialog separately. Requires internet and about 312 MB of downloads |
+| `npm run hybrid:test` | Compare real packaged and instrumented workers against earlier CPU scores in Windows Edge. Requires both model packs, the trained exports, a build and `npm run full:gpu` output |
+
+With `artifacts/teacher/scale` from the signed-out collection, run `node tests/e2e/visual-public.mjs` after preparing the CLIP files. This optional check fetches 32 public YouTube thumbnails by ID. Use the aggregate report only. Keep browser screenshots and raw inputs outside Git.
+
 ## AI evaluation
 
 Build a synthetic 600-occurrence corpus with topic neighbors, ambiguous titles and duplicates. Label acceptable video IDs for 120 queries split evenly among exact terms, paraphrases, time/source constraints and absent items. Split by topic into development and held-out sets. Tune only on development. Freeze the corpus, labels, model hash and thresholds before comparing both systems on held-out queries.

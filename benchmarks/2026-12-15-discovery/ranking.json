@@ -1,0 +1,28 @@
+{
+  "queries": 360,
+  "positive": 270,
+  "reachable": 251,
+  "eligible": 199,
+  "results": {
+    "base": {
+      "top1": 243,
+      "top5": 251,
+      "correctEmpty": 32
+    },
+    "tiny": {
+      "top1": 242,
+      "top5": 251,
+      "correctEmpty": 32
+    },
+    "smollm": {
+      "top1": 248,
+      "top5": 251,
+      "correctEmpty": 32
+    },
+    "hybrid": {
+      "top1": 248,
+      "top5": 251,
+      "correctEmpty": 32
+    }
+  }
+}

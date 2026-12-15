@@ -1,6 +1,6 @@
 {
   "name": "afterglance",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -33,6 +33,12 @@
     "full:static": "vitest run tests/full/static.test.ts",
     "full:gpu": "node tests/gpu/run.mjs --high && node tests/gpu/run.mjs --gpu-only && node tests/gpu/report.mjs",
     "model:pack": "node scripts/pack-smollm.mjs",
+    "model:tiny": "node scripts/pack-smollm.mjs --tiny",
+    "model:live": "npm run build && node tests/e2e/model-downloads.mjs",
+    "discovery:test": "npm run build && node tests/e2e/topics.mjs && node tests/e2e/timeline.mjs",
+    "visual:prepare": "node scripts/visual-fixtures.mjs",
+    "visual:test": "npm run build && node tests/e2e/visual.mjs",
+    "hybrid:test": "node tests/gpu/hybrid.mjs",
     "model:test": "npm run build && node tests/e2e/smollm.mjs",
     "full:evaluate": "python3 tests/full/evaluate.py"
   },

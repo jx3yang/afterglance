@@ -1,0 +1,97 @@
+.ai-panel {
+  border: 1px solid var(--divider);
+  background: var(--field);
+  padding: 18px;
+  border-radius: 18px;
+  margin: 0 0 16px;
+}
+.ai-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ai-metrics div {
+  padding: 13px;
+  background: var(--page);
+  border-radius: 12px;
+}
+.ai-metrics strong {
+  font-size: 14px;
+  font-weight: 600;
+  display: block;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.ai-mode,
+.model-row,
+.model-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.model-row,
+.ai-mode {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+}
+.ai-mode select {
+  font: inherit;
+  color: inherit;
+  background: var(--field);
+  border: 1px solid var(--border);
+  padding: 6px;
+  border-radius: 9px;
+}
+.ai-mode small {
+  max-width: 55%;
+}
+.model-row small {
+  display: inline;
+  margin-left: 6px;
+}
+.model-row p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.model-actions button,
+.ai-button {
+  background: var(--hover);
+}
+.model-actions .download,
+.ai-button[aria-expanded="true"] {
+  background: var(--selected);
+  color: var(--selected-text);
+}
+.model-actions progress {
+  width: 100px;
+  accent-color: var(--focus);
+}
+.model-row [role="status"] {
+  width: 100%;
+  color: var(--danger);
+  margin: 0;
+}
+@media (max-width: 580px) {
+  .ai-metrics {
+    grid-template-columns: 1fr;
+  }
+  .ai-mode small {
+    max-width: none;
+  }
+  .library header {
+    flex-wrap: wrap;
+  }
+  .library nav {
+    flex-wrap: wrap;
+  }
+}
+
+.model-row [role="status"] a {
+  display: inline;
+  text-decoration: underline;
+  color: var(--focus);
+}

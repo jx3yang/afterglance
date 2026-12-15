@@ -1,0 +1,88 @@
+{
+  "packaged": [
+    {
+      "titles": 32,
+      "firstMs": 473.5,
+      "totalMs": 3776.6
+    },
+    {
+      "titles": 32,
+      "firstMs": 55.6,
+      "totalMs": 441.1
+    },
+    {
+      "titles": 32,
+      "firstMs": 31.2,
+      "totalMs": 254.1
+    },
+    {
+      "titles": 32,
+      "firstMs": 25.7,
+      "totalMs": 66.2
+    },
+    {
+      "titles": 32,
+      "firstMs": 22.3,
+      "totalMs": 64.5
+    },
+    {
+      "titles": 3,
+      "firstMs": 3.8,
+      "totalMs": 41.8
+    },
+    {
+      "titles": 8,
+      "firstMs": 8.4,
+      "totalMs": 49.1
+    }
+  ],
+  "probe": [
+    {
+      "tinyDelta": 0.000001430511474609375,
+      "smolDelta": 0.00003600120544433594,
+      "gpuCalls": 1386,
+      "refined": 8
+    },
+    {
+      "tinyDelta": 0,
+      "smolDelta": 0.000030279159545898438,
+      "gpuCalls": 1386,
+      "refined": 8
+    },
+    {
+      "tinyDelta": 0.00000286102294921875,
+      "smolDelta": 0.000018358230590820312,
+      "gpuCalls": 1386,
+      "refined": 8
+    },
+    {
+      "tinyDelta": 0,
+      "smolDelta": 0.00005340576171875,
+      "gpuCalls": 1386,
+      "refined": 8
+    },
+    {
+      "tinyDelta": 0,
+      "smolDelta": 0.00002193450927734375,
+      "gpuCalls": 1386,
+      "refined": 8
+    },
+    {
+      "tinyDelta": 0.000001430511474609375,
+      "smolDelta": 0.000011444091796875,
+      "gpuCalls": 1386,
+      "refined": 3
+    },
+    {
+      "tinyDelta": 0.000001430511474609375,
+      "smolDelta": 0.000011444091796875,
+      "gpuCalls": 1386,
+      "refined": 8
+    }
+  ],
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "blackwell",
+    "isFallbackAdapter": false
+  }
+}

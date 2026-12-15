@@ -1,4 +1,8 @@
-import { SmolLMSettings, useSmolLM } from "./settings/SmolLM";
+import { TimeMachine } from "./TimeMachine";
+import { useTopics } from "./Topics";
+import { useVisualSearch } from "./VisualSearch";
+import { useModels, Dashboard } from "./settings/Models";
+import { useSmolLM } from "./settings/SmolLM";
 import { Retention } from "./settings/Retention";
 import { useColors } from "./Colors";
 import { thumbnailColors, type ThumbnailColor } from "../visual";
@@ -6,7 +10,7 @@ import { Profiles } from "./settings/Profiles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { CaptureItem } from "../shared/types";
-import { searchWithStats, loadSemanticModel } from "../search";
+import { searchWithStats, loadSemanticModel, parseQuery } from "../search";
 import "./style.css";
 const popup = document.body.classList.contains("popup");
 const surfaces = { home: "Home", sidebar: "Sidebar", endscreen: "End screen" };
@@ -198,17 +202,52 @@ function App() {
   const colors = useColors(items, !popup && thumbnails);
   const missed = history?.missed;
   const ready = enabled && model === "On-device search";
-  const { results: found, stats } = useMemo(
+  const models = useModels();
+  const [settings, setSettings] = useState(false);
+  const topics = useTopics(items, !popup && !!ready);
+  const scoped = useMemo(
     () =>
-      searchWithStats(
+      topics.items.filter((i) =>
         source === "missed"
-          ? items.filter((i) => missed?.ids.includes(i.videoId))
-          : items.filter((i) => source === "all" || i.surface === source),
-        query,
-        !!ready,
+          ? missed?.ids.includes(i.videoId)
+          : source === "all" || i.surface === source,
       ),
-    [history, source, query, ready],
+    [topics.items, source, missed],
   );
+  const { results: normal, stats } = useMemo(
+    () => searchWithStats(scoped, query, !!ready),
+    [scoped, query, ready],
+  );
+  const { surface, start, end } = parseQuery(query);
+  const visualPool = useMemo(() => {
+    if (popup || !thumbnails || !ready || !models.installed.clip) return empty;
+    return searchWithStats(
+      scoped.filter(
+        (i) =>
+          (!surface || surface === i.surface) &&
+          (start === undefined ||
+            end === undefined ||
+            (i.capturedAt >= start && i.capturedAt < end)),
+      ),
+      "",
+      false,
+    ).results;
+  }, [scoped, start, end, surface, thumbnails, ready, models.installed.clip]);
+  const visual = useVisualSearch(
+    query,
+    visualPool,
+    !popup && !!ready && thumbnails,
+    models.installed.clip,
+    () => {
+      setSettings(true);
+      requestAnimationFrame(() =>
+        document
+          .getElementById("ai-settings")
+          ?.scrollIntoView({ block: "nearest" }),
+      );
+    },
+  );
+  const found = visual.results ?? normal;
   const filtered = useMemo(
     () =>
       colors.color
@@ -218,7 +257,12 @@ function App() {
         : found,
     [found, colors.color, colors.samples],
   );
-  const { results, available, control } = useSmolLM(query, filtered, !!ready);
+  const { results, metric, control } = useSmolLM(
+    query,
+    filtered,
+    !!ready && !visual.active,
+    models,
+  );
   useEffect(() => {
     // Never log user text, titles, URLs, dates, or video IDs.
     if (history && query.trim()) console.info("[Afterglance] search", stats);
@@ -268,9 +312,17 @@ function App() {
             Library ↗
           </button>
         ) : (
-          <small>Saved on this device</small>
+          <button
+            className="ai-button"
+            aria-expanded={settings}
+            aria-controls="ai-settings"
+            onClick={() => setSettings(!settings)}
+          >
+            AI settings
+          </button>
         )}
       </header>
+      {!popup && <Dashboard models={models} open={settings} metric={metric} />}
       {!popup && <h1>Find it again.</h1>}
       <div className="search">
         <svg
@@ -322,6 +374,9 @@ function App() {
         {colors.toggle}
       </nav>
       {colors.tools}
+      {topics.control}
+      {visual.control}
+      {!popup && <TimeMachine items={items} thumbnails={thumbnails} />}
       {source === "missed" && !!missed?.ids.length && (
         <small>
           On screen around your last click · {time(missed.clickedAt)}
@@ -345,17 +400,21 @@ function App() {
           </b>
           <small
             title={
-              ready && query && !colors.color
+              ready && query && !colors.color && !visual.active
                 ? "Extra matches from semantic search · " + stats.semanticOnly
                 : undefined
             }
           >
-            {enabled ? model : "Keyword search"}
+            {visual.active
+              ? "Visual search"
+              : enabled
+                ? model
+                : "Keyword search"}
           </small>
         </div>
         {popup && semanticToggle}
       </section>
-      {control}
+      {!visual.active && control}
       {!history ? (
         <p>Opening library…</p>
       ) : source === "missed" && !missed?.ids.length ? (
@@ -417,7 +476,15 @@ function App() {
       {!popup && (
         <aside>
           {semanticToggle}
-          <SmolLMSettings available={available} />
+          <button
+            className="manage-ai"
+            onClick={() => {
+              setSettings(true);
+              window.scrollTo(0, 0);
+            }}
+          >
+            Manage AI models
+          </button>
           <label>
             <input
               type="checkbox"

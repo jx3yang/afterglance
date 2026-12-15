@@ -10,6 +10,7 @@ async function request(msg: object) {
 function health(message: string) {
   void request({ type: "health", message }).catch(() => {});
 }
+const saving = new Set<Promise<unknown>>();
 function send(items: CaptureItem[]) {
   for (let n = 0; n < items.length; n += 100) {
     const message = {
@@ -17,15 +18,14 @@ function send(items: CaptureItem[]) {
       generation,
       items: items.slice(n, n + 100),
     };
-    void request(message).catch(() =>
-      setTimeout(
-        () =>
-          void request(message).catch(() =>
-            health("Could not save recommendations. Check storage."),
-          ),
-        200,
-      ),
-    );
+    const pending = request(message).catch(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      await request(message).catch(() =>
+        health("Could not save recommendations. Check storage."),
+      );
+    });
+    saving.add(pending);
+    void pending.finally(() => saving.delete(pending));
   }
 }
 let lastClick = -1;
@@ -58,6 +58,14 @@ function configure(config: { generation: number; paused: boolean }) {
       );
     },
     missed,
+    (frame) => {
+      const message = { type: "viewport", frame, generation };
+      // The worker only stores references to IDs already in regular history.
+      void Promise.all(saving)
+        .then(() => request(message))
+        .catch(() => health("Could not update Feed Time Machine."));
+    },
+    () => generation,
   );
 }
 chrome.runtime.onMessage.addListener((m) => {

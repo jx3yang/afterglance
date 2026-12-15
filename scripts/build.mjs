@@ -1,8 +1,8 @@
 import { build } from "esbuild";
 import { cp, readFile, rm, writeFile } from "node:fs/promises";
 const [pkg, lock, manifest] = await Promise.all(
-  ["package.json", "package-lock.json", "public/manifest.json"].map(async (path) =>
-    JSON.parse(await readFile(path, "utf8")),
+  ["package.json", "package-lock.json", "public/manifest.json"].map(
+    async (path) => JSON.parse(await readFile(path, "utf8")),
   ),
 );
 const readme = await readFile("README.md", "utf8");
@@ -12,7 +12,9 @@ if (
   ) ||
   !readme.includes(`**Local prototype v${pkg.version}**`)
 ) {
-  throw Error("Afterglance version mismatch. See docs/deployment.md#versioning.");
+  throw Error(
+    "Afterglance version mismatch. See docs/deployment.md#versioning.",
+  );
 }
 
 await rm("dist", { recursive: true, force: true });
@@ -38,8 +40,11 @@ for (const page of ["popup", "library"])
 
 // All executable code ships locally. The optional pack only contains model data.
 await build({
-  entryPoints: ["src/search/smollm/worker.ts"],
-  outfile: "dist/smollm.js",
+  entryPoints: {
+    smollm: "src/search/smollm/worker.ts",
+    visual: "src/visual/semantic/worker.ts",
+  },
+  outdir: "dist",
   bundle: true,
   format: "esm",
   target: "chrome120",

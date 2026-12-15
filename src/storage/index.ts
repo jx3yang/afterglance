@@ -5,6 +5,7 @@ import {
   type IDBPTransaction,
 } from 'idb'
 import type { CaptureItem } from '../shared/types'
+import { parseViewport, maxMoments, type Moment } from './timeline'
 import {
   parseLegacy,
   surfaces,
@@ -24,7 +25,7 @@ interface Metadata extends State {
   legacy?: ImportCounts
 }
 interface Schema extends DBSchema {
-  settings: { key: 'capture'; value: Metadata }
+  settings: { key: 'capture' | 'timeline'; value: Metadata | Moment[] }
   // Each bounded array preserves card order even when all observation times tie.
   history: { key: Surface; value: CaptureItem[] }
 }
@@ -71,9 +72,7 @@ async function write<T>(
   const db = await database()
   const tx = db.transaction(['settings', 'history'], 'readwrite')
   try {
-    const meta = (await tx.objectStore('settings').get('capture')) ?? {
-      ...initial,
-    }
+    const meta = metadata(await tx.objectStore('settings').get('capture'))
     const result = await operation(tx, meta)
     await tx.done
     return result
@@ -88,13 +87,86 @@ async function write<T>(
   }
 }
 
+// Separate keys let v1 databases keep their existing stores. Content-side
+// state checks and ordinary library reads never deserialize the timeline.
+function metadata(value: Metadata | Moment[] | undefined): Metadata {
+  if (Array.isArray(value)) throw new Error('Invalid capture metadata')
+  return value ?? { ...initial }
+}
+
+function moments(value: Metadata | Moment[] | undefined): Moment[] {
+  return Array.isArray(value) ? value : []
+}
+
+export async function timeline() {
+  return moments(await (await database()).get('settings', 'timeline'))
+}
+
+export async function saveViewport(value: unknown, generation: number) {
+  const frame = parseViewport(value)
+  return write(async (tx, meta) => {
+    if (meta.paused || meta.generation !== generation) return false
+    const cards = (await tx.objectStore('history').get(frame.surface)) ?? []
+    const saved = new Set(cards.map((card) => card.videoId))
+    frame.ids = frame.ids.filter((id) => saved.has(id))
+    if (!frame.ids.length) return false
+    const settings = tx.objectStore('settings')
+    const previous = moments(await settings.get('timeline'))
+    const last = previous.find((m) => m.surface === frame.surface)
+    if (
+      last &&
+      Math.abs(last.at - frame.at) < 5000 &&
+      last.ids.length === frame.ids.length &&
+      last.ids.every((id, i) => id === frame.ids[i])
+    )
+      return false
+    const next = [{ ...frame, id: crypto.randomUUID() }, ...previous]
+      .sort((a, b) => b.at - a.at)
+      .slice(0, maxMoments)
+    await settings.put(next, 'timeline')
+    return true
+  })
+}
+
+// Only retain references to cards that still exist on the original surface.
+// Re-saving a previously removed video must never restore an earlier moment.
+async function pruneMoments(
+  tx: Write,
+  surface: Surface,
+  keep: (id: string) => boolean,
+) {
+  const settings = tx.objectStore('settings')
+  const frames = moments(await settings.get('timeline'))
+  let changed = false
+  for (const frame of frames) {
+    if (frame.surface !== surface) continue
+    const next = frame.ids.filter(keep)
+    if (next.length !== frame.ids.length) changed = true
+    frame.ids = next
+  }
+  if (changed)
+    await settings.put(
+      frames.filter((frame) => frame.ids.length),
+      'timeline',
+    )
+}
+
+export async function clearTimeline() {
+  return write(async (tx, meta) => {
+    meta.generation++
+    const settings = tx.objectStore('settings')
+    await settings.delete('timeline')
+    await settings.put(meta, 'capture')
+  })
+}
+
 function snapshot({ paused, generation }: State): State {
   return { paused, generation }
 }
 
 export async function state(): Promise<State> {
   const db = await database()
-  return snapshot((await db.get('settings', 'capture')) ?? initial)
+  return snapshot(metadata(await db.get('settings', 'capture')))
 }
 
 // Read both stores in a single snapshot for the extension UI. The capture
@@ -107,7 +179,7 @@ export async function library() {
     tx.objectStore('history').getAll(),
     tx.done,
   ])
-  const meta = settings ?? initial
+  const meta = metadata(settings)
   const items = rows.flat().sort(newestFirst)
   let missed: Missed | undefined
   if (meta.missed) {
@@ -184,7 +256,10 @@ export async function setRetention(value: unknown, confirmed = false) {
         const rows = await history.get(surface)
         if (!rows || rows.length <= value) continue
         for (const item of rows.slice(value)) evicted.add(item.videoId)
-        await history.put(rows.slice(0, value), surface)
+        const retained = rows.slice(0, value)
+        const ids = new Set(retained.map((item) => item.videoId))
+        await pruneMoments(tx, surface, (id) => ids.has(id))
+        await history.put(retained, surface)
       }
       await pruneMissed(tx, meta, evicted)
       meta.generation++
@@ -218,6 +293,11 @@ export async function save(
         if (!unique.has(item.videoId)) unique.set(item.videoId, item)
         if (unique.size === limit) break
       }
+      if (
+        unique.size === limit &&
+        current.some((item) => !unique.has(item.videoId))
+      )
+        await pruneMoments(tx, surface, (id) => unique.has(id))
       if (meta.missed && unique.size === limit) {
         for (const item of current) {
           if (!unique.has(item.videoId)) evicted.add(item.videoId)
@@ -247,6 +327,7 @@ async function erase(videoId?: string): Promise<State> {
     const history = tx.objectStore('history')
     if (videoId === undefined) {
       await history.clear()
+      await tx.objectStore('settings').delete('timeline')
       delete meta.missed
     } else {
       if (meta.missed)
@@ -254,6 +335,7 @@ async function erase(videoId?: string): Promise<State> {
       for (const surface of surfaces) {
         const current = await history.get(surface)
         if (current?.some((item) => item.videoId === videoId)) {
+          await pruneMoments(tx, surface, (id) => id !== videoId)
           await history.put(
             current.filter((item) => item.videoId !== videoId),
             surface,

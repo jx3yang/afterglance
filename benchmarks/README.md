@@ -2,6 +2,31 @@
 
 These reviewed snapshots contain aggregate timings and search evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
 
+## 2026-12-15 UTC · Afterglance 0.6.0
+
+[Hybrid worker timings](2026-12-15-discovery/hybrid.json) · [Topic grouping](2026-12-15-discovery/topics.json)
+
+In headless Edge on NVIDIA Blackwell, TinyBERT returned its first CPU ordering in 474 ms and the first hybrid ranking finished in 3.78 seconds. Across four further queries with 32 candidates, end-to-end worker times ranged from 64.5 to 441.1 ms with a median of 160.2 ms. Each second pass refined eight candidates. Different input lengths can trigger shader compilation. These timings exclude the UI and typing delay.
+
+All seven tested lists matched the expected two-stage ranking derived from independent CPU scores. An instrumented run counted 1,386 GPU dispatches per SmolLM2 pass. This measures implementation agreement on a small sample. It does not establish improved relevance. To reproduce, run the two pack exporters, `npm run build`, `npm run full:gpu` and `node tests/gpu/hybrid.mjs` in the [Windows and WSL setup](../docs/search.md).
+
+On 25 signed-out 128-title libraries, the 12 largest topic groups covered 50.5% of titles. In one 3,000-title library they covered 12.1% and took 155 ms. Groups have a fixed display limit. Shared collection session is only a rough subject proxy. Reproduce after `npm run full:prepare` with `node_modules/.bin/vitest run tests/full/topics.test.ts`.
+
+The CLIP browser fixture ranked three synthetic shape descriptions correctly with unrelated video titles and skipped an unreadable thumbnail. A [public thumbnail check](2026-12-15-discovery/visual.json) used four images from each of eight signed-out collection sessions, with placeholder titles. All 32 images loaded. All eight broad prompts retrieved an image from the intended session at rank one. Session membership is a rough topic proxy. This small test does not measure exact video recall. Reproduce using the original capture files and `node tests/e2e/visual-public.mjs`. Public thumbnails can change.
+
+### How much does reranking help?
+
+This [shortlist replay](2026-12-15-discovery/ranking.json) runs the real first-stage search over 360 previously studied requests. It applies the full PyTorch checkpoints’ saved scores only to returned titles. It excludes browser quantization drift. These are constructed queries over public titles, with 270 positive cases. The other 90 have no intended match. Only 199 requests returned at least two candidates. Run `node_modules/.bin/vitest run tests/full/discovery.test.ts` after the full experiment.
+
+| Ordering | Intended title first | Within five | Correctly empty |
+|---|---:|---:|---:|
+| Default | 243/270 | 251/270 | 32/90 |
+| TinyBERT | 242/270 | 251/270 | 32/90 |
+| SmolLM2 | 248/270 | 251/270 | 32/90 |
+| Hybrid with both stages | 248/270 | 251/270 | 32/90 |
+
+The first stage missed the intended title on 19 positive requests. No reranker could recover those titles. Ordering alone cannot improve rejection of absent queries. The earlier calibrated experiment below scores all candidates and allows abstention, so its agreement percentage measures a different task.
+
 ## 2026-12-15 UTC · All 5,040 training queries
 
 [Quality metrics](2026-12-15-full/comparison.json) · [Training metadata](2026-12-15-full/training.json) · [Coverage control](2026-12-15-full/control.json) · [Short requests](2026-12-15-full/short.json) · [Browser timings](2026-12-15-full/browser.json) · [Reproduction](../docs/search.md)

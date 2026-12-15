@@ -22,7 +22,7 @@
 <a href="overview.html">Architecture diagram ↗</a></nav></aside>
 <main id="content">
 <header>Documentation <a href="testing.md">Markdown ↗</a></header>
-<article><h1>Verification plan</h1><nav aria-label="On this page"><a href="#section-1">AI evaluation</a> <a href="#section-2">Capture release blockers</a></nav>
+<article><h1>Verification plan</h1><nav aria-label="On this page"><a href="#section-1">Discovery and model checks</a> <a href="#section-2">AI evaluation</a> <a href="#section-3">Capture release blockers</a></nav>
 <p>All numeric gates below are proposed targets, pending baseline measurements.</p>
 <div class="scroll" tabindex="0"><table>
 <thead>
@@ -63,7 +63,38 @@
 <td>Record browser version and adapter results without retaining personal data</td>
 </tr>
 </tbody></table></div>
-<h2 id="section-1">AI evaluation</h2>
+<h2 id="section-1">Discovery and model checks</h2>
+<p>Each browser test uses a fresh Chromium profile. Test artifacts under <code>artifacts/browser/</code> stay local.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>npm run discovery:test</code></td>
+<td>Offline topic filters, scrolling, moment navigation, deletion and retention</td>
+</tr>
+<tr>
+<td><code>npm run model:test</code></td>
+<td>Invalid import, offline SmolLM2 ranking, cancellation, persistence, cross-window behavior and removal. Requires the reviewed pack under <code>artifacts/models/</code></td>
+</tr>
+<tr>
+<td><code>npm run visual:prepare</code> then <code>npm run visual:test</code></td>
+<td>Prepare verified CLIP fixtures from Hugging Face. Exercise the real installer with local file streams and score synthetic thumbnails with unrelated titles</td>
+</tr>
+<tr>
+<td><code>npm run model:live</code></td>
+<td>Use the Download buttons with GitHub and Hugging Face, then go offline and try Hybrid on synthetic titles. The test pre-grants only the two optional GitHub hosts in an isolated build copy. Check Chrome’s first-use consent dialog separately. Requires internet and about 312 MB of downloads</td>
+</tr>
+<tr>
+<td><code>npm run hybrid:test</code></td>
+<td>Compare real packaged and instrumented workers against earlier CPU scores in Windows Edge. Requires both model packs, the trained exports, a build and <code>npm run full:gpu</code> output</td>
+</tr>
+</tbody></table></div>
+<p>With <code>artifacts/teacher/scale</code> from the signed-out collection, run <code>node tests/e2e/visual-public.mjs</code> after preparing the CLIP files. This optional check fetches 32 public YouTube thumbnails by ID. Use the aggregate report only. Keep browser screenshots and raw inputs outside Git.</p>
+<h2 id="section-2">AI evaluation</h2>
 <p>Build a synthetic 600-occurrence corpus with topic neighbors, ambiguous titles and duplicates. Label acceptable video IDs for 120 queries split evenly among exact terms, paraphrases, time/source constraints and absent items. Split by topic into development and held-out sets. Tune only on development. Freeze the corpus, labels, model hash and thresholds before comparing both systems on held-out queries.</p>
 <ul>
 <li>Report Hit@5 (at least one acceptable ID in the first five), mean reciprocal rank, no-result accuracy and raw counts by category. Review every regression because the initial sample is small.</li>
@@ -71,7 +102,7 @@
 <li>Run 50 warm queries and 10 cold starts on the recorded reference device. Target p95 under 100 ms for text results and 500 ms for warm semantic results. Report cold startup, full indexing time, peak memory and ZIP size separately.</li>
 <li>Run unit, integration and browser smoke tests per pull request. Run the full benchmark on model or ranking changes and every release. Archive anonymized scores and traces from synthetic fixtures only.</li>
 </ul>
-<h2 id="section-2">Capture release blockers</h2>
+<h2 id="section-3">Capture release blockers</h2>
 <ul>
 <li>Click A, reveal B for one painted frame before route replacement, then return to a reranked grid without B. Verify B is searchable once on its original surface. Repeat with B visible before click, keyboard activation, hard navigation, rapid SPA transitions, recycled elements and reversed worker delivery. Record missed exposures separately from failed writes.</li>
 <li>Keep C offscreen, D hidden and E solely in response data. None may appear. Scroll C into view and expect exactly one capture.</li>
