@@ -25,6 +25,7 @@ export function startCapture(
   send: (items: CaptureItem[]) => void,
   health: (message: string) => void,
   submit?: (e: Evidence) => void,
+  missed?: (ids: string[], clickedAt: number) => void,
 ): () => void {
   let profiles: Profile[] = []
   let cardSelector = cards
@@ -50,8 +51,32 @@ export function startCapture(
   const listeners = new AbortController()
   const options = { capture: true, signal: listeners.signal }
 
-  function inspect(links: Iterable<HTMLAnchorElement>, audit = false) {
+  // This short-lived set holds only references into the regular history.
+  // A route can keep painting its outgoing grid after the user has clicked.
+  let pending:
+    | {
+        clicked: string
+        clickedAt: number
+        ids: Set<string>
+        region: Element | null
+        surface: CaptureItem['surface']
+      }
+    | undefined
+  let deadline: number | undefined
+  function endClick() {
+    pending = undefined
+    window.clearTimeout(deadline)
+    deadline = undefined
+  }
+
+  function inspect(
+    links: Iterable<HTMLAnchorElement>,
+    audit = false,
+    initial = false,
+  ) {
     if (stopped || document.visibilityState !== 'visible') return
+    const snapshot = pending
+    const previousSize = snapshot?.ids.size
     const baseline = new Set<string>()
     const misses = new Map<
       CaptureItem['surface'],
@@ -60,11 +85,29 @@ export function startCapture(
     const batch: CaptureItem[] = []
     const counts = new Map<CaptureItem['surface'], Map<string, boolean>>()
     for (const link of links) {
+      // Large feeds retain offscreen anchors. Skip their URL and selector
+      // work before parsing the click snapshot.
+      if (initial && !visible(link)) continue
       const surface = surfaceOf(link, outgoingHome || isHome())
       if (!surface) continue
       const id = videoId(link)
       const key = surface + '/' + id
-      if (!id || (!audit && seen.has(key)) || !visible(link)) continue
+      if (!id) continue
+      // During the first pass include all visible surfaces. Afterwards only
+      // extend the snapshot within the outgoing region, not the incoming feed.
+      const remember =
+        snapshot &&
+        snapshot.ids.size < 50 &&
+        id !== snapshot.clicked &&
+        !snapshot.ids.has(id) &&
+        (initial ||
+          (snapshot.surface === surface &&
+            (!snapshot.region || snapshot.region.contains(link))))
+      if (
+        (!audit && !remember && seen.has(key)) ||
+        (!initial && !visible(link))
+      )
+        continue
       let data = readCard(link, id, surface, profiles)
       if (audit && data) baseline.add(key)
       if (!data && enabled) {
@@ -94,12 +137,16 @@ export function startCapture(
         matches.set(id, !!data || !!matches.get(id))
         counts.set(surface, matches)
       }
-      if (!data || seen.has(key)) continue
+      if (!data) continue
+      if (remember) snapshot.ids.add(id)
+      if (seen.has(key)) continue
       seen.add(key)
       if (seen.size > 2400) seen.delete(seen.values().next().value!)
       batch.push({ ...data, capturedAt: Date.now() })
     }
     for (let i = 0; i < batch.length; i += 32) send(batch.slice(i, i + 32))
+    if (snapshot && (initial || snapshot.ids.size !== previousSize))
+      missed?.([...snapshot.ids], snapshot.clickedAt)
     for (const [surface, links] of counts) {
       const missing = misses.get(surface)
       if (missing) {
@@ -212,7 +259,40 @@ export function startCapture(
   function flush() {
     inspect(nearby)
   }
+  function click(event: MouseEvent) {
+    const link = event
+      .composedPath()
+      .find(
+        (node): node is HTMLAnchorElement => node instanceof HTMLAnchorElement,
+      )
+    if (!link || !event.isTrusted || !missed) return flush()
+    const clicked = videoId(link)
+    const surface = surfaceOf(link, outgoingHome || isHome())
+    if (!clicked || !surface || !visible(link)) return flush()
+    endClick()
+    pending = {
+      clicked,
+      clickedAt: Date.now(),
+      ids: new Set(),
+      surface,
+      region: link.closest(
+        'ytd-rich-grid-renderer,#related,ytd-watch-next-secondary-results-renderer,.ytp-endscreen-content,.videowall-endscreen',
+      ),
+    }
+    deadline = window.setTimeout(endClick, 2000)
+    // IntersectionObserver may still describe the previous frame. Do a
+    // synchronous visibility check once per click, including already seen IDs.
+    inspect(document.querySelectorAll<HTMLAnchorElement>(anchors), false, true)
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      link.target === '_blank'
+    )
+      endClick()
+  }
   function finish() {
+    endClick()
     outgoingHome = isHome()
     route++
     if (viewUrl !== location.href) {
@@ -230,10 +310,11 @@ export function startCapture(
   // surface until the navigation finishes, including cards inserted after click.
   document.addEventListener('yt-navigate-start', flush, options)
   document.addEventListener('yt-navigate-finish', finish, options)
-  document.addEventListener('click', flush, options)
+  window.addEventListener('click', click, options)
   document.addEventListener('pointerdown', flush, options)
   document.addEventListener('visibilitychange', flush, options)
   window.addEventListener('pagehide', flush, options)
+  window.addEventListener('pagehide', endClick, options)
   window.addEventListener('pageshow', scan, options)
   window.addEventListener('popstate', flush, options)
   if (!intersection) window.addEventListener('scroll', flush, options)
@@ -286,6 +367,7 @@ export function startCapture(
       })
     : () => {}
   return () => {
+    endClick()
     unwatchRepairs()
     stopped = true
     listeners.abort()

@@ -4,6 +4,12 @@ The popup and library use a common search function. Source and date constraints 
 
 Text search checks titles and channels. Exact matches and 60% term coverage qualify directly. Semantic search compares the query with titles, omitting common English words and deduplicating title tokens. For two to eight content words it combines whole-title cosine with each query word’s best match in the title. Words that recur across different videos have less influence. Short queries need evidence for both words. Longer descriptions can qualify with partial word coverage and strong overall similarity. Single words and queries above eight content words use a cosine cutoff of 0.32. Exact and phrase bonuses keep literal matches prominent. Repeats are resolved by score and recency.
 
+## Filter thumbnails by color
+
+In Library, turn on thumbnails and open **Thumbnail color**. Choose a swatch to narrow the current results. Use **Any color** and scroll or choose **Show more** to sample additional thumbnails. This works with text search and Just missed. Closing the palette clears its samples.
+
+This filter uses a local 32 × 18 canvas to identify up to three prominent colors per loaded image. Each must cover at least 10% of nontransparent samples. The filter skips missing and unreadable thumbnails. It analyzes the images in this tab only and cannot identify objects. Opening the palette reuses loaded images. Thumbnail loading itself sends video IDs to YouTube.
+
 ## Check semantic search in Chrome
 
 Open Afterglance Library and enable **Semantic search on this device**. The status **On-device search** means the model loaded. Hover over it after searching to see how many unique matches the model added. A zero count can still mean the model reordered keyword matches. If a model file fails to load, **Model unavailable · keywords** appears and text search continues.

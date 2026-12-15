@@ -28,6 +28,19 @@ function send(items: CaptureItem[]) {
     );
   }
 }
+let lastClick = -1;
+let clickGeneration = -1;
+function missed(ids: string[], clickedAt: number) {
+  // A clear or removal must also fence delayed updates to an earlier click.
+  if (lastClick !== clickedAt) {
+    lastClick = clickedAt;
+    clickGeneration = generation;
+  }
+  if (clickGeneration !== generation) return;
+  void request({ type: "missed", ids, clickedAt, generation }).catch(() =>
+    health("Could not update Just missed."),
+  );
+}
 function configure(config: { generation: number; paused: boolean }) {
   if (config.generation < generation) return;
   generation = config.generation;
@@ -36,11 +49,16 @@ function configure(config: { generation: number; paused: boolean }) {
     stop = undefined;
     return;
   }
-  stop ??= startCapture(send, health, (evidence) => {
-    void request({ type: "repair", evidence, generation }).catch(() =>
-      health("Unable to store capture repair."),
-    );
-  });
+  stop ??= startCapture(
+    send,
+    health,
+    (evidence) => {
+      void request({ type: "repair", evidence, generation }).catch(() =>
+        health("Unable to store capture repair."),
+      );
+    },
+    missed,
+  );
 }
 chrome.runtime.onMessage.addListener((m) => {
   if (m.type === "config") configure(m.config);

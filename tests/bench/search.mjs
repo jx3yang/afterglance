@@ -22,7 +22,7 @@ export async function searchBench(context, { queries = 50 } = {}) {
     write: false,
   });
   const metrics = {};
-  for (const size of [600, 10000]) {
+  for (const size of [600, 3000, 10000]) {
     for (const semantic of [false, true]) {
       const page = await context.newPage();
       try {

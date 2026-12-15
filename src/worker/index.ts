@@ -73,6 +73,12 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
       return true;
     }
     if (m.type === "state") return db.state();
+    if (m.type === "missed") {
+      const accepted = await db.saveMissed(m.ids, m.clickedAt, m.generation);
+      if (accepted)
+        void chrome.runtime.sendMessage({ type: "changed" }).catch(() => {});
+      return accepted;
+    }
     if (
       m.type === "save" &&
       Array.isArray(m.items) &&
@@ -97,7 +103,10 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
   }
   switch (m.type) {
     case "read":
-      return { items: await db.list(), ...(await db.state()), warning };
+      return { ...(await db.library()), warning };
+    case "retention":
+      await db.setRetention(m.value, m.confirmed);
+      break;
     case "pause":
       if (typeof m.value !== "boolean") throw Error("Invalid pause");
       await db.setPaused(m.value);

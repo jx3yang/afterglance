@@ -21,7 +21,7 @@ npm run bench
 | `npm run bench -- --only activity` | Scrolling and video |
 | `npm run bench -- --only memory` | One and twenty tabs |
 | `npm run bench -- --only popup` | First result and local model startup |
-| `npm run bench -- --only search` | Search at 600 and 10,000 items |
+| `npm run bench -- --only search` | Search at 600, 3,000 and 10,000 items |
 
 Combine flags as needed. Once the workflow is on the default branch, GitHub Actions → Headless benchmark → Run workflow is an alternative. Download the artifact and open index.html next to raw.json. Hosted runners vary in hardware, so compare paired results within each run.
 
@@ -32,7 +32,7 @@ The default is three rounds, with fresh temporary profiles per scenario and cond
 - **CPU and frames.** Scroll 9,600 px at 2,400 px/s in a four-column grid, starting with 160 cards and adding 24 every 500 ms. The playback page has 40 sidebar cards and a generated 640 × 360 canvas stream at 30 Hz. Each phase settles for 1.1 seconds before a four-second sample. Renderer CPU is main-thread time divided by elapsed time. Browser CPU sums CPU time deltas for stable Chromium processes and can exceed 100% of one logical core. Churn counts processes excluded because they started or exited mid-sample. FPS and p95 frame intervals measure requestAnimationFrame. Slow frames exceed 33.4 ms. Video frames count presented frames separately. This excludes YouTube networking, actual video decoding and ad scripts.
 - **Memory.** Each tab contains 48 cards. After 1.2 seconds and forced garbage collection, sum JS heap usage across distinct page isolates. Browser PSS includes processes reported by Chromium and proportionally counts shared pages. It is omitted if Linux process data is unavailable. PSS includes browser and worker overhead. Do not add it to JS heap. This measures settled memory, not peak memory or leaks.
 - **Popup.** Alternate keyword and semantic modes in a 420 × 600 popup document with 30 saved items and thumbnails disabled. Discard one warmup of each, then report medians over seven openings each. Timing starts at navigation and ends at DOM insertion of the first row or model-ready message. The browser toolbar and display paint are outside this timer.
-- **Search.** Run the minified production search engine and bundled model in separate extension documents. Time model loading separately, then the first uncached query, ten warmups, and 50 searches from a fixed ten-query set. Warm p50 and p95 use nearest rank. These timings exclude DOM rendering and database access. The 10,000-item scenario tests scaling in memory only. The actual 600-entry retention cap remains unchanged.
+- **Search.** Run the minified production search engine and bundled model in separate extension documents. Time model loading separately, then the first uncached query, ten warmups, and 50 searches from a fixed ten-query set. Warm p50 and p95 use nearest rank. These timings exclude DOM rendering and database access. The 10,000-item scenario tests scaling in memory only. The 600 and 3,000 entry cases represent the default and maximum history capacities.
 
 ## Making fair comparisons
 

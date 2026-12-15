@@ -92,6 +92,6 @@ export function render(r) {
  <b>v${r.version} · Chromium ${r.chromium ?? "unknown"} · ${r.config.runs} run(s)</b> · <a href="raw.json">Raw data</a>
  <p>${r.started} · ${esc(r.cpu)} · ${r.ramGiB} GiB RAM</p>
  <p>All measurements use synthetic data. Values are medians. Paired Δ is the median of on minus off within each round. CPU uses one logical core as 100%. Differences between percentages are percentage points.</p>
- <p>Video uses a generated canvas stream. Browser PSS apportions shared memory across processes. Popup measures DOM readiness. The 10,000-item stress test bypasses the 600-entry storage limit and excludes rendering.</p>
+ <p>Video uses a generated canvas stream. Browser PSS apportions shared memory across processes. Popup measures DOM readiness. The 10,000-item stress test bypasses the 3,000-entry maximum and excludes rendering.</p>
  ${r.error ? "<pre>" + esc(r.error) + "</pre>" : ""}${sections}<details><summary>Environment and workload</summary><pre>${esc(JSON.stringify({ ...r, samples: undefined, summary: undefined }, null, 2))}</pre></details></html>`;
 }

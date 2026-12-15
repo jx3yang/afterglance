@@ -1,3 +1,6 @@
+import { Retention } from "./settings/Retention";
+import { useColors } from "./Colors";
+import { thumbnailColors, type ThumbnailColor } from "../visual";
 import { Profiles } from "./settings/Profiles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -7,7 +10,14 @@ import "./style.css";
 const popup = document.body.classList.contains("popup");
 const surfaces = { home: "Home", sidebar: "Sidebar", endscreen: "End screen" };
 type Surface = keyof typeof surfaces;
-type HistoryData = { items: CaptureItem[]; paused: boolean; warning: string };
+type HistoryData = {
+  items: CaptureItem[];
+  paused: boolean;
+  warning: string;
+  retention: number;
+  missed?: { ids: string[]; clickedAt: number };
+};
+const empty: CaptureItem[] = [];
 async function request(type: string, data = {}) {
   const response = await chrome.runtime.sendMessage({ type, ...data });
   if (!response || response.error)
@@ -26,19 +36,43 @@ function time(timestamp: number) {
     minute: "2-digit",
   });
 }
-function Thumbnail({ item, enabled }: { item: CaptureItem; enabled: boolean }) {
+function Thumbnail({
+  item,
+  enabled,
+  sample,
+}: {
+  item: CaptureItem;
+  enabled: boolean;
+  sample?: (id: string, colors: ThumbnailColor[]) => void;
+}) {
+  const [fallback, setFallback] = useState(false);
+  // Library images are ready for local canvas access. Opening the palette
+  // must not reload all displayed thumbnails.
+  const readable = !popup && !fallback;
+  const image = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const node = image.current;
+    if (!sample || !enabled || !node || !readable) return;
+    const analyze = () => sample(item.videoId, thumbnailColors(node));
+    if (node.complete && node.naturalWidth) analyze();
+    else node.addEventListener("load", analyze, { once: true });
+    return () => node.removeEventListener("load", analyze);
+  }, [sample, enabled, item.videoId, readable]);
   const [failed, setFailed] = useState(false);
   return (
     <span className={"tile " + item.surface} aria-hidden="true">
       {(item.channel || item.title).slice(0, 1).toUpperCase()}
       {enabled && !failed && /^[\w-]{11}$/.test(item.videoId) && (
         <img
+          ref={image}
+          key={readable ? "anonymous" : "display"}
+          crossOrigin={readable ? "anonymous" : undefined}
           src={`https://i.ytimg.com/vi/${item.videoId}/mqdefault.jpg`}
           alt=""
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          onError={() => setFailed(true)}
+          onError={() => (readable ? setFallback(true) : setFailed(true))}
         />
       )}
     </span>
@@ -88,7 +122,7 @@ function App() {
   const [history, setHistory] = useState<HistoryData>();
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
-  const [source, setSource] = useState<Surface | "all">("all");
+  const [source, setSource] = useState<Surface | "all" | "missed">("all");
   const [confirm, setConfirm] = useState(false);
   const [enabled, setEnabled] = useState<boolean>();
   const [model, setModel] = useState("Loading local search");
@@ -159,17 +193,26 @@ function App() {
       active = false;
     };
   }, [enabled]);
-  const items = history?.items ?? [];
+  const items = history?.items ?? empty;
+  const colors = useColors(items, !popup && thumbnails);
+  const missed = history?.missed;
   const ready = enabled && model === "On-device search";
-  const { results, stats } = useMemo(
+  const { results: found, stats } = useMemo(
     () =>
       searchWithStats(
-        items.filter((i) => source === "all" || i.surface === source),
+        source === "missed"
+          ? items.filter((i) => missed?.ids.includes(i.videoId))
+          : items.filter((i) => source === "all" || i.surface === source),
         query,
         !!ready,
       ),
     [history, source, query, ready],
   );
+  const results = colors.color
+    ? found.filter((i) =>
+        colors.samples.get(i.videoId)?.includes(colors.color!),
+      )
+    : found;
   useEffect(() => {
     // Never log user text, titles, URLs, dates, or video IDs.
     if (history && query.trim()) console.info("[Afterglance] search", stats);
@@ -238,19 +281,32 @@ function App() {
         />
       </div>
       <nav>
-        {(["all", "home", "sidebar", "endscreen"] as const).map((s) => (
-          <button
-            key={s}
-            aria-pressed={source === s}
-            onClick={() => {
-              setLimit(30);
-              setSource(s);
-            }}
-          >
-            {s === "all" ? "All" : surfaces[s]}
-          </button>
-        ))}
+        {(["all", "missed", "home", "sidebar", "endscreen"] as const).map(
+          (s) => (
+            <button
+              key={s}
+              aria-pressed={source === s}
+              onClick={() => {
+                setLimit(30);
+                setSource(s);
+              }}
+            >
+              {s === "all"
+                ? "All"
+                : s === "missed"
+                  ? "Just missed"
+                  : surfaces[s]}
+            </button>
+          ),
+        )}
+        {colors.toggle}
       </nav>
+      {colors.tools}
+      {source === "missed" && !!missed?.ids.length && (
+        <small>
+          On screen around your last click · {time(missed.clickedAt)}
+        </small>
+      )}
       {error && (
         <p role="alert">
           {error} <button onClick={refresh}>Retry</button>
@@ -259,11 +315,16 @@ function App() {
       {history?.warning && <p role="alert">{history.warning}</p>}
       <section>
         <b>
-          {query ? "Matches" : "Recent"} · {results.length}
+          {query || colors.color
+            ? "Matches"
+            : source === "missed"
+              ? "Just missed"
+              : "Recent"}{" "}
+          · {results.length}
         </b>
         <small
           title={
-            ready && query
+            ready && query && !colors.color
               ? "Extra matches from semantic search · " + stats.semanticOnly
               : undefined
           }
@@ -273,11 +334,20 @@ function App() {
       </section>
       {!history ? (
         <p>Opening library…</p>
+      ) : source === "missed" && !missed?.ids.length ? (
+        <div className="empty">
+          <h2>Nothing missed yet</h2>
+          {history.paused
+            ? "Resume capture to track your next click."
+            : "Open a recommended video on YouTube. Other visible cards from that moment will appear here."}
+        </div>
       ) : !results.length ? (
         <div className="empty">
           <h2>{items.length ? "No matches" : "Your library is empty"}</h2>
           {items.length
-            ? "Try fewer words or choose All."
+            ? colors.color
+              ? "Choose Any color or try a different search."
+              : "Try fewer words or choose All."
             : history.paused
               ? "Resume capture to save recommendations."
               : "Browse YouTube to save the recommendations you see."}
@@ -290,7 +360,15 @@ function App() {
             target="_blank"
             rel="noreferrer"
           >
-            <Thumbnail item={i} enabled={thumbnails} />
+            <Thumbnail
+              item={i}
+              enabled={thumbnails}
+              sample={
+                colors.open && !colors.samples.has(i.videoId)
+                  ? colors.remember
+                  : undefined
+              }
+            />
             <span>
               <b>{i.title}</b>
               <small>
@@ -340,6 +418,15 @@ function App() {
             Loading images sends video IDs to YouTube. Search stays on this
             device.
           </small>
+          {history && (
+            <Retention
+              key={history.retention}
+              current={history.retention}
+              change={(value, confirmed) =>
+                void act("retention", { value, confirmed })
+              }
+            />
+          )}
           <Profiles />
         </aside>
       )}

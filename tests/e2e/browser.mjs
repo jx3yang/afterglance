@@ -7,17 +7,22 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
     `<ytd-rich-item-renderer ${attr}><a id="video-title" href="/watch?v=${id.repeat(11)}">${title}</a><span id="channel-name">Sample</span></ytd-rich-item-renderer>`;
   const home = `<style>ytd-rich-item-renderer,a{display:block;padding:8px}</style><ytd-rich-grid-renderer>${card("A", "First choice")}${card("C", "Hidden item", "hidden")}${card("D", "Offscreen item", 'style="position:absolute;top:3000px"')}</ytd-rich-grid-renderer>`;
   const calls = [];
+  let images = 0;
   await context.route(/^https?:/, (route) => {
     const url = route.request().url();
     if (url === "https://www.youtube.com/")
       return route.fulfill({ contentType: "text/html", body: home });
     if (/^https:\/\/i\.ytimg\.com\/vi\/[A-Z]{11}\/mqdefault\.jpg$/.test(url)) {
+      images++;
       if (route.request().headers().referer) calls.push("unexpected referrer");
       if (url.includes("FFFFFFFFFFF"))
         return route.fulfill({ status: 404, body: "" });
       return route.fulfill({
+        headers: { "access-control-allow-origin": "*" },
         contentType: "image/svg+xml",
-        body: '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#93c5dd"/><path d="M0 180L100 29L195 155L243 97L320 180Z" fill="#357062"/></svg>',
+        body: url.includes("AAAAAAAAAAA")
+          ? '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#d83c35"/></svg>'
+          : '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#93c5dd"/><path d="M0 180L100 29L195 155L243 97L320 180Z" fill="#357062"/></svg>',
       });
     }
     if (url.startsWith("http")) calls.push(url);
@@ -93,6 +98,67 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   await popup.goto("chrome-extension://" + base + "/popup.html");
   await popup.getByText("On-device search").waitFor();
   await popup.getByText("Crossing the Alps by Rail").waitFor();
+  const filter = (view, name) =>
+    view.getByRole("button", { name, exact: true }).click();
+  for (const view of [popup, ui]) {
+    await filter(view, "Just missed");
+    await view
+      .getByText("On screen around your last click", { exact: false })
+      .waitFor();
+    assert.deepEqual(await view.locator("article b").allTextContents(), [
+      "Crossing the Alps by Rail",
+    ]);
+    if (view === popup) await snap(view, "12-just-missed");
+    await filter(view, "All");
+  }
+  check(
+    "Just missed keeps the one-frame card and excludes the clicked item and reranked feed",
+  );
+  await ui.bringToFront();
+  for (const view of [ui, popup]) {
+    await view
+      .locator("article")
+      .filter({ hasText: "Side story" })
+      .locator("img")
+      .waitFor({ state: "detached" });
+    await view
+      .locator("article img")
+      .evaluateAll((nodes) => Promise.all(nodes.map((node) => node.decode())));
+  }
+  const beforeColors = images;
+  await filter(ui, "Thumbnail color");
+  await ui.getByText(/4 thumbnails analyzed/).waitFor();
+  assert.equal(
+    images,
+    beforeColors,
+    "Opening the palette must reuse existing thumbnails",
+  );
+  await filter(ui, "red");
+  assert.deepEqual(await ui.locator("article b").allTextContents(), [
+    "First choice",
+  ]);
+  await snap(ui, "13-colors");
+  await filter(ui, "blue");
+  assert.equal(await ui.locator("article").count(), 3);
+  await filter(ui, "Any color");
+  await filter(ui, "Thumbnail color");
+  assert.equal(await ui.locator("article").count(), 5);
+  check("Library samples loaded thumbnail colors and skips missing images");
+  const retention = ui.getByRole("combobox", { name: "History per surface" });
+  assert.equal(await retention.inputValue(), "200");
+  await retention.selectOption("1000");
+  await ui.getByText(/3.?000 saved entries/).waitFor();
+  await ui.reload();
+  await ui.getByText(/3.?000 saved entries/).waitFor();
+  assert.equal(await retention.inputValue(), "1000");
+  await retention.selectOption("200");
+  await filter(ui, "Cancel");
+  assert.equal(await retention.inputValue(), "1000");
+  await retention.selectOption("200");
+  await filter(ui, "Reduce limit");
+  await ui.getByText(/600 saved entries/).waitFor();
+  check("Larger history persists and lowering requires confirmation");
+  await popup.bringToFront();
   const box = popup.getByRole("searchbox");
   await box.focus();
   await box.press("ArrowDown");
@@ -136,6 +202,9 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   );
   const toggle = ui.getByRole("checkbox", { name: /Load video thumbnails/ });
   await toggle.uncheck();
+  await ui
+    .getByRole("button", { name: "Thumbnail color" })
+    .waitFor({ state: "detached" });
   await popup.locator("article img").first().waitFor({ state: "detached" });
   await toggle.check();
   await popup.locator("article img").first().waitFor();
@@ -177,6 +246,9 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   await ui.getByText("Pause", { exact: true }).waitFor();
   await row("Crossing").getByRole("button").click();
   await row("Crossing").waitFor({ state: "detached" });
+  await filter(ui, "Just missed");
+  await ui.getByText("Nothing missed yet").waitFor();
+  await filter(ui, "All");
   await ui.locator("summary").click();
   const profiles = ui.getByRole("textbox", { name: "Capture profiles" });
   await profiles.fill(

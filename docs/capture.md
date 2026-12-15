@@ -2,12 +2,18 @@
 
 A viewer clicks A, notices B while the old grid is still visible, then presses Back to find a different grid. Success means B is already searchable under the original surface, even if the next request never returns B. The click is a chance to flush pending work. It must never mark the end of observation.
 
+## Just missed
+
+On a trusted click on a visible recommendation, the content script checks other watch links in the foreground document. It collects up to 50 unique visible recommendations, excluding the clicked video. The outgoing region can contribute more IDs until navigation finishes, the page hides or two seconds pass. A click that opens a new tab takes only the initial selection.
+
+The worker stores IDs and the click time in IndexedDB alongside capture settings. The latest qualifying click across YouTube tabs replaces the previous selection, even when empty. The popup and Library resolve IDs against current history, so titles and thumbnails reflect the latest saved entry. Pausing prevents new snapshots. Removal, eviction and clearing history also prune the selection. No extra titles, screenshots or copies of the page are saved.
+
 ## Hot path in the content script
 
 1. Discover cards in Home, Sidebar and End screen using a bundled adapter and the current local layout profile. MutationObserver discovers inserted and recycled nodes. Network responses and offscreen preload lists cannot create history entries.
 2. Use IntersectionObserver with a zero threshold and require positive visible area in a foreground document. Exclude hidden containers and inactive end screens. Recheck on tab visibility changes and reused nodes. No dwell requirement. This approximates exposure, not gaze or perfect occlusion detection.
 3. Snapshot immutable IDs, titles, surface, time and route generation immediately when eligible. Send small batches promptly to the worker for durable writes. Never wait for a click, AI, thumbnail, indexing or an idle timer. Suppress unchanged repeats within a route.
-4. On capture-phase pointerdown and click (including keyboard activation), check the bounded set of nearby cards synchronously for current visibility and flush without blocking navigation. Keep observing outgoing containers through the transition. Check changed cards while the old grid remains connected, even after the URL changes. Track the incoming grid separately. Retire outgoing observers when their containers disappear or are repurposed. Flush known snapshots on pagehide as a last resort.
+4. On pointerdown, flush nearby cards. On a qualifying click, including keyboard activation, recheck watch links synchronously for current visibility. Navigation never waits for a storage response. Keep observing outgoing containers through the transition. Check changed cards while the old grid remains connected, even after the URL changes. Track the incoming grid separately. Retire outgoing observers when their containers disappear or are repurposed. Flush known snapshots on pagehide as a last resort.
 5. Accept delayed batches under their original surface subject to pause and deletion fences. Preserve observation order when delivery is reversed. A late old batch must never evict newer items. A destroyed tab can lose unacknowledged events. Measure this in the navigation tests.
 
 ## Automatic repair in v0.3.1

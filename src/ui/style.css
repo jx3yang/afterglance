@@ -333,3 +333,72 @@ input::placeholder {
 .repairs li {
   margin-bottom: 10px;
 }
+nav {
+  flex-wrap: wrap;
+}
+.popup nav {
+  gap: 2px;
+  justify-content: space-between;
+}
+.popup nav button {
+  padding: 7px 6px;
+  font-size: 12px;
+}
+.colorsToggle {
+  margin-left: auto;
+  border: 1px solid var(--border);
+}
+.colorsToggle[aria-expanded="true"] {
+  background: var(--hover);
+}
+.colors,
+.trim {
+  background: var(--field);
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  margin-bottom: 12px;
+}
+.colors [role="group"] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.colors button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 30px;
+  height: 32px;
+  min-width: 32px;
+  padding: 4px;
+}
+.colors button:first-child {
+  padding: 4px 10px;
+}
+.colors button[aria-pressed="true"]:not(:first-child) {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.colors b {
+  text-transform: capitalize;
+}
+.retention {
+  margin: 18px 0;
+}
+.retention select {
+  margin-left: 8px;
+  padding: 6px;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.trim {
+  margin: 8px 0;
+}
+.trim p {
+  margin: 0 0 10px;
+}

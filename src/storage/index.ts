@@ -16,7 +16,11 @@ interface State {
   paused: boolean
   generation: number
 }
+type Retention = 200 | 500 | 1000
+type Missed = { ids: string[]; clickedAt: number }
 interface Metadata extends State {
+  retention?: Retention
+  missed?: Missed
   legacy?: ImportCounts
 }
 interface Schema extends DBSchema {
@@ -25,7 +29,12 @@ interface Schema extends DBSchema {
   history: { key: Surface; value: CaptureItem[] }
 }
 
-const limit = 200
+// Older databases have no retention field and retain their original cap.
+function retention(meta: Metadata): Retention {
+  return meta.retention === 500 || meta.retention === 1000
+    ? meta.retention
+    : 200
+}
 const initial: Metadata = { paused: false, generation: 0 }
 const emptyImport: ImportCounts = { imported: 0, skipped: 0, collisions: 0 }
 let connection: Promise<IDBPDatabase<Schema>> | undefined
@@ -88,9 +97,101 @@ export async function state(): Promise<State> {
   return snapshot((await db.get('settings', 'capture')) ?? initial)
 }
 
-export async function list(): Promise<CaptureItem[]> {
+// Read both stores in a single snapshot for the extension UI. The capture
+// script only receives state(), never saved IDs or preferences.
+export async function library() {
   const db = await database()
-  return (await db.getAll('history')).flat().sort(newestFirst)
+  const tx = db.transaction(['settings', 'history'])
+  const [settings, rows] = await Promise.all([
+    tx.objectStore('settings').get('capture'),
+    tx.objectStore('history').getAll(),
+    tx.done,
+  ])
+  const meta = settings ?? initial
+  const items = rows.flat().sort(newestFirst)
+  let missed: Missed | undefined
+  if (meta.missed) {
+    const saved = new Set(items.map((item) => item.videoId))
+    missed = {
+      ...meta.missed,
+      ids: meta.missed.ids.filter((id) => saved.has(id)),
+    }
+  }
+  return { items, ...snapshot(meta), retention: retention(meta), missed }
+}
+
+export async function list(): Promise<CaptureItem[]> {
+  return (await library()).items
+}
+
+export async function saveMissed(
+  ids: unknown,
+  clickedAt: unknown,
+  generation: number,
+): Promise<boolean> {
+  if (
+    !Array.isArray(ids) ||
+    ids.length > 50 ||
+    !ids.every((id) => typeof id === 'string' && /^[\w-]{11}$/.test(id)) ||
+    new Set(ids).size !== ids.length ||
+    typeof clickedAt !== 'number' ||
+    !Number.isSafeInteger(clickedAt) ||
+    clickedAt <= 0 ||
+    clickedAt > Date.now() + 60000
+  )
+    throw new TypeError('Invalid navigation snapshot')
+  const next = { ids: [...ids], clickedAt }
+  return write(async (tx, meta) => {
+    if (
+      meta.paused ||
+      generation !== meta.generation ||
+      (meta.missed &&
+        (clickedAt < meta.missed.clickedAt ||
+          (clickedAt === meta.missed.clickedAt &&
+            next.ids.length < meta.missed.ids.length)))
+    )
+      return false
+    // An empty selection supersedes the previous click too. The same click
+    // may receive updated IDs until the outgoing view disappears.
+    meta.missed = next
+    await tx.objectStore('settings').put(meta, 'capture')
+    return true
+  })
+}
+
+// Keep a reference when another surface still holds the video. Drop only
+// evicted IDs because capture messages for a new click can still be in flight.
+async function pruneMissed(tx: Write, meta: Metadata, evicted: Set<string>) {
+  const missed = meta.missed
+  if (!evicted.size || !missed?.ids.some((id) => evicted.has(id))) return false
+  const rows = await tx.objectStore('history').getAll()
+  for (const row of rows.flat()) evicted.delete(row.videoId)
+  missed.ids = missed.ids.filter((id) => !evicted.has(id))
+  return true
+}
+
+export async function setRetention(value: unknown, confirmed = false) {
+  if (value !== 200 && value !== 500 && value !== 1000)
+    throw new TypeError('Invalid history limit')
+  return write(async (tx, meta) => {
+    const previous = retention(meta)
+    if (value === previous) return
+    if (value < previous) {
+      if (confirmed !== true) throw new Error('Confirm history reduction')
+      const history = tx.objectStore('history')
+      const evicted = new Set<string>()
+      for (const surface of surfaces) {
+        const rows = await history.get(surface)
+        if (!rows || rows.length <= value) continue
+        for (const item of rows.slice(value)) evicted.add(item.videoId)
+        await history.put(rows.slice(0, value), surface)
+      }
+      await pruneMissed(tx, meta, evicted)
+      meta.generation++
+    }
+    meta.retention = value
+    await tx.objectStore('settings').put(meta, 'capture')
+  })
 }
 
 function newestFirst(a: CaptureItem, b: CaptureItem) {
@@ -103,6 +204,8 @@ export async function save(
 ): Promise<boolean> {
   return write(async (tx, meta) => {
     if (meta.paused || generation !== meta.generation) return false
+    const limit = retention(meta)
+    const evicted = new Set<string>()
     const history = tx.objectStore('history')
     for (const surface of surfaces) {
       const batch = items.filter((item) => item.surface === surface)
@@ -115,8 +218,15 @@ export async function save(
         if (!unique.has(item.videoId)) unique.set(item.videoId, item)
         if (unique.size === limit) break
       }
+      if (meta.missed && unique.size === limit) {
+        for (const item of current) {
+          if (!unique.has(item.videoId)) evicted.add(item.videoId)
+        }
+      }
       await history.put([...unique.values()], surface)
     }
+    if (await pruneMissed(tx, meta, evicted))
+      await tx.objectStore('settings').put(meta, 'capture')
     return true
   })
 }
@@ -137,7 +247,10 @@ async function erase(videoId?: string): Promise<State> {
     const history = tx.objectStore('history')
     if (videoId === undefined) {
       await history.clear()
+      delete meta.missed
     } else {
+      if (meta.missed)
+        meta.missed.ids = meta.missed.ids.filter((id) => id !== videoId)
       for (const surface of surfaces) {
         const current = await history.get(surface)
         if (current?.some((item) => item.videoId === videoId)) {
@@ -176,6 +289,7 @@ export async function migrate(legacy: unknown): Promise<MigrationResult> {
   if (!parsed) return { status: 'invalid', ...emptyImport }
   return write<MigrationResult>(async (tx, meta) => {
     if (meta.legacy) return { status: 'already-imported', ...meta.legacy }
+    const limit = retention(meta)
     const counts = {
       imported: 0,
       skipped: parsed.skipped,
