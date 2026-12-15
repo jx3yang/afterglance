@@ -45,6 +45,7 @@
 <p>A separate unpacked installation has its own history. The v1 importer requires the original extension identity and storage. Never test migration against your only copy of real history.</p>
 <h2 id="section-2">Development</h2>
 <p><a href="results.html">Recorded performance and AI correctness results</a> · Run <code>npm run eval</code> for the synthetic model checks.</p>
+<p>Run <code>npm run teacher</code> for the <a href="search.html">offline teacher agreement and fine-tuning experiment</a>. The experimental weights stay outside the extension.</p>
 <p>Run <code>npm run bench</code> for the <a href="benchmark.html">reproducible headless performance suite</a>. It compares capture on and off, then measures popup and search latency.</p>
 <p>For personalized testing, use the <a href="login.html">one-time local sign-in guide</a> or ask Codex to use <code>$afterglance-login</code>. The dedicated browser manages your session.</p>
 <p><a href="browser-verification.html">Browser verification guide</a> · Run <code>npm run verify</code> for simulated feeds and <code>npm run verify:live</code> for signed-out YouTube. Open the generated HTML reports under <code>artifacts/browser/</code> to review screenshots and DOM snapshots.</p>

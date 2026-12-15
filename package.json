@@ -15,7 +15,8 @@
     "login:personal": "node scripts/login-personal.mjs",
     "bench": "npm run build && node tests/bench/run.mjs",
     "docs": "node scripts/docs.mjs",
-    "docs:check": "node scripts/docs.mjs --check"
+    "docs:check": "node scripts/docs.mjs --check",
+    "teacher": "vitest run tests/teacher"
   },
   "dependencies": {
     "idb": "^8.0.3",

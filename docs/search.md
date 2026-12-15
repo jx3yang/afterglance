@@ -24,6 +24,27 @@ The packaged [static-retrieval-mrl-en-v1 model](https://huggingface.co/sentence-
 
 The JavaScript encoder approximates tokenization with normalized words, omitting punctuation and unknown pieces. It sums vectors and normalizes the result. Embeddings live only in memory, cached by immutable history object, and become eligible for garbage collection with those objects. The initial implementation runs synchronously on the UI thread after asynchronous extension-local file loading. A missing or invalid model leaves text search available.
 
+## Offline teacher experiment
+
+Run `npm run teacher` under Node 22 after `npm ci`. The command reads only local synthetic data and the bundled English model. It trains from scratch and writes reports under `artifacts/teacher/`. No account, API key, network request or browser history is needed. [Review the benchmark and limitations](../benchmarks/README.md).
+
+Each line of the [training set](../tests/teacher/train.txt) and [test set](../tests/teacher/test.txt) contains a target title, a nearby distractor, a short request, a longer request and an unrelated request, separated by vertical bars. The assistant supplied the labels with the cases before scoring. The first two requests target that title and the third has no answer. The two splits have different titles and queries, although topics can overlap. Each query competes against every title in its own split. SHA-256 ordering avoids relying on target position.
+
+Agreement counts an identical first choice, including an empty result for a no-match label. A positive top-five hit requires the intended title in the first five returned results. The learned models omit titles scoring at or below the no-answer score. The JSON uses zero-based title IDs and 80 for a no-match label. Empty rankings indicate abstention.
+
+### Training
+
+1. Compare the actual keyword and semantic search functions on synthetic records with the same timestamp, surface and empty channel.
+2. Fit nine global ranking weights by maximizing the log probability of the teacher’s chosen title or abstention. Features include cosine similarity, token alignment, lexical overlap and the gap to the nearest competitor. This is hard-label distillation. The student evaluates all titles and uses its own preprocessing, so the comparison includes changes to candidate selection.
+3. Starting from that ranker, maximize expected reward over the 81 actions with a one-step contextual bandit. Correct decisions earn +1. Missing a relevant video earns 0, a wrong video earns −1 and a false match on an absent query earns −2. The [trainer](../tests/teacher/ranker.ts) enumerates all actions to compute the policy gradient exactly. This is an offline experiment without human feedback.
+4. In a separate branch, freeze the distilled ranker and fit 256 residual weights on the pooled query embedding. Then apply a smaller policy update to those weights alone. The vocabulary and quantized token table stay frozen. Learned parameters are stored only in the experiment report.
+
+### Repeat with an independent judge
+
+1. Run `npm run teacher`. Give only `train-blind.json` and `test-blind.json` from `artifacts/teacher/` to a judge in separate fresh contexts. The packets contain synthetic titles, requests and instructions. Keep the labeled files, previous answers and model predictions out of those contexts.
+2. Save each response as `train.json` or `test.json` under `artifacts/judge/`. Each response needs the packet’s unchanged key and an answers array in the original order. Record the model version and settings with the evaluation. The key checks packet identity, not the judge’s interpretation.
+3. Run `AFTERGLANCE_TEACHER_LABELS=artifacts/judge npm run teacher` in Bash. The runner validates the keys, counts and ID ranges. It trains with the replacement training labels, then reads the separate test decisions for scoring. Review `artifacts/teacher/external.json`. Only the bundled synthetic pilot has been evaluated so far.
+
 ## Reproduce the evaluation
 
 Run `npm run eval` from the project root. The original suite generates 600 occurrences covering 30 topics, each with a repeated video and 18 related distractors. The additional suite uses 120 occurrences across 30 different topics and includes longer descriptions. Both run with semantic search enabled and disabled. The reports in `artifacts/eval/` include failures.

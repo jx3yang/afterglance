@@ -1,0 +1,2901 @@
+{
+  "teacher": "assistant-authored synthetic labels",
+  "hashes": {
+    "trainLabels": "82ba5afc576a88e696219755b7ee0fd3ca7507edf0e25fa2c2286433f9294d86",
+    "testLabels": "d1b96769300324ddcf926d5f978dd8f2660caaff7bff972b19222c8d56921084",
+    "training": "f05146844ea66d9a2e6a1733150c8599ff78aef680b375e60e07300c4bf8c0cf",
+    "test": "3274e9bedb94e70957e75bbc9467aa045ee3b7899a0eec3b1596402406883d4d",
+    "vocab": "0d56a99e0a09e81bd2aa634866519233d03ee6a0b1a195b68269efd6e7d638d2",
+    "weights": "a30c1ed933697506dc3cd5deaec76bc7a81790bd050e7560cb254280ac687904"
+  },
+  "features": [
+    "candidateBias",
+    "pooled",
+    "queryMean",
+    "weakest",
+    "support",
+    "titleMean",
+    "exactCoverage",
+    "exactTitle",
+    "margin"
+  ],
+  "distilled": [
+    -5.376560038142244,
+    4.7480421799523,
+    0.33025558856955084,
+    0.43939074303030273,
+    5.602290444673355,
+    4.055137049717751,
+    -8.095072731305857,
+    0,
+    6.242008010439767
+  ],
+  "policy": [
+    -7.511511631141293,
+    4.181756659437727,
+    -0.8464568153587247,
+    1.9357469525791409,
+    6.028035907063987,
+    2.9968316274541293,
+    -10.334483728201901,
+    0,
+    9.490126990534025
+  ],
+  "adapter": [
+    -5.376560038142244,
+    4.7480421799523,
+    0.33025558856955084,
+    0.43939074303030273,
+    5.602290444673355,
+    4.055137049717751,
+    -8.095072731305857,
+    0,
+    6.242008010439767,
+    -0.09765889578292869,
+    -0.1948929841467993,
+    -0.19452410593263775,
+    -0.21782061644544776,
+    0.1742701968756403,
+    0.3591712450908192,
+    0.24813714043188337,
+    -0.12440873155451374,
+    0.4391203787750917,
+    -0.11566004919993018,
+    -0.2587265092899281,
+    0.09580431871623561,
+    -0.2651299297079128,
+    0.1721318210682782,
+    -0.1030820010477509,
+    0.030493738668112627,
+    -0.10121284959230775,
+    -0.034889687588265585,
+    0.2116903887680567,
+    0.00669268844072534,
+    -0.559880180413501,
+    0.08475043025559255,
+    0.07313487064263434,
+    -0.1735154227217392,
+    0.027181173402203048,
+    -0.21796934110448266,
+    0.040946200106370526,
+    0.08634955825463787,
+    0.39303551624322736,
+    0.06174670025637467,
+    0.06892741044233096,
+    0.3152814138868666,
+    0.04484766799522721,
+    0.10182407790551316,
+    0.1535184329530923,
+    -0.1731123477505912,
+    -0.33308915766222613,
+    -0.06149257025651205,
+    0.13240905721176022,
+    -0.23198300940716549,
+    -0.06102155444793913,
+    0.10478022084803501,
+    0.06096428768329528,
+    -0.03183706176810734,
+    0.22807758755422425,
+    -0.1851890583505088,
+    0.004553958536311203,
+    0.18030772463098282,
+    -0.24601079472497298,
+    -0.21822153637966157,
+    0.046413152045291915,
+    -0.07488010842774667,
+    -0.14938713216468352,
+    0.08888010135922815,
+    -0.12183030160009052,
+    -0.18405439252330164,
+    -0.10506727042030224,
+    -0.4102326088662585,
+    -0.08654046520524303,
+    0.3428824060733316,
+    -0.023677414697007487,
+    0.11922385635730445,
+    0.007941475327305788,
+    0.1741383083102041,
+    0.13311328727656227,
+    0.000568553265999777,
+    -0.03550137256465896,
+    0.10470149062566687,
+    -0.2810451517721811,
+    -0.0026855805515521016,
+    -0.09826912564628987,
+    -0.24270527724839178,
+    0.032625279810477824,
+    0.14730065665993258,
+    0.14958746119799873,
+    0.02615384066344666,
+    0.13164062548057157,
+    0.11382092893162268,
+    0.23188955827341518,
+    -0.23144056657631912,
+    0.11380229825599895,
+    -0.020021157600981086,
+    -0.6917750722821189,
+    -0.35845774235063804,
+    0.06748493393944348,
+    0.03109572649088896,
+    -0.09036046655075781,
+    -0.16081962864426919,
+    -0.1331295675868857,
+    0.09538110565580253,
+    -0.07733522046014417,
+    -0.0563586261284136,
+    0.11388724647414693,
+    0.3268244062005596,
+    0.271221499068892,
+    -0.13495443009618915,
+    -0.12255573600971105,
+    -0.3028277824261245,
+    0.18049372345976006,
+    0.1382228289503247,
+    0.023928708798880396,
+    0.10955209552554325,
+    -0.0030437446001391056,
+    -0.12103895495238118,
+    0.23150728658312295,
+    0.022937849704368414,
+    0.23473369998189636,
+    0.17022364351214883,
+    -0.23062516437603597,
+    -0.15736113338500995,
+    0.4356446431672797,
+    -0.00035144197763960726,
+    0.1965816470563078,
+    -0.28638096684249903,
+    0.1494639958589646,
+    0.1381521397633733,
+    -0.2144797279253474,
+    -0.09968672613758063,
+    -0.12415881303094564,
+    0.1486564359767864,
+    0.07523275098215652,
+    0.16648422717231673,
+    -0.2674250218453364,
+    -0.11425556181586576,
+    0.004183407139001601,
+    0.24281279318502044,
+    -0.1841047262293681,
+    0.28760924513954295,
+    0.18258202973313242,
+    -0.3295457499615706,
+    -0.11762660289520446,
+    0.09807994971534195,
+    -0.021983314912457422,
+    -0.07394026259175585,
+    -0.13746424108336452,
+    0.1219225895405414,
+    -0.1513074142939724,
+    -0.2721067492832191,
+    -0.010245958111883452,
+    -0.03371132891613699,
+    -0.14484958933563008,
+    -0.0835568772523437,
+    0.1261880145665899,
+    0.23448676056577797,
+    -0.12310372227786946,
+    -0.17599279519457636,
+    -0.12434159738099415,
+    -0.18972213570907623,
+    0.06947426932080854,
+    -0.21056304427013026,
+    0.23140591363025323,
+    -0.142219974519888,
+    0.023258587157247202,
+    0.23997525837315434,
+    0.10877068921387571,
+    0.06288248485132862,
+    -0.01530946901961032,
+    0.04590094728794061,
+    -0.04611262713346139,
+    0.14214443577307187,
+    -0.19421160378492794,
+    0.04909692390387258,
+    -0.0009092265268086255,
+    0.22471910645589568,
+    0.11436586030809764,
+    0.04005048956681584,
+    -0.016899859924356234,
+    -0.11904507630805913,
+    0.028604451205082378,
+    0.02619832486908002,
+    0.23100737198326665,
+    -0.1725144629791491,
+    -0.24145169835611702,
+    0.08212752353364038,
+    0.26164577521728277,
+    -0.018937903520793574,
+    -0.3055050961491143,
+    -0.1259428334274447,
+    -0.05569562638603642,
+    0.3088230137342032,
+    -0.23045418609889085,
+    0.10734971870277286,
+    0.10327176337082461,
+    0.08027559315403877,
+    -0.10129530665392118,
+    -0.1234218519081645,
+    0.0444513053770648,
+    -0.010261121310306827,
+    -0.23350946329101138,
+    -0.11381726519294647,
+    -0.14541268661071247,
+    0.2773770615689337,
+    0.020348684909846454,
+    0.30649531399292845,
+    -0.1709422917532598,
+    0.06829027022918129,
+    -0.15126461029976415,
+    -0.15555945919690847,
+    0.07943852063746223,
+    0.05292738188185161,
+    -0.03966870681971496,
+    -0.019010333895877658,
+    0.05325831231711196,
+    0.014859924500645962,
+    0.002195833390444103,
+    -0.2803540453517598,
+    -0.08821985715196715,
+    0.003994648381760931,
+    0.08470251729353243,
+    -0.07777772700540454,
+    0.07690693743154034,
+    -0.03579990931281123,
+    0.2398102778556747,
+    0.07119012106847743,
+    -0.1624695854685069,
+    0.20277703444607348,
+    0.10984956611831068,
+    -0.04767359214775024,
+    0.11639873488475062,
+    0.08611990784034607,
+    -0.23996854043969745,
+    0.31046926963896176,
+    0.2350774254367854,
+    -0.31804007799012624,
+    0.18166798008333881,
+    0.24889961221510135,
+    0.036694905272766025,
+    0.16488016821134818,
+    -0.14527853147775996,
+    -0.42142910902700903,
+    0.22051812566009124,
+    0.10394487262025982,
+    0.06009013565240991,
+    -0.11319316191260029,
+    0.3044871110783031,
+    0.6157359087545854,
+    -0.21201977721255214,
+    0.05378659853978141,
+    -0.06864188505661895,
+    0.1932306008808355,
+    -0.253468108032952,
+    -0.13178687003939762,
+    0.154780668276938,
+    0.12215988116249747,
+    0.5039363351305798,
+    -0.07238776200505055,
+    -0.07328305729530799,
+    -0.03367182081761347,
+    0.028091042285979136,
+    0.16528977446162318,
+    -0.2291520599070836,
+    0.34014483291062764,
+    0.16347339573539965,
+    0.010749651614898945,
+    0.07435428363927643,
+    0.08725616719098186
+  ],
+  "adapterRL": [
+    -5.376560038142244,
+    4.7480421799523,
+    0.33025558856955084,
+    0.43939074303030273,
+    5.602290444673355,
+    4.055137049717751,
+    -8.095072731305857,
+    0,
+    6.242008010439767,
+    -0.3001850353085127,
+    -0.4500844890915634,
+    -0.43877480418540443,
+    -0.4974188412933118,
+    -0.08704205915205435,
+    0.1376856353892082,
+    0.10259129811636217,
+    -0.3879630982723538,
+    0.29326118345057806,
+    -0.3794276176854144,
+    -0.5365301303760858,
+    -0.04264074118753942,
+    -0.5280758685247277,
+    0.011175442690028587,
+    -0.07875711669525527,
+    -0.23379493704676324,
+    -0.3774659385730886,
+    -0.29173960989885395,
+    -0.01598485221146891,
+    -0.2741145054164388,
+    -0.8427024908098812,
+    -0.1901893054453064,
+    -0.13172327992515628,
+    -0.4297395544994267,
+    -0.17543426152124925,
+    -0.4692753114296623,
+    -0.114630676818961,
+    -0.1512008337243437,
+    0.591212168828095,
+    -0.09845448854730618,
+    0.02708027473331654,
+    0.04511578675736931,
+    -0.10812010246248033,
+    -0.08964244840832236,
+    0.15439472533403817,
+    -0.40919446043584573,
+    -0.5818887243366685,
+    -0.1389403584758666,
+    0.1376739831025477,
+    -0.4857008282115157,
+    -0.30375640215580985,
+    0.06006979860428362,
+    -0.1183240168984497,
+    -0.1800053240274683,
+    0.1701068933150792,
+    -0.4543723357906769,
+    -0.0718736890759541,
+    -0.02219643357717878,
+    -0.41624485297306646,
+    -0.4639442948736084,
+    -0.2081184739488802,
+    -0.26835112434823666,
+    -0.3843689088299243,
+    0.03393609020350498,
+    -0.33988537687243886,
+    -0.40061017281263533,
+    -0.3397581832493904,
+    -0.6732243623361471,
+    -0.23073549982807967,
+    0.5255144231536862,
+    -0.19647733240398785,
+    0.0652108379939183,
+    -0.23184578095573385,
+    0.24421263292480197,
+    -0.02605581143203924,
+    -0.04846527029144188,
+    -0.229485835924739,
+    0.10741933708777078,
+    -0.47206725453445186,
+    -0.22822659494215283,
+    -0.28234521290234693,
+    -0.4880636990007186,
+    -0.07259637936247378,
+    -0.0030964040573491186,
+    0.03307982387732199,
+    -0.0904501302025123,
+    0.01186277301497694,
+    -0.11537691557805091,
+    0.24385236466637036,
+    -0.45903581082665884,
+    0.06432595923591454,
+    -0.10972859084551694,
+    -0.973751027919484,
+    -0.5854178111182095,
+    -0.04848584063090956,
+    -0.015026813431950375,
+    -0.24361449785802944,
+    -0.31433332694246036,
+    -0.1378554478672444,
+    0.04479575090005295,
+    -0.34032627508034463,
+    -0.221513963476193,
+    0.043820521046916264,
+    0.37929743150751544,
+    0.32192159783038343,
+    -0.34181445843858355,
+    -0.3385292602373756,
+    -0.5827799170777436,
+    0.1690565738883308,
+    0.0062305220078730265,
+    -0.12856468745216362,
+    0.06361158450553987,
+    -0.184951500853059,
+    -0.29328177582628273,
+    0.11293337492378573,
+    0.07380620241782439,
+    0.10157254074059721,
+    0.097966071182261,
+    -0.4833687807818175,
+    -0.17469940107252965,
+    0.6000999423175748,
+    -0.2386348438013178,
+    0.02538010616431472,
+    -0.5307100456380062,
+    0.13265189262526614,
+    -0.09399525262792788,
+    -0.4224887302781013,
+    -0.3429404828162682,
+    -0.3435050791411085,
+    0.17049199836685255,
+    0.0929963811779127,
+    0.21505379135295624,
+    -0.4523954204211775,
+    -0.1848092306209567,
+    -0.25479157105590905,
+    0.2854830314671319,
+    -0.41568885667480465,
+    0.23826005870371855,
+    0.1855681735032106,
+    -0.5326746813580966,
+    -0.2282888489265404,
+    0.1807975519718918,
+    -0.06461946644343124,
+    -0.25864762665278,
+    -0.39094212632770337,
+    -0.05622324194166537,
+    -0.2559994188399589,
+    -0.4069811666790503,
+    -0.030433888082993125,
+    -0.17717846315655017,
+    -0.28512946276366596,
+    -0.1300292418380137,
+    0.04095559830780485,
+    0.23806051935484546,
+    -0.3980430955680194,
+    -0.32177057338847226,
+    -0.2996245280129261,
+    -0.42265806221148805,
+    -0.12546600990840096,
+    -0.39692334528515283,
+    0.19657558250773804,
+    -0.23295505578070755,
+    -0.1306367700050049,
+    0.23531288201572467,
+    0.09097847235186253,
+    -0.02309445901001295,
+    0.013836114452881692,
+    -0.14320556268522974,
+    -0.24844073721129714,
+    0.18614662888293498,
+    -0.380193223697545,
+    -0.16443974942070796,
+    -0.1461142109530389,
+    0.18144010659619556,
+    0.072077907673909,
+    0.058311334307003936,
+    -0.2629651314659957,
+    -0.3389562452623816,
+    -0.05788797148745569,
+    0.004736648581333859,
+    0.1643595018886421,
+    -0.23384405761802407,
+    -0.4033629974532523,
+    0.03636813577846338,
+    0.40907614487218547,
+    -0.22481945620012822,
+    -0.5840413577012903,
+    -0.1770769473910522,
+    -0.26764279428561266,
+    0.320003188728169,
+    -0.47277319350863073,
+    0.059595193557428684,
+    -0.12814810507443467,
+    0.0298731655375434,
+    -0.15875410075879842,
+    -0.2233928065571602,
+    0.08122637556012675,
+    -0.05834687046147507,
+    -0.3641485387601737,
+    -0.30680692475016264,
+    -0.37107386923231667,
+    0.32303360289305166,
+    -0.05871254831339252,
+    0.22903075831601227,
+    -0.2204014792833607,
+    0.21041908270631046,
+    -0.27319319935561964,
+    -0.328759522007271,
+    0.036034040744062835,
+    -0.1493345201761093,
+    -0.2114075397023196,
+    -0.22754797689884,
+    0.006712031375266927,
+    -0.13368497006742835,
+    -0.15478006150186585,
+    -0.5317693766176403,
+    -0.22172533144481285,
+    -0.12712147855932857,
+    0.03625193270967277,
+    -0.1330838777865026,
+    0.024303669822802024,
+    -0.1527756788980857,
+    0.10170145948091307,
+    -0.14335601636095777,
+    -0.3782602412275268,
+    0.20852950816689672,
+    0.07529469675972575,
+    -0.10614404275146334,
+    0.014735137946308636,
+    0.04169097257672141,
+    -0.4645659069355937,
+    0.27073272646264485,
+    0.17966099551209452,
+    -0.5503060977382463,
+    0.1316483053486916,
+    0.28970473583830786,
+    -0.02126186006373196,
+    0.009626323230909808,
+    -0.2766721790416725,
+    -0.6996861243782743,
+    0.14345014136462603,
+    -0.014785832015238446,
+    -0.1949543921253032,
+    -0.30496363762503603,
+    0.12644808065905355,
+    0.8723716568853589,
+    -0.44770985843520167,
+    -0.07164960184400647,
+    -0.18361526777298667,
+    0.282319543843406,
+    -0.4237364553665767,
+    -0.27126228153193166,
+    0.1559192607456851,
+    0.10188013076601019,
+    0.590750182780223,
+    -0.3158344858181886,
+    -0.287227977409608,
+    -0.12715087878077327,
+    -0.056199272153306404,
+    0.12369405363964465,
+    -0.47558679864442793,
+    0.3038117407116502,
+    0.10952139446928812,
+    -0.1484094768285771,
+    -0.08038021730168438,
+    -0.07642660160232696
+  ],
+  "metrics": {
+    "keyword": {
+      "exactTitleTop1": 80,
+      "agreement": 55,
+      "total": 120,
+      "percent": 45.8,
+      "kappa": 0.233,
+      "shortTop1": 15,
+      "longTop1": 0,
+      "positiveTop1": 15,
+      "positiveTop5": 15,
+      "positives": 80,
+      "correctAbstentions": 40,
+      "negatives": 40,
+      "reward": 55
+    },
+    "production": {
+      "exactTitleTop1": 80,
+      "agreement": 68,
+      "total": 120,
+      "percent": 56.7,
+      "kappa": 0.528,
+      "shortTop1": 37,
+      "longTop1": 21,
+      "positiveTop1": 58,
+      "positiveTop5": 63,
+      "positives": 80,
+      "correctAbstentions": 10,
+      "negatives": 40,
+      "reward": 1
+    },
+    "distilled": {
+      "exactTitleTop1": 80,
+      "agreement": 81,
+      "total": 120,
+      "percent": 67.5,
+      "kappa": 0.63,
+      "shortTop1": 39,
+      "longTop1": 21,
+      "positiveTop1": 60,
+      "positiveTop5": 60,
+      "positives": 80,
+      "correctAbstentions": 21,
+      "negatives": 40,
+      "reward": 42
+    },
+    "policy": {
+      "exactTitleTop1": 80,
+      "agreement": 68,
+      "total": 120,
+      "percent": 56.7,
+      "kappa": 0.423,
+      "shortTop1": 21,
+      "longTop1": 9,
+      "positiveTop1": 30,
+      "positiveTop5": 30,
+      "positives": 80,
+      "correctAbstentions": 38,
+      "negatives": 40,
+      "reward": 64
+    },
+    "adapter": {
+      "exactTitleTop1": 80,
+      "agreement": 81,
+      "total": 120,
+      "percent": 67.5,
+      "kappa": 0.63,
+      "shortTop1": 39,
+      "longTop1": 21,
+      "positiveTop1": 60,
+      "positiveTop5": 60,
+      "positives": 80,
+      "correctAbstentions": 21,
+      "negatives": 40,
+      "reward": 42
+    },
+    "adapterRL": {
+      "exactTitleTop1": 80,
+      "agreement": 81,
+      "total": 120,
+      "percent": 67.5,
+      "kappa": 0.63,
+      "shortTop1": 39,
+      "longTop1": 21,
+      "positiveTop1": 60,
+      "positiveTop5": 60,
+      "positives": 80,
+      "correctAbstentions": 21,
+      "negatives": 40,
+      "reward": 42
+    }
+  },
+  "titles": [
+    "Growing an Orchard from Seeds",
+    "Building Raised Garden Beds",
+    "Cleaning a Fish Tank",
+    "Foraging for Wild Mushrooms",
+    "Why Flamingos Are Pink",
+    "Unloading Cargo at a Busy Port",
+    "Why Airplane Windows Are Round",
+    "Typing Faster Without Looking",
+    "Why Your Voice Sounds Strange on Recordings",
+    "Turning Old Clothes into a Quilt",
+    "Why Penguins Cannot Fly",
+    "Choosing a Microphone for Streaming",
+    "A Beginner's Guide to Composting",
+    "Restoring a Rusty Pocket Watch",
+    "Speedrunning a Classic Platformer",
+    "What Causes the Northern Lights",
+    "Inside an Airport Control Tower",
+    "How a Mechanical Keyboard Works",
+    "Replacing the Screen on a Smartphone",
+    "Skiing in the French Alps",
+    "Building a Tiny House on Wheels",
+    "Cooking Rice in Bamboo",
+    "Rebuilding an Old Motorcycle Engine",
+    "How Hearing Aids Work",
+    "The Secret Life of City Foxes",
+    "Editing a Podcast for the First Time",
+    "Picking Cocoa Pods by Hand",
+    "How Ballet Dancers Balance on Their Toes",
+    "Why the Ocean Is Salty",
+    "Recording an Orchestra Live",
+    "Making Paper from Banana Stems",
+    "Mapping the Deepest Ocean Trenches",
+    "Packing Light for Business Travel",
+    "How to Grow Mushrooms Indoors",
+    "Making a Camera from a Cardboard Box",
+    "Inside a Coral Reef Aquarium",
+    "How to Brew Ginger Beer",
+    "The History of Grandfather Clocks",
+    "Finding North with a Compass",
+    "Why Thunder Follows Lightning",
+    "How to Play the Flute",
+    "Building a Bamboo Fence",
+    "Life in a Tropical Rainforest",
+    "A Day with a Wildlife Veterinarian",
+    "Making Gingerbread Houses",
+    "A Tour of the Opera House",
+    "A Guide to Bird Photography",
+    "A Train Ride Through the Swiss Alps",
+    "A Tour of an Underground Salt Mine",
+    "Inside a Chocolate Factory",
+    "How Octopuses Escape Aquariums",
+    "Whistling with Two Fingers",
+    "Growing Bananas in a Greenhouse",
+    "Building a Robot That Sorts Lego",
+    "How Sea Salt Is Harvested",
+    "The Science of Popcorn",
+    "Testing Phone Cases by Dropping Them",
+    "Opening Traps in Chess",
+    "Mastering the Chess Endgame",
+    "Life Aboard a Container Ship",
+    "Designing a Video Game Level",
+    "The Journey of a Lost Suitcase",
+    "My First Ride on an Electric Scooter",
+    "Making Perfume from Rose Petals",
+    "Repairing a Torn Bicycle Saddle",
+    "Adjusting the Height of Your Bike Seat",
+    "Pruning Roses in Spring",
+    "Midnight Sun in Norway",
+    "Growing Sweet Corn at Home",
+    "How to Read a Topographic Map",
+    "Choosing a Portrait Lens",
+    "The Art of Bonsai",
+    "Learning Sign Language for Beginners",
+    "How Sharks Detect Electricity",
+    "How Chameleons Change Color",
+    "Photographing Lightning at Night",
+    "How to Fold a Fitted Sheet",
+    "Renovating an Old Farmhouse",
+    "How Puffins Catch Fish",
+    "How Toy Bricks Are Manufactured"
+  ],
+  "noMatch": 80,
+  "outcomes": [
+    {
+      "query": "patching the cover of a cycling saddle",
+      "kind": "long",
+      "label": 64,
+      "keyword": [],
+      "production": [
+        64
+      ],
+      "distilled": [
+        64
+      ],
+      "policy": [
+        64
+      ],
+      "adapter": [
+        64
+      ],
+      "adapterRL": [
+        64
+      ]
+    },
+    {
+      "query": "replacing trailer tires",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "machine that separates toy blocks",
+      "kind": "long",
+      "label": 53,
+      "keyword": [],
+      "production": [
+        79,
+        53
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "ocean salinity explained",
+      "kind": "short",
+      "label": 28,
+      "keyword": [],
+      "production": [
+        28,
+        54
+      ],
+      "distilled": [
+        28,
+        54
+      ],
+      "policy": [],
+      "adapter": [
+        28,
+        54
+      ],
+      "adapterRL": [
+        28,
+        54
+      ]
+    },
+    {
+      "query": "tree climbing competition",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "taking photos with a homemade box",
+      "kind": "long",
+      "label": 34,
+      "keyword": [],
+      "production": [
+        34
+      ],
+      "distilled": [
+        34
+      ],
+      "policy": [
+        34
+      ],
+      "adapter": [
+        34
+      ],
+      "adapterRL": [
+        34
+      ]
+    },
+    {
+      "query": "missing luggage journey",
+      "kind": "short",
+      "label": 61,
+      "keyword": [],
+      "production": [
+        61
+      ],
+      "distilled": [
+        61
+      ],
+      "policy": [
+        61
+      ],
+      "adapter": [
+        61
+      ],
+      "adapterRL": [
+        61
+      ]
+    },
+    {
+      "query": "ship model building",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "fermenting a spicy fizzy drink",
+      "kind": "long",
+      "label": 36,
+      "keyword": [],
+      "production": [
+        36
+      ],
+      "distilled": [
+        36
+      ],
+      "policy": [],
+      "adapter": [
+        36
+      ],
+      "adapterRL": [
+        36
+      ]
+    },
+    {
+      "query": "perfume brand rankings",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        63
+      ],
+      "distilled": [
+        63
+      ],
+      "policy": [],
+      "adapter": [
+        63
+      ],
+      "adapterRL": [
+        63
+      ]
+    },
+    {
+      "query": "ballet pointe technique",
+      "kind": "short",
+      "label": 27,
+      "keyword": [],
+      "production": [
+        27
+      ],
+      "distilled": [
+        27
+      ],
+      "policy": [
+        27
+      ],
+      "adapter": [
+        27
+      ],
+      "adapterRL": [
+        27
+      ]
+    },
+    {
+      "query": "basic sign language",
+      "kind": "short",
+      "label": 72,
+      "keyword": [
+        72
+      ],
+      "production": [
+        72
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "shark electric senses",
+      "kind": "short",
+      "label": 73,
+      "keyword": [
+        73
+      ],
+      "production": [
+        73
+      ],
+      "distilled": [
+        73
+      ],
+      "policy": [
+        73
+      ],
+      "adapter": [
+        73
+      ],
+      "adapterRL": [
+        73
+      ]
+    },
+    {
+      "query": "antique timepiece restoration",
+      "kind": "short",
+      "label": 13,
+      "keyword": [],
+      "production": [
+        13
+      ],
+      "distilled": [
+        13
+      ],
+      "policy": [],
+      "adapter": [
+        13
+      ],
+      "adapterRL": [
+        13
+      ]
+    },
+    {
+      "query": "drawing fantasy maps",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        69,
+        60
+      ],
+      "distilled": [
+        69
+      ],
+      "policy": [],
+      "adapter": [
+        69
+      ],
+      "adapterRL": [
+        69
+      ]
+    },
+    {
+      "query": "wild animal vet routine",
+      "kind": "short",
+      "label": 43,
+      "keyword": [],
+      "production": [
+        43,
+        3
+      ],
+      "distilled": [
+        43
+      ],
+      "policy": [
+        43
+      ],
+      "adapter": [
+        43
+      ],
+      "adapterRL": [
+        43
+      ]
+    },
+    {
+      "query": "turning discarded plant stalks into writing material",
+      "kind": "long",
+      "label": 30,
+      "keyword": [],
+      "production": [
+        30
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "steaming grains inside a hollow stalk",
+      "kind": "long",
+      "label": 21,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "aquarium ticket discounts",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        35,
+        50
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "northern lights photography settings",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        15,
+        46,
+        75
+      ],
+      "distilled": [
+        15
+      ],
+      "policy": [],
+      "adapter": [
+        15
+      ],
+      "adapterRL": [
+        15
+      ]
+    },
+    {
+      "query": "why aircraft have curved windows instead of square ones",
+      "kind": "long",
+      "label": 6,
+      "keyword": [],
+      "production": [],
+      "distilled": [
+        6
+      ],
+      "policy": [],
+      "adapter": [
+        6
+      ],
+      "adapterRL": [
+        6
+      ]
+    },
+    {
+      "query": "storm photography after dark",
+      "kind": "short",
+      "label": 75,
+      "keyword": [],
+      "production": [
+        46,
+        75
+      ],
+      "distilled": [
+        75
+      ],
+      "policy": [],
+      "adapter": [
+        75
+      ],
+      "adapterRL": [
+        75
+      ]
+    },
+    {
+      "query": "daily routine of sailors on a cargo vessel",
+      "kind": "long",
+      "label": 59,
+      "keyword": [],
+      "production": [
+        5,
+        59
+      ],
+      "distilled": [
+        59,
+        5
+      ],
+      "policy": [],
+      "adapter": [
+        59,
+        5
+      ],
+      "adapterRL": [
+        59,
+        5
+      ]
+    },
+    {
+      "query": "popcorn machine rental",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        55
+      ],
+      "distilled": [
+        55
+      ],
+      "policy": [],
+      "adapter": [
+        55
+      ],
+      "adapterRL": [
+        55
+      ]
+    },
+    {
+      "query": "following a doctor who treats wild creatures",
+      "kind": "long",
+      "label": 43,
+      "keyword": [],
+      "production": [
+        43
+      ],
+      "distilled": [
+        43
+      ],
+      "policy": [],
+      "adapter": [
+        43
+      ],
+      "adapterRL": [
+        43
+      ]
+    },
+    {
+      "query": "penguin knitting patterns",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [],
+      "distilled": [
+        10
+      ],
+      "policy": [],
+      "adapter": [
+        10
+      ],
+      "adapterRL": [
+        10
+      ]
+    },
+    {
+      "query": "night vision goggles review",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "why Antarctic birds swim instead of flying",
+      "kind": "long",
+      "label": 10,
+      "keyword": [],
+      "production": [
+        10
+      ],
+      "distilled": [
+        10
+      ],
+      "policy": [],
+      "adapter": [
+        10
+      ],
+      "adapterRL": [
+        10
+      ]
+    },
+    {
+      "query": "salt intake recommendations",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        54,
+        48
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "why I sound weird when I hear myself played back",
+      "kind": "long",
+      "label": 8,
+      "keyword": [],
+      "production": [
+        8
+      ],
+      "distilled": [
+        8
+      ],
+      "policy": [
+        8
+      ],
+      "adapter": [
+        8
+      ],
+      "adapterRL": [
+        8
+      ]
+    },
+    {
+      "query": "sewing a patchwork blanket from worn shirts",
+      "kind": "long",
+      "label": 9,
+      "keyword": [],
+      "production": [
+        9
+      ],
+      "distilled": [
+        9
+      ],
+      "policy": [
+        9
+      ],
+      "adapter": [
+        9
+      ],
+      "adapterRL": [
+        9
+      ]
+    },
+    {
+      "query": "camera lens cleaning",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        70,
+        34,
+        46
+      ],
+      "distilled": [
+        70
+      ],
+      "policy": [],
+      "adapter": [
+        70
+      ],
+      "adapterRL": [
+        70
+      ]
+    },
+    {
+      "query": "homemade ginger beer",
+      "kind": "short",
+      "label": 36,
+      "keyword": [
+        36
+      ],
+      "production": [
+        36,
+        44
+      ],
+      "distilled": [
+        36
+      ],
+      "policy": [],
+      "adapter": [
+        36
+      ],
+      "adapterRL": [
+        36
+      ]
+    },
+    {
+      "query": "clothes dryer repair",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        9
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "freighter crew life",
+      "kind": "short",
+      "label": 59,
+      "keyword": [],
+      "production": [
+        59
+      ],
+      "distilled": [
+        59
+      ],
+      "policy": [
+        59
+      ],
+      "adapter": [
+        59
+      ],
+      "adapterRL": [
+        59
+      ]
+    },
+    {
+      "query": "creating stages for a computer game",
+      "kind": "long",
+      "label": 60,
+      "keyword": [],
+      "production": [
+        60
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "DIY mobile tiny home",
+      "kind": "short",
+      "label": 20,
+      "keyword": [],
+      "production": [],
+      "distilled": [
+        20
+      ],
+      "policy": [],
+      "adapter": [
+        20
+      ],
+      "adapterRL": [
+        20
+      ]
+    },
+    {
+      "query": "exploring tunnels where salt is dug out",
+      "kind": "long",
+      "label": 48,
+      "keyword": [],
+      "production": [
+        48,
+        54
+      ],
+      "distilled": [
+        48
+      ],
+      "policy": [],
+      "adapter": [
+        48
+      ],
+      "adapterRL": [
+        48
+      ]
+    },
+    {
+      "query": "contour map reading",
+      "kind": "short",
+      "label": 69,
+      "keyword": [],
+      "production": [
+        69,
+        31
+      ],
+      "distilled": [
+        69
+      ],
+      "policy": [
+        69
+      ],
+      "adapter": [
+        69
+      ],
+      "adapterRL": [
+        69
+      ]
+    },
+    {
+      "query": "restoring the motor of a vintage two wheeler",
+      "kind": "long",
+      "label": 22,
+      "keyword": [],
+      "production": [
+        22
+      ],
+      "distilled": [
+        22
+      ],
+      "policy": [
+        22
+      ],
+      "adapter": [
+        22
+      ],
+      "adapterRL": [
+        22
+      ]
+    },
+    {
+      "query": "riding the railway through snowy mountains",
+      "kind": "long",
+      "label": 47,
+      "keyword": [],
+      "production": [
+        47
+      ],
+      "distilled": [
+        47
+      ],
+      "policy": [
+        47
+      ],
+      "adapter": [
+        47
+      ],
+      "adapterRL": [
+        47
+      ]
+    },
+    {
+      "query": "using lines on a map to understand elevation",
+      "kind": "long",
+      "label": 69,
+      "keyword": [],
+      "production": [
+        69,
+        31
+      ],
+      "distilled": [
+        69
+      ],
+      "policy": [],
+      "adapter": [
+        69
+      ],
+      "adapterRL": [
+        69
+      ]
+    },
+    {
+      "query": "chocolate production tour",
+      "kind": "short",
+      "label": 49,
+      "keyword": [],
+      "production": [
+        49,
+        45
+      ],
+      "distilled": [
+        49
+      ],
+      "policy": [],
+      "adapter": [
+        49
+      ],
+      "adapterRL": [
+        49
+      ]
+    },
+    {
+      "query": "how diet gives tall wading birds rosy feathers",
+      "kind": "long",
+      "label": 4,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "mushroom soup recipe",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        33,
+        3
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "communicating with deaf people using hand gestures",
+      "kind": "long",
+      "label": 72,
+      "keyword": [],
+      "production": [
+        51
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "ocean wave sound effects",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        28,
+        8
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "octopus escape tricks",
+      "kind": "short",
+      "label": 50,
+      "keyword": [
+        50
+      ],
+      "production": [
+        50
+      ],
+      "distilled": [
+        50
+      ],
+      "policy": [
+        50
+      ],
+      "adapter": [
+        50
+      ],
+      "adapterRL": [
+        50
+      ]
+    },
+    {
+      "query": "motorbike engine rebuild",
+      "kind": "short",
+      "label": 22,
+      "keyword": [
+        22
+      ],
+      "production": [
+        22,
+        64,
+        44
+      ],
+      "distilled": [
+        22
+      ],
+      "policy": [
+        22
+      ],
+      "adapter": [
+        22
+      ],
+      "adapterRL": [
+        22
+      ]
+    },
+    {
+      "query": "pink paint samples",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        4
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "round plane windows",
+      "kind": "short",
+      "label": 6,
+      "keyword": [
+        6
+      ],
+      "production": [
+        6
+      ],
+      "distilled": [
+        6
+      ],
+      "policy": [
+        6
+      ],
+      "adapter": [
+        6
+      ],
+      "adapterRL": [
+        6
+      ]
+    },
+    {
+      "query": "video game console repairs",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        60,
+        18
+      ],
+      "distilled": [
+        60
+      ],
+      "policy": [],
+      "adapter": [
+        60
+      ],
+      "adapterRL": [
+        60
+      ]
+    },
+    {
+      "query": "finger stretching exercises",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "putting a new screen on my mobile",
+      "kind": "long",
+      "label": 18,
+      "keyword": [],
+      "production": [
+        18
+      ],
+      "distilled": [
+        18
+      ],
+      "policy": [
+        18
+      ],
+      "adapter": [
+        18
+      ],
+      "adapterRL": [
+        18
+      ]
+    },
+    {
+      "query": "aurora borealis explanation",
+      "kind": "short",
+      "label": 15,
+      "keyword": [],
+      "production": [
+        15
+      ],
+      "distilled": [
+        15
+      ],
+      "policy": [
+        15
+      ],
+      "adapter": [
+        15
+      ],
+      "adapterRL": [
+        15
+      ]
+    },
+    {
+      "query": "quilt from recycled clothing",
+      "kind": "short",
+      "label": 9,
+      "keyword": [],
+      "production": [
+        9
+      ],
+      "distilled": [
+        9
+      ],
+      "policy": [
+        9
+      ],
+      "adapter": [
+        9
+      ],
+      "adapterRL": [
+        9
+      ]
+    },
+    {
+      "query": "electric car charging",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        62
+      ],
+      "distilled": [
+        62
+      ],
+      "policy": [],
+      "adapter": [
+        62
+      ],
+      "adapterRL": [
+        62
+      ]
+    },
+    {
+      "query": "where bags go when airlines lose them",
+      "kind": "long",
+      "label": 61,
+      "keyword": [],
+      "production": [
+        61
+      ],
+      "distilled": [
+        61
+      ],
+      "policy": [],
+      "adapter": [
+        61
+      ],
+      "adapterRL": [
+        61
+      ]
+    },
+    {
+      "query": "rice farming machinery",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        21,
+        54
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "miniature tree art",
+      "kind": "short",
+      "label": 71,
+      "keyword": [],
+      "production": [
+        71
+      ],
+      "distilled": [
+        71
+      ],
+      "policy": [],
+      "adapter": [
+        71
+      ],
+      "adapterRL": [
+        71
+      ]
+    },
+    {
+      "query": "history of radio broadcasting",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        25
+      ],
+      "distilled": [
+        25
+      ],
+      "policy": [],
+      "adapter": [
+        25
+      ],
+      "adapterRL": [
+        25
+      ]
+    },
+    {
+      "query": "how eight armed creatures get out of tanks",
+      "kind": "long",
+      "label": 50,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "cutting mistakes from an audio show",
+      "kind": "long",
+      "label": 25,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "cardboard pinhole camera",
+      "kind": "short",
+      "label": 34,
+      "keyword": [
+        34
+      ],
+      "production": [
+        34
+      ],
+      "distilled": [
+        34
+      ],
+      "policy": [],
+      "adapter": [
+        34
+      ],
+      "adapterRL": [
+        34
+      ]
+    },
+    {
+      "query": "voice acting auditions",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        8,
+        40
+      ],
+      "distilled": [
+        8
+      ],
+      "policy": [
+        8
+      ],
+      "adapter": [
+        8
+      ],
+      "adapterRL": [
+        8
+      ]
+    },
+    {
+      "query": "flamingo coloration",
+      "kind": "short",
+      "label": 4,
+      "keyword": [],
+      "production": [
+        74
+      ],
+      "distilled": [
+        4
+      ],
+      "policy": [
+        4
+      ],
+      "adapter": [
+        4
+      ],
+      "adapterRL": [
+        4
+      ]
+    },
+    {
+      "query": "shaping little trees in shallow pots",
+      "kind": "long",
+      "label": 71,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "recorded voice sounds different",
+      "kind": "short",
+      "label": 8,
+      "keyword": [],
+      "production": [
+        8,
+        11
+      ],
+      "distilled": [
+        8
+      ],
+      "policy": [
+        8
+      ],
+      "adapter": [
+        8
+      ],
+      "adapterRL": [
+        8
+      ]
+    },
+    {
+      "query": "where the salt in seawater comes from",
+      "kind": "long",
+      "label": 28,
+      "keyword": [],
+      "production": [
+        54,
+        28
+      ],
+      "distilled": [
+        54
+      ],
+      "policy": [],
+      "adapter": [
+        54
+      ],
+      "adapterRL": [
+        54
+      ]
+    },
+    {
+      "query": "chameleon pet prices",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        74
+      ],
+      "distilled": [
+        74
+      ],
+      "policy": [
+        74
+      ],
+      "adapter": [
+        74
+      ],
+      "adapterRL": [
+        74
+      ]
+    },
+    {
+      "query": "indoor mushroom cultivation",
+      "kind": "short",
+      "label": 33,
+      "keyword": [
+        33
+      ],
+      "production": [
+        33,
+        3
+      ],
+      "distilled": [
+        33
+      ],
+      "policy": [
+        33
+      ],
+      "adapter": [
+        33
+      ],
+      "adapterRL": [
+        33
+      ]
+    },
+    {
+      "query": "what happens inside clicky keys when pressed",
+      "kind": "long",
+      "label": 17,
+      "keyword": [],
+      "production": [
+        17
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "two finger whistle",
+      "kind": "short",
+      "label": 51,
+      "keyword": [
+        51
+      ],
+      "production": [
+        51
+      ],
+      "distilled": [
+        51
+      ],
+      "policy": [
+        51
+      ],
+      "adapter": [
+        51
+      ],
+      "adapterRL": [
+        51
+      ]
+    },
+    {
+      "query": "ripped bike seat repair",
+      "kind": "short",
+      "label": 64,
+      "keyword": [],
+      "production": [
+        64,
+        22
+      ],
+      "distilled": [
+        64
+      ],
+      "policy": [
+        64
+      ],
+      "adapter": [
+        64
+      ],
+      "adapterRL": [
+        64
+      ]
+    },
+    {
+      "query": "how ocean predators sense electrical fields",
+      "kind": "long",
+      "label": 73,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "seeing where cocoa becomes candy bars",
+      "kind": "long",
+      "label": 49,
+      "keyword": [],
+      "production": [
+        26,
+        49
+      ],
+      "distilled": [
+        49
+      ],
+      "policy": [],
+      "adapter": [
+        49
+      ],
+      "adapterRL": [
+        49
+      ]
+    },
+    {
+      "query": "how to win with few pieces left on the board",
+      "kind": "long",
+      "label": 58,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "Swiss rail journey",
+      "kind": "short",
+      "label": 47,
+      "keyword": [],
+      "production": [
+        47,
+        61
+      ],
+      "distilled": [
+        47
+      ],
+      "policy": [],
+      "adapter": [
+        47
+      ],
+      "adapterRL": [
+        47
+      ]
+    },
+    {
+      "query": "fixing a corroded watch from a waistcoat",
+      "kind": "long",
+      "label": 13,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "capturing lightning bolts with a camera at night",
+      "kind": "long",
+      "label": 75,
+      "keyword": [],
+      "production": [
+        75
+      ],
+      "distilled": [
+        75
+      ],
+      "policy": [
+        75
+      ],
+      "adapter": [
+        75
+      ],
+      "adapterRL": [
+        75
+      ]
+    },
+    {
+      "query": "chess tournament livestream",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        57,
+        58
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "train timetable app review",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        47
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "keyboard piano lessons",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        17,
+        29,
+        72
+      ],
+      "distilled": [
+        17
+      ],
+      "policy": [],
+      "adapter": [
+        17
+      ],
+      "adapterRL": [
+        17
+      ]
+    },
+    {
+      "query": "bicycle parking laws",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        65
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "airplane seat upgrades",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        6,
+        65
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "why popcorn pops",
+      "kind": "short",
+      "label": 55,
+      "keyword": [],
+      "production": [
+        55
+      ],
+      "distilled": [
+        55
+      ],
+      "policy": [],
+      "adapter": [
+        55
+      ],
+      "adapterRL": [
+        55
+      ]
+    },
+    {
+      "query": "rice cooked in bamboo",
+      "kind": "short",
+      "label": 21,
+      "keyword": [
+        21
+      ],
+      "production": [
+        21,
+        41
+      ],
+      "distilled": [
+        21
+      ],
+      "policy": [
+        21
+      ],
+      "adapter": [
+        21
+      ],
+      "adapterRL": [
+        21
+      ]
+    },
+    {
+      "query": "composting for beginners",
+      "kind": "short",
+      "label": 12,
+      "keyword": [],
+      "production": [
+        12
+      ],
+      "distilled": [
+        12
+      ],
+      "policy": [],
+      "adapter": [
+        12
+      ],
+      "adapterRL": [
+        12
+      ]
+    },
+    {
+      "query": "body language in job interviews",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "what makes kernels explode when heated",
+      "kind": "long",
+      "label": 55,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "chocolate tasting competition",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "color shifting lizards",
+      "kind": "short",
+      "label": 74,
+      "keyword": [],
+      "production": [
+        74
+      ],
+      "distilled": [
+        74
+      ],
+      "policy": [],
+      "adapter": [
+        74
+      ],
+      "adapterRL": [
+        74
+      ]
+    },
+    {
+      "query": "constructing a miniature house on a trailer",
+      "kind": "long",
+      "label": 20,
+      "keyword": [],
+      "production": [
+        20,
+        53,
+        79
+      ],
+      "distilled": [
+        20,
+        53
+      ],
+      "policy": [],
+      "adapter": [
+        20,
+        53
+      ],
+      "adapterRL": [
+        20,
+        53
+      ]
+    },
+    {
+      "query": "garden lighting installation",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        1
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "veterinary school admission tips",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [],
+      "distilled": [
+        43
+      ],
+      "policy": [],
+      "adapter": [
+        43
+      ],
+      "adapterRL": [
+        43
+      ]
+    },
+    {
+      "query": "late game chess strategy",
+      "kind": "short",
+      "label": 58,
+      "keyword": [],
+      "production": [
+        58,
+        57,
+        60
+      ],
+      "distilled": [
+        58,
+        57
+      ],
+      "policy": [],
+      "adapter": [
+        58,
+        57
+      ],
+      "adapterRL": [
+        58,
+        57
+      ]
+    },
+    {
+      "query": "beginner podcast editing",
+      "kind": "short",
+      "label": 25,
+      "keyword": [
+        25
+      ],
+      "production": [
+        25
+      ],
+      "distilled": [
+        25
+      ],
+      "policy": [],
+      "adapter": [
+        25
+      ],
+      "adapterRL": [
+        25
+      ]
+    },
+    {
+      "query": "flightless penguins",
+      "kind": "short",
+      "label": 10,
+      "keyword": [],
+      "production": [
+        10
+      ],
+      "distilled": [
+        10
+      ],
+      "policy": [
+        10
+      ],
+      "adapter": [
+        10
+      ],
+      "adapterRL": [
+        10
+      ]
+    },
+    {
+      "query": "automated Lego sorting",
+      "kind": "short",
+      "label": 53,
+      "keyword": [],
+      "production": [
+        53,
+        79
+      ],
+      "distilled": [
+        53
+      ],
+      "policy": [
+        53
+      ],
+      "adapter": [
+        53
+      ],
+      "adapterRL": [
+        53
+      ]
+    },
+    {
+      "query": "why green lights dance in the Arctic sky",
+      "kind": "long",
+      "label": 15,
+      "keyword": [],
+      "production": [],
+      "distilled": [
+        15
+      ],
+      "policy": [],
+      "adapter": [
+        15
+      ],
+      "adapterRL": [
+        15
+      ]
+    },
+    {
+      "query": "salt mine visit",
+      "kind": "short",
+      "label": 48,
+      "keyword": [
+        48
+      ],
+      "production": [
+        48,
+        54
+      ],
+      "distilled": [
+        48
+      ],
+      "policy": [],
+      "adapter": [
+        48
+      ],
+      "adapterRL": [
+        48
+      ]
+    },
+    {
+      "query": "how dancers stand on tiptoe",
+      "kind": "long",
+      "label": 27,
+      "keyword": [],
+      "production": [
+        27
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "suitcase wheel replacement",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        61
+      ],
+      "distilled": [
+        61
+      ],
+      "policy": [],
+      "adapter": [
+        61
+      ],
+      "adapterRL": [
+        61
+      ]
+    },
+    {
+      "query": "banana smoothie recipe",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        30,
+        52
+      ],
+      "distilled": [
+        30
+      ],
+      "policy": [],
+      "adapter": [
+        30
+      ],
+      "adapterRL": [
+        30
+      ]
+    },
+    {
+      "query": "ballet costume sewing",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        27,
+        9
+      ],
+      "distilled": [
+        27
+      ],
+      "policy": [],
+      "adapter": [
+        27
+      ],
+      "adapterRL": [
+        27
+      ]
+    },
+    {
+      "query": "raising edible fungi inside an apartment",
+      "kind": "long",
+      "label": 33,
+      "keyword": [],
+      "production": [
+        33,
+        1,
+        35
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "turning flower petals into fragrance",
+      "kind": "long",
+      "label": 63,
+      "keyword": [],
+      "production": [
+        63,
+        66
+      ],
+      "distilled": [
+        63
+      ],
+      "policy": [
+        63
+      ],
+      "adapter": [
+        63
+      ],
+      "adapterRL": [
+        63
+      ]
+    },
+    {
+      "query": "turning food scraps into soil for the garden",
+      "kind": "long",
+      "label": 12,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "watching a meteor shower",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        13
+      ],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "how reptiles alter their skin tones",
+      "kind": "long",
+      "label": 74,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "cracked phone display replacement",
+      "kind": "short",
+      "label": 18,
+      "keyword": [],
+      "production": [
+        18,
+        56
+      ],
+      "distilled": [
+        18
+      ],
+      "policy": [
+        18
+      ],
+      "adapter": [
+        18
+      ],
+      "adapterRL": [
+        18
+      ]
+    },
+    {
+      "query": "banana fiber paper",
+      "kind": "short",
+      "label": 30,
+      "keyword": [
+        30
+      ],
+      "production": [
+        30,
+        52
+      ],
+      "distilled": [
+        30
+      ],
+      "policy": [],
+      "adapter": [
+        30
+      ],
+      "adapterRL": [
+        30
+      ]
+    },
+    {
+      "query": "video games level design",
+      "kind": "short",
+      "label": 60,
+      "keyword": [
+        60
+      ],
+      "production": [
+        60
+      ],
+      "distilled": [
+        60
+      ],
+      "policy": [
+        60
+      ],
+      "adapter": [
+        60
+      ],
+      "adapterRL": [
+        60
+      ]
+    },
+    {
+      "query": "making a loud whistle using your hands",
+      "kind": "long",
+      "label": 51,
+      "keyword": [],
+      "production": [],
+      "distilled": [
+        51
+      ],
+      "policy": [],
+      "adapter": [
+        51
+      ],
+      "adapterRL": [
+        51
+      ]
+    },
+    {
+      "query": "rose perfume recipe",
+      "kind": "short",
+      "label": 63,
+      "keyword": [
+        63
+      ],
+      "production": [
+        63,
+        66
+      ],
+      "distilled": [
+        63
+      ],
+      "policy": [],
+      "adapter": [
+        63
+      ],
+      "adapterRL": [
+        63
+      ]
+    },
+    {
+      "query": "beer commercial compilation",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        36
+      ],
+      "distilled": [
+        36
+      ],
+      "policy": [],
+      "adapter": [
+        36
+      ],
+      "adapterRL": [
+        36
+      ]
+    },
+    {
+      "query": "motorcycle helmet comparison",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        22,
+        65
+      ],
+      "distilled": [
+        65
+      ],
+      "policy": [],
+      "adapter": [
+        65
+      ],
+      "adapterRL": [
+        65
+      ]
+    },
+    {
+      "query": "phone ringtone tutorial",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [],
+      "distilled": [],
+      "policy": [],
+      "adapter": [],
+      "adapterRL": []
+    },
+    {
+      "query": "keyboard switch mechanism",
+      "kind": "short",
+      "label": 17,
+      "keyword": [],
+      "production": [
+        17
+      ],
+      "distilled": [
+        17
+      ],
+      "policy": [],
+      "adapter": [
+        17
+      ],
+      "adapterRL": [
+        17
+      ]
+    },
+    {
+      "query": "robot vacuum review",
+      "kind": "absent",
+      "label": 80,
+      "keyword": [],
+      "production": [
+        53
+      ],
+      "distilled": [
+        53
+      ],
+      "policy": [],
+      "adapter": [
+        53
+      ],
+      "adapterRL": [
+        53
+      ]
+    }
+  ]
+}

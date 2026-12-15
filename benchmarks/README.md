@@ -2,6 +2,25 @@
 
 These reviewed snapshots contain aggregate timings and synthetic evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
 
+## 2026-12-15 UTC · Teacher agreement pilot
+
+[Full rankings, metrics and learned weights](2026-12-15-teacher/pilot.json) · [Reproduction instructions](../docs/search.md)
+
+A coding assistant authored the synthetic queries and their single best answers before observing predictions. This measures agreement with those labels. An independent frontier model has yet to judge the shuffled prompts. The experiment uses 120 training queries and 120 different test queries, each split with an 80-title library. Test cases include 40 short requests, 40 longer descriptions and 40 requests with no relevant video. Many no-match queries share subject words with a candidate. Other benchmarks use different negative examples, so their rates cannot be compared directly.
+
+| Method | Top choice or no match | Cohen’s κ | Short top 1 | Long top 1 | Positive top 5 | Correct rejections |
+|---|---:|---:|---:|---:|---:|---:|
+| Keywords | 55/120 (45.8%) | 0.233 | 15/40 | 0/40 | 15/80 | 40/40 |
+| Afterglance v0.4.0 | 68/120 (56.7%) | 0.528 | 37/40 | 21/40 | 63/80 | 10/40 |
+| Distilled ranker | 81/120 (67.5%) | 0.630 | 39/40 | 21/40 | 60/80 | 21/40 |
+| Distilled ranker + RL | 68/120 (56.7%) | 0.423 | 21/40 | 9/40 | 30/80 | 38/40 |
+| Distilled ranker + embedding adapter | 81/120 (67.5%) | 0.630 | 39/40 | 21/40 | 60/80 | 21/40 |
+| Adapter + smaller RL update | 81/120 (67.5%) | 0.630 | 39/40 | 21/40 | 60/80 | 21/40 |
+
+All methods ranked all 80 exact titles first in a separate check. Distillation corrected 21 production decisions and broke eight. Most of the net gain came from rejecting unrelated requests. For example, the distilled model rejected “aquarium ticket discounts” where production returned a reef aquarium tour. It also missed “turning discarded plant stalks into writing material” where production found the banana-stem paper video.
+
+**Keep production unchanged.** Distillation reduced top-five recall and the reward favored abstaining. The two adapter runs were exploratory follow-ups after inspecting the initial results. Before considering rollout, use fresh independently judged queries, separate validation data for reward tuning and a minimum recall requirement.
+
 ## 2026-12-15 UTC · v0.4.0
 
 [Search measurements](2026-12-15-history/performance.json) from a clean build of `1f98527` in headless Chromium. Reproduce with `npm run bench -- --only search --runs 3`. Each value is the median of three rounds. The first two rows correspond to the default and maximum history sizes. The last bypasses retention.

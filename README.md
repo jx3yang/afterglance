@@ -37,6 +37,8 @@ A separate unpacked installation has its own history. The v1 importer requires t
 
 [Recorded performance and AI correctness results](benchmarks/README.md) · Run `npm run eval` for the synthetic model checks.
 
+Run `npm run teacher` for the [offline teacher agreement and fine-tuning experiment](docs/search.md). The experimental weights stay outside the extension.
+
 Run `npm run bench` for the [reproducible headless performance suite](docs/benchmark.md). It compares capture on and off, then measures popup and search latency.
 
 For personalized testing, use the [one-time local sign-in guide](.agents/skills/afterglance-login/SKILL.md) or ask Codex to use `$afterglance-login`. The dedicated browser manages your session.
