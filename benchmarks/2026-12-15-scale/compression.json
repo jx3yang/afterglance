@@ -1,0 +1,279 @@
+{
+  "checkpointHash": "44c86f92016f512d1e55c58e1527d66f0580b6fb24c9eb06c3910f285d19f878",
+  "files": {
+    "lora4": {
+      "fp32Bytes": 8192,
+      "int8Bytes": 2080,
+      "fp32Hash": "3d2d02ab7b292e813476211d562b66ae7b8baea3adc91a8430b6212d2fe1515e",
+      "int8Hash": "132fd6c9bd71fc71dc8127b548643fafd52e06070e052f2f8e07314257aa9ca2"
+    },
+    "lora4RL": {
+      "fp32Bytes": 8192,
+      "int8Bytes": 2080,
+      "fp32Hash": "f2361f88a19f747c661fc0932aee6e1387abf85fdc2bd2cd38563d2edd2c45c1",
+      "int8Hash": "5c387685f13baa60b19b2ce552f1fbc2dc02b8a5c127ea2551f71e3278f630e0"
+    },
+    "lora16": {
+      "fp32Bytes": 32768,
+      "int8Bytes": 8320,
+      "fp32Hash": "91b64e5e52263c99b005ddd0523b88804ff6ead5cb6099e372bdb7d0cb6fa49e",
+      "int8Hash": "7dd29756ba72938dd87842b1e8f74934e5a3ed2d92158d03e26f2819d3db7f4d"
+    },
+    "lora16RL": {
+      "fp32Bytes": 32768,
+      "int8Bytes": 8320,
+      "fp32Hash": "279399ef90086cfa702d2eb65e0928303bcfe897ea1a4c1b63aeab928b0a93d5",
+      "int8Hash": "b901f47ef95eda817af24395339663a7128e0a4f382c984ac885d67b88b97cf6"
+    }
+  },
+  "validation": {
+    "distilled": {
+      "correct": 303,
+      "top1": 248,
+      "top5": 254,
+      "reject": 55,
+      "ndcg": 0.91932,
+      "positive": 271,
+      "total": 360
+    },
+    "adapters": {
+      "lora4": {
+        "fp32": {
+          "correct": 302,
+          "top1": 248,
+          "top5": 253,
+          "reject": 54,
+          "ndcg": 0.91738,
+          "positive": 271,
+          "total": 360
+        },
+        "int8": {
+          "correct": 302,
+          "top1": 248,
+          "top5": 253,
+          "reject": 54,
+          "ndcg": 0.91738,
+          "positive": 271,
+          "total": 360
+        },
+        "fp32VsCheckpoint": {
+          "first": 0,
+          "orderedTop5": 0
+        },
+        "int8VsFp32": {
+          "first": 0,
+          "orderedTop5": 0
+        }
+      },
+      "lora4RL": {
+        "fp32": {
+          "correct": 301,
+          "top1": 249,
+          "top5": 255,
+          "reject": 52,
+          "ndcg": 0.92446,
+          "positive": 271,
+          "total": 360
+        },
+        "int8": {
+          "correct": 301,
+          "top1": 249,
+          "top5": 255,
+          "reject": 52,
+          "ndcg": 0.92446,
+          "positive": 271,
+          "total": 360
+        },
+        "fp32VsCheckpoint": {
+          "first": 0,
+          "orderedTop5": 0
+        },
+        "int8VsFp32": {
+          "first": 0,
+          "orderedTop5": 0
+        }
+      },
+      "lora16": {
+        "fp32": {
+          "correct": 305,
+          "top1": 246,
+          "top5": 252,
+          "reject": 59,
+          "ndcg": 0.91179,
+          "positive": 271,
+          "total": 360
+        },
+        "int8": {
+          "correct": 305,
+          "top1": 246,
+          "top5": 252,
+          "reject": 59,
+          "ndcg": 0.91179,
+          "positive": 271,
+          "total": 360
+        },
+        "fp32VsCheckpoint": {
+          "first": 0,
+          "orderedTop5": 0
+        },
+        "int8VsFp32": {
+          "first": 0,
+          "orderedTop5": 0
+        }
+      },
+      "lora16RL": {
+        "fp32": {
+          "correct": 306,
+          "top1": 247,
+          "top5": 253,
+          "reject": 59,
+          "ndcg": 0.9175,
+          "positive": 271,
+          "total": 360
+        },
+        "int8": {
+          "correct": 306,
+          "top1": 247,
+          "top5": 253,
+          "reject": 59,
+          "ndcg": 0.9175,
+          "positive": 271,
+          "total": 360
+        },
+        "fp32VsCheckpoint": {
+          "first": 0,
+          "orderedTop5": 0
+        },
+        "int8VsFp32": {
+          "first": 0,
+          "orderedTop5": 1
+        }
+      }
+    }
+  },
+  "test": {
+    "distilled": {
+      "correct": 304,
+      "top1": 249,
+      "top5": 256,
+      "reject": 55,
+      "ndcg": 0.92629,
+      "positive": 270,
+      "total": 360
+    },
+    "adapters": {
+      "lora4": {
+        "fp32": {
+          "correct": 310,
+          "top1": 251,
+          "top5": 257,
+          "reject": 59,
+          "ndcg": 0.92827,
+          "positive": 270,
+          "total": 360
+        },
+        "int8": {
+          "correct": 310,
+          "top1": 251,
+          "top5": 257,
+          "reject": 59,
+          "ndcg": 0.92827,
+          "positive": 270,
+          "total": 360
+        },
+        "fp32VsCheckpoint": {
+          "first": 0,
+          "orderedTop5": 0
+        },
+        "int8VsFp32": {
+          "first": 0,
+          "orderedTop5": 0
+        }
+      },
+      "lora4RL": {
+        "fp32": {
+          "correct": 308,
+          "top1": 251,
+          "top5": 259,
+          "reject": 57,
+          "ndcg": 0.93584,
+          "positive": 270,
+          "total": 360
+        },
+        "int8": {
+          "correct": 308,
+          "top1": 251,
+          "top5": 259,
+          "reject": 57,
+          "ndcg": 0.93584,
+          "positive": 270,
+          "total": 360
+        },
+        "fp32VsCheckpoint": {
+          "first": 0,
+          "orderedTop5": 0
+        },
+        "int8VsFp32": {
+          "first": 0,
+          "orderedTop5": 1
+        }
+      },
+      "lora16": {
+        "fp32": {
+          "correct": 312,
+          "top1": 249,
+          "top5": 257,
+          "reject": 63,
+          "ndcg": 0.92424,
+          "positive": 270,
+          "total": 360
+        },
+        "int8": {
+          "correct": 312,
+          "top1": 249,
+          "top5": 257,
+          "reject": 63,
+          "ndcg": 0.92424,
+          "positive": 270,
+          "total": 360
+        },
+        "fp32VsCheckpoint": {
+          "first": 0,
+          "orderedTop5": 0
+        },
+        "int8VsFp32": {
+          "first": 0,
+          "orderedTop5": 1
+        }
+      },
+      "lora16RL": {
+        "fp32": {
+          "correct": 311,
+          "top1": 249,
+          "top5": 257,
+          "reject": 62,
+          "ndcg": 0.92411,
+          "positive": 270,
+          "total": 360
+        },
+        "int8": {
+          "correct": 311,
+          "top1": 249,
+          "top5": 257,
+          "reject": 62,
+          "ndcg": 0.92411,
+          "positive": 270,
+          "total": 360
+        },
+        "fp32VsCheckpoint": {
+          "first": 0,
+          "orderedTop5": 0
+        },
+        "int8VsFp32": {
+          "first": 0,
+          "orderedTop5": 0
+        }
+      }
+    }
+  }
+}

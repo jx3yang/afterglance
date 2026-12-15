@@ -1,0 +1,57 @@
+{
+  "node": "v22.16.0",
+  "cpu": "AMD Ryzen 7 8745HX with Radeon Graphics",
+  "chromium": "160.0.8195.19",
+  "checkpointHash": "44c86f92016f512d1e55c58e1527d66f0580b6fb24c9eb06c3910f285d19f878",
+  "selected": "lora16RL",
+  "queryHash": "a21315705baffffec2a79c59fa24d7905d2219854b13d2f10aa175d937f2c7a5",
+  "titleHash": "789cdbe231f4f83b3a462691e6a2d72ff8ee6cc3dc3c8e4823627fe3bc254ede",
+  "roundCount": 3,
+  "excludedWarmups": 3,
+  "warmQueriesPerRound": 20,
+  "units": "ms",
+  "sizes": {
+    "600": {
+      "production": {
+        "firstMedian": 14.8,
+        "warmP50": 2.1,
+        "warmP95": 4,
+        "warmOver50ms": 0
+      },
+      "selected": {
+        "firstMedian": 38.5,
+        "warmP50": 15.2,
+        "warmP95": 20.9,
+        "warmOver50ms": 0
+      }
+    },
+    "3000": {
+      "production": {
+        "firstMedian": 49,
+        "warmP50": 12.3,
+        "warmP95": 14.8,
+        "warmOver50ms": 0
+      },
+      "selected": {
+        "firstMedian": 142.9,
+        "warmP50": 69,
+        "warmP95": 87.1,
+        "warmOver50ms": 56
+      }
+    },
+    "11848": {
+      "production": {
+        "firstMedian": 179.8,
+        "warmP50": 49.7,
+        "warmP95": 58.9,
+        "warmOver50ms": 30
+      },
+      "selected": {
+        "firstMedian": 508.2,
+        "warmP50": 189.4,
+        "warmP95": 262.4,
+        "warmOver50ms": 60
+      }
+    }
+  }
+}

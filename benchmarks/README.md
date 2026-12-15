@@ -2,6 +2,41 @@
 
 These reviewed snapshots contain aggregate timings and search evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
 
+## 2026-12-15 UTC · Frozen student follow-up
+
+[Short-query results](2026-12-15-scale/short.json) · [Compression results](2026-12-15-scale/compression.json) · [Headless Chromium timings](2026-12-15-scale/browser.json) · [Run the tests](../docs/search.md)
+
+A clean Git archive of `853ebea` with the saved local captures and labels reproduced the checkpoint, predictions and aggregate report byte for byte. The following tests use that checkpoint without any further fitting or threshold changes. The [training smoke test](../tests/unit/fine-tuning.test.ts) works independently on synthetic examples.
+
+### Short searches
+
+A single assistant wrote and graded 180 new one-to-three-word requests before scoring. They use the same 15 test sessions as the original experiment. None repeat earlier prompts or copy a candidate title. The sample includes 30 correlated singular/plural pairs. These are exploratory results with no independent judge.
+
+| Search | Agreement /180 | First /135 | Top five /135 | Correct empty /45 | Same first result /30 pairs |
+|---|---:|---:|---:|---:|---:|
+| Afterglance v0.4.0 | 136 (75.6%) | 126 | 128 | 10 | 28 |
+| Rank-16 LoRA + RL | 141 (78.3%) | 129 | 130 | 12 | 29 |
+
+The student got both variants right in all 30 pairs. Multiple equally good answers were allowed. The ordered top five matched exactly for only 18 pairs, up from 16. **False matches remain common** on short absent requests. The student returned results for 33 of 45 such requests.
+
+### Adapter storage
+
+The [codec](../tests/compression/codec.ts) stores each row as 256 signed bytes and a four-byte scale. Rank 4 shrank from 8,192 to 2,080 bytes and rank 16 from 32,768 to 8,320 bytes. The 74.6% saving applies only to the adapter. The bundled embedding model is unchanged. Decoding restores floating-point weights before scoring.
+
+Across ranks 4 and 16, each with and without the policy update, all 2,880 first choices on the combined validation and test requests matched float32. Three ordered top-five lists changed without altering top-five hit counts.
+
+### Browser performance
+
+The [runner](../tests/perfstudent/run.mjs) used three fresh offline Chromium pages per size. On each page the first query includes history indexing with model assets already loaded. After three additional warmups, each method processed 20 validation queries in alternating order. The figures pool 60 warm measurements per method and size. They exclude UI rendering, storage reads and model loading. The cached student returned the same ordered top five as the reference scorer in all 216 checks.
+
+| Titles | Current first median | Student first median | Current warm p50 / p95 | Student warm p50 / p95 |
+|---|---:|---:|---:|---:|
+| 600 | 14.8 ms | 38.5 ms | 2.1 / 4 ms | 15.2 / 20.9 ms |
+| 3,000 | 49 ms | 142.9 ms | 12.3 / 14.8 ms | 69 / 87.1 ms |
+| 11,848 | 179.8 ms | 508.2 ms | 49.7 / 58.9 ms | 189.4 / 262.4 ms |
+
+**Keep the full scorer off the UI thread.** At 3,000 titles, 56 of 60 warm student queries exceeded 50 ms. At 11,848 titles all 60 did. These timings come from a separate run after training finished. A useful next experiment is to rank a small candidate set in a worker and measure how many known targets the first stage drops.
+
 ## 2026-12-15 UTC · 100 signed-out sessions
 
 [Aggregate metrics and input hashes](2026-12-15-scale/summary.json) · [Protocol and reproduction](../docs/search.md)
