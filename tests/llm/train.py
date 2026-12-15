@@ -13,8 +13,8 @@ from tokenizers import Tokenizer
 from torch.nn import functional as F
 
 
-def data(split):
-    return json.loads((ROOT / (split + ".json")).read_text())
+def data(split, root=ROOT):
+    return json.loads((root / (split + ".json")).read_text())
 
 
 def tokens(tok, query, title):
@@ -120,8 +120,8 @@ def calibrate(rows, scores):
     return {"penalty": -negp, "threshold": t / 4}
 
 
-def run(device, bs):
-    out = ROOT / "runs" / device
+def run(device, bs, root=ROOT):
+    out = root / "runs" / device
     out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(17)
     torch.set_num_threads(6)
@@ -134,7 +134,7 @@ def run(device, bs):
     dtype = torch.bfloat16 if use_bf16 else torch.float32
     model = Reranker(device, dtype)
     tok = Tokenizer.from_file(str(BASE / "tokenizer.json"))
-    train, dev = data("train"), data("validation")
+    train, dev = data("train", root), data("validation", root)
     seqs, labels = pairs(train, tok)
     y = torch.tensor(labels, device=device)
     print(device, dtype, len(train), len(seqs), flush=True)
@@ -175,7 +175,7 @@ def run(device, bs):
         }
         save_file(model.state_dict(), out / (name + ".safetensors"))
     # Neither test targets nor test scores are used for training or calibration.
-    test = data("test")
+    test = data("test", root)
     testseq, _ = pairs(test, tok)
     cc = cache(model, testseq, device, bs)
     for name in ("head", "lora"):
@@ -198,7 +198,7 @@ def run(device, bs):
         "trainable": sum(p.numel() for p in model.parameters()),
         "results": reports,
         "inputHashes": {
-            s: hashlib.sha256((ROOT / (s + ".json")).read_bytes()).hexdigest()
+            s: hashlib.sha256((root / (s + ".json")).read_bytes()).hexdigest()
             for s in ["train", "validation", "test"]
         },
     }
@@ -214,5 +214,14 @@ if __name__ == "__main__":
         default="cuda" if torch.cuda.is_available() else "cpu",
     )
     parser.add_argument("--batch", type=int, default=32)
+    parser.add_argument(
+        "--full-pilot",
+        action="store_true",
+        help="Run the top-three pilot with every training query",
+    )
     args = parser.parse_args()
-    run(args.device, args.batch)
+    run(
+        args.device,
+        args.batch,
+        Path("artifacts/full/control") if args.full_pilot else ROOT,
+    )

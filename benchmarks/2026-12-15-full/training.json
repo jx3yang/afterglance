@@ -1,0 +1,101 @@
+{
+  "llm": {
+    "model": "HuggingFaceTB/SmolLM2-135M",
+    "losses": [
+      {
+        "training": 0.6601848299541171,
+        "validation": 0.28463995456695557
+      }
+    ],
+    "rank": 16,
+    "layers": 30,
+    "projections": "QKVO",
+    "parameters": 1843777,
+    "queries": 5040,
+    "pairs": 161280,
+    "batch": 4,
+    "torch": "2.10.0+cu130",
+    "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
+    "seconds": 259.7,
+    "peakBytes": 3214171136,
+    "hashes": {
+      "train": "9105dea3ca0fced6f7b55d1e636b21e8420acb57ec13dba53ce4dee791822550",
+      "validation": "2a9456029e792df264d40bbb4f69ae24da7179ce4ce793f74b91e1ccc4bdc34c",
+      "test": "fc685ccadbf8e26ec10f7cb7b8a7b38f9947dbc6132871609c22e26bb939d4ec"
+    }
+  },
+  "cross": {
+    "model": "cross-encoder/ms-marco-TinyBERT-L2-v2",
+    "revision": "81d1926f67cb8eee2c2be17ca9f793c7c3bd20cc",
+    "assetHashes": {
+      "config.json": "2144195e107cd7ea61556478e7add12986ebfbc3085f924fc0b90c2410604879",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "model.safetensors": "a0e7364ddf91ff7028f1102e1b91ac7a72e3db4061241bd84efe45c72c9af03a"
+    },
+    "rank": 16,
+    "scale": 2,
+    "targets": [
+      "attention.self.query",
+      "attention.self.key",
+      "attention.self.value",
+      "attention.output.dense"
+    ],
+    "layers": 2,
+    "trainable": 32898,
+    "maxTokens": 64,
+    "device": "cpu",
+    "torch": "2.10.0+cpu",
+    "seed": 2026,
+    "optimizer": "AdamW",
+    "learningRate": 0.0007,
+    "weightDecay": 0.01,
+    "batchQueries": 12,
+    "trainingQueries": 5040,
+    "trainingPairs": 161280,
+    "epochs": 2,
+    "validationLosses": [
+      0.4873477518558502,
+      0.4706806242465973
+    ],
+    "chosenEpoch": 2,
+    "inputHashes": {
+      "train": "9105dea3ca0fced6f7b55d1e636b21e8420acb57ec13dba53ce4dee791822550",
+      "validation": "2a9456029e792df264d40bbb4f69ae24da7179ce4ce793f74b91e1ccc4bdc34c",
+      "test": "fc685ccadbf8e26ec10f7cb7b8a7b38f9947dbc6132871609c22e26bb939d4ec"
+    }
+  },
+  "cross_base": {
+    "model": "cross-encoder/ms-marco-TinyBERT-L2-v2",
+    "revision": "81d1926f67cb8eee2c2be17ca9f793c7c3bd20cc",
+    "assetHashes": {
+      "config.json": "2144195e107cd7ea61556478e7add12986ebfbc3085f924fc0b90c2410604879",
+      "tokenizer.json": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+      "model.safetensors": "a0e7364ddf91ff7028f1102e1b91ac7a72e3db4061241bd84efe45c72c9af03a"
+    },
+    "trainable": 0,
+    "maxTokens": 64,
+    "device": "cpu",
+    "torch": "2.10.0+cpu",
+    "inputHashes": {
+      "validation": "2a9456029e792df264d40bbb4f69ae24da7179ce4ce793f74b91e1ccc4bdc34c",
+      "test": "fc685ccadbf8e26ec10f7cb7b8a7b38f9947dbc6132871609c22e26bb939d4ec"
+    }
+  },
+  "static": {
+    "base": "static-retrieval-mrl-en-v1",
+    "selected": "lora16RL",
+    "previousThreshold": -1.25,
+    "trainingQueries": 5040,
+    "candidates": 32,
+    "trainingPairs": 161280,
+    "trainable": 8201,
+    "modelsRefit": 10,
+    "weightsHash": "c5f9645fd256d9d493d49897e0c3cb4402364d1239e80f3da956125c91dfda93",
+    "checkpointHash": "44c86f92016f512d1e55c58e1527d66f0580b6fb24c9eb06c3910f285d19f878",
+    "inputHashes": {
+      "train": "9105dea3ca0fced6f7b55d1e636b21e8420acb57ec13dba53ce4dee791822550",
+      "validation": "2a9456029e792df264d40bbb4f69ae24da7179ce4ce793f74b91e1ccc4bdc34c",
+      "test": "fc685ccadbf8e26ec10f7cb7b8a7b38f9947dbc6132871609c22e26bb939d4ec"
+    }
+  }
+}

@@ -28,7 +28,10 @@
     "teacher:short": "vitest run tests/short",
     "teacher:browser": "node tests/perfstudent/run.mjs",
     "llm:prepare": "vitest run tests/llm/prepare.test.ts",
-    "llm:browser": "node tests/llm/browser.mjs"
+    "llm:browser": "node tests/llm/browser.mjs",
+    "full:prepare": "node tests/scale/check.mjs && node tests/full/prepare.mjs",
+    "full:static": "vitest run tests/full/static.test.ts",
+    "full:evaluate": "python3 tests/full/evaluate.py"
   },
   "dependencies": {
     "idb": "^8.0.3",

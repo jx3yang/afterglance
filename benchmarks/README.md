@@ -2,6 +2,69 @@
 
 These reviewed snapshots contain aggregate timings and search evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
 
+## 2026-12-15 UTC · All 5,040 training queries
+
+[Quality metrics](2026-12-15-full/comparison.json) · [Training metadata](2026-12-15-full/training.json) · [Coverage control](2026-12-15-full/control.json) · [Short requests](2026-12-15-full/short.json) · [Browser timings](2026-12-15-full/browser.json) · [Reproduction](../docs/search.md)
+
+**SmolLM2 reached 96.4% teacher agreement on the shared test, but took about 12 seconds to score 32 titles in Chromium.** The full model is a promising offline teacher for a smaller browser model. Keep the shipped search while testing that approach.
+
+Each student trained on every one of the 161,280 query–title combinations from the 70 training sessions. Validation and test each used 360 separate prompts, 15 sessions and 32 candidates per request. Test prompts come from the earlier signed-out experiments. The grades reflect teacher preferences for constructed requests on real titles. The same sessions have informed earlier analysis, so a fresh user-level evaluation is still needed.
+
+### Did more data help on its own?
+
+We repeated the original CUDA pilot with all 5,040 training queries. Architecture, training objective, shortlist construction and epoch count stayed the same. The larger dataset also yielded more optimizer steps. The test queries and candidates were identical. The original training sampler had reduced the cost of testing the pipeline.
+
+| Original top-three pilot | 700 training queries | 5,040 training queries |
+|---|---:|---:|
+| Training pairs including added positives and negatives | 1,558 | 11,158 |
+| First hits on positive queries, forcing a choice when available | 181/270 | 223/270 |
+| Agreement with the position penalty removed and each run’s rejection cutoff retained | 213/360 | 270/360 |
+| Agreement with the pilot’s validation-selected penalty and cutoff | 275/360 | 289/360 |
+| Positive first hits after pilot calibration | 242/270 | 221/270 |
+| Correct rejections after pilot calibration | 33/90 | 68/90 |
+
+More examples improved the model’s own ordering. With the pilot calibration policy, the 14 additional correct decisions came from 35 more correct rejections offset by 21 lost first hits. The main experiment below also changes the architecture, loss, input template and candidate pool. Its gains cannot be attributed to data volume alone.
+
+### Common 32-title test
+
+The three learned rankers used validation to select an empty-result cutoff, with no position penalty. The shipped baseline kept its existing behavior. The frozen TinyBERT baseline had the same cutoff selection as its fine-tuned counterpart. First hits and top-five hits count any best answer. A partial match receives graded credit only in nDCG.
+
+| Method | Agreement /360 | First /270 | Top five /270 | Correct empty /90 | nDCG@5 |
+|---|---:|---:|---:|---:|---:|
+| Shipped Afterglance | 275 (76.4%) | 243 | 251 | 32 | 0.909 |
+| Trained static embedding ranker | 311 (86.4%) | 243 | 248 | 68 | 0.894 |
+| Frozen MS MARCO TinyBERT | 301 (83.6%) | 227 | 234 | 74 | 0.839 |
+| Fine-tuned TinyBERT | 325 (90.3%) | 247 | 256 | 78 | 0.927 |
+| Fine-tuned SmolLM2 | 347 (96.4%) | 262 | 263 | 85 | 0.963 |
+
+SmolLM2 corrected 40 of the trained static ranker’s decisions and broke four. The net gain was 10.0 percentage points, with a session-bootstrap 95% interval of +6.39 to +13.61. It improved both ranking and rejection. Forcing a title choice on positive prompts, SmolLM2 got 264 first hits, the trained static ranker 254 and tuned TinyBERT 252. At a fixed zero cutoff, SmolLM2 scored 348/360. We retain the validation-selected cutoff for the main comparison. The new calibration rule differs from the earlier recall-constrained static benchmark.
+
+### Short requests
+
+We applied the same parameters and thresholds to the earlier 180 short prompts, with 135 positives and 45 absences. A single assistant authored and graded these prompts. They reuse test-session titles and include correlated pairs. None of these prompts occurred in the main splits.
+
+| Method | Agreement /180 | First /135 | Correct empty /45 | Same first choice /30 singular–plural pairs |
+|---|---:|---:|---:|---:|
+| Shipped Afterglance | 136 | 126 | 10 | 28 |
+| Trained static ranker | 144 | 126 | 18 | 29 |
+| Fine-tuned TinyBERT | 132 | 116 | 16 | 29 |
+| Fine-tuned SmolLM2 | 170 | 134 | 36 | 30 |
+
+TinyBERT’s gain on the main test did not carry over to short requests. SmolLM2 got both forms right on all 30 pairs, though only 19 pairs had identical ordered lists.
+
+### Local browser inference
+
+| Scorer | Warm median per 32 titles | Warm samples |
+|---|---:|---:|
+| Shipped Afterglance | 0.4 ms | 60 |
+| Trained static ranker | 1.7 ms | 60 |
+| TinyBERT, 17.55 MB FP32 graph | 24.9 ms | 33 |
+| SmolLM2, 135.56 MB graph with int8 storage | 11,940.7 ms | 4 |
+
+These are CPU measurements from Chromium 160, excluding UI and initial retrieval. The static scorers ran on three 32-title validation libraries with cached features. The transformers used one WebAssembly thread each in a worker. Loading the model and worker took 395 ms for TinyBERT and 5.69 seconds for SmolLM2. Graph sizes exclude the tokenizer and runtime. TinyBERT’s warm median on the four shared warm prompts repeated across three rounds was 25.2 ms. SmolLM2 had one round with warm times from 10.09 to 13.69 seconds. Some other local work overlapped the timings. No browser GPU timing is available.
+
+TinyBERT matched all 36 reference top-five orderings before rejection. SmolLM2 matched the raw first title in all five checks and the ordered list after a fixed zero cutoff in three. The browser export merges and quantizes weights. The headline quality numbers use the original PyTorch checkpoints. Neither model has been deployed to the extension.
+
 ## 2026-12-15 UTC · SmolLM2-135M attention LoRA
 
 [CUDA report](2026-12-15-smollm/cuda.json) · [CPU report](2026-12-15-smollm/cpu.json) · [Chromium report](2026-12-15-smollm/browser.json) · [Reproduction guide](../docs/search.md)

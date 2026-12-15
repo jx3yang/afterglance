@@ -11,7 +11,9 @@ it("prepares local query and title pairs using the shipped retriever", async () 
     JSON.parse(readFileSync(root + name + ".json", "utf8"));
   const summary = read("summary"),
     predictions = read("predictions");
-  mkdirSync("artifacts/llm", { recursive: true });
+  const control = process.env.FULL_PILOT === "1";
+  const folder = control ? "artifacts/full/control" : "artifacts/llm";
+  mkdirSync(folder, { recursive: true });
   for (const split of ["train", "validation", "test"]) {
     const packets: Packet[] = Array.from({ length: 100 }, (_, i) => i)
       .filter((i) => splitOf(i) === split)
@@ -23,7 +25,7 @@ it("prepares local query and title pairs using the shipped retriever", async () 
       const library = items(p.titles);
       // Deterministic sample across all training sessions. Use every evaluation row.
       const examples =
-        split === "train"
+        split === "train" && !control
           ? p.rows
               .slice()
               .sort((a, b) => hash(a.query).localeCompare(hash(b.query)))
@@ -67,6 +69,7 @@ it("prepares local query and title pairs using the shipped retriever", async () 
       rows.length,
       rows.reduce((n, r) => n + r.titles.length, 0),
     );
-    writeFileSync("artifacts/llm/" + split + ".json", JSON.stringify(rows));
+    if (control && split === "train") expect(rows).toHaveLength(5040);
+    writeFileSync(folder + "/" + split + ".json", JSON.stringify(rows));
   }
 }, 60000);

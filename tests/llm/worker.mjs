@@ -1,7 +1,19 @@
 // Run inside a dedicated module worker. Only same-origin packaged assets.
 import { Tokenizer } from "./tokenizers.min.mjs";
 let tokenizer, session, ort;
-function tokens(query, title) {
+function tokens(query, title, full) {
+  if (full) {
+    const encode = (text) =>
+      tokenizer.encode(text, { add_special_tokens: false }).ids;
+    const suffix = [
+      ...encode("\nQuery: " + query).slice(0, 30),
+      ...encode("\nMatch:"),
+    ];
+    return [
+      ...[0, ...encode("Title: " + title)].slice(0, 64 - suffix.length),
+      ...suffix,
+    ];
+  }
   const ids = tokenizer.encode("Query: " + query + "\nTitle: " + title, {
     add_special_tokens: false,
   }).ids;
@@ -39,9 +51,9 @@ async function initialize(backend) {
   });
   return { backend, startupMs: performance.now() - start };
 }
-async function score({ query, titles, penalty, threshold }) {
+async function score({ query, titles, penalty, threshold, full }) {
   const start = performance.now();
-  const rows = titles.map((t) => tokens(query, t));
+  const rows = titles.map((t) => tokens(query, t, full));
   const size = rows.length,
     len = Math.max(...rows.map((a) => a.length));
   const ids = new Int32Array(size * len);
@@ -63,9 +75,10 @@ async function score({ query, titles, penalty, threshold }) {
   for (const t of Object.values(feeds)) t.dispose();
   const ranking = values
     .map((v, i) => ({ i, score: v - i * penalty }))
-    .filter((hit) => hit.score >= threshold)
+    .filter((hit) => (full ? hit.score > threshold : hit.score >= threshold))
     .sort((a, b) => b.score - a.score)
-    .map((hit) => hit.i);
+    .map((hit) => hit.i)
+    .slice(0, 5);
   return { ranking, values, rows, elapsed: performance.now() - start };
 }
 self.onmessage = async ({ data }) => {

@@ -24,6 +24,66 @@ The packaged [static-retrieval-mrl-en-v1 model](https://huggingface.co/sentence-
 
 The JavaScript encoder approximates tokenization with normalized words, omitting punctuation and unknown pieces. It sums vectors and normalizes the result. Embeddings live only in memory, cached by immutable history object, and become eligible for garbage collection with those objects. The initial implementation runs synchronously on the UI thread after asynchronous extension-local file loading. A missing or invalid model leaves text search available.
 
+## Full training comparison
+
+The [benchmark](../benchmarks/README.md) compares three model families on the same 32 candidates per request. Every student uses all 70 training sessions with 5,040 queries and 161,280 distinct query–candidate combinations. Fifteen validation sessions and 15 test sessions have 360 queries each. These are the same held-out sessions as the earlier work. Treat repeated experiments on them as exploratory.
+
+### Reproduce the comparison
+
+The scripts require the local 100-session dataset, checkpoint and predictions under `artifacts/teacher/scale/`. See the 100-session collection instructions below for a new run. The public repository contains aggregate scores. It does not contain the live titles, teacher grades or trained weights.
+
+Use the Node and Python setup from the language model pilot below. The full SmolLM2 trainer requires a CUDA build of PyTorch 2.10 with bfloat16 and variable-length Flash Attention. TinyBERT uses CPU. In an activated environment with the dependencies installed, run the following from the project root.
+
+```bash
+npm run full:prepare
+npm run full:static
+python tests/llm/fetch.py
+python tests/full/llm.py --batch 4 --epochs 1
+TOKENIZERS_PARALLELISM=false python tests/full/cross.py
+python tests/full/cross_base.py
+npm run full:evaluate
+```
+
+[Preparation](../tests/full/prepare.mjs) validates the split digests, title ordering, counts and uniqueness of normalized titles and queries. Each model writes score matrices with 32 title scores followed by a no-match score. All experiment outputs stay under `artifacts/full/`. Training may produce different floating-point results across devices.
+
+- [Static retrieval](../tests/full/static.test.ts) refits all ten ranking variants and checks their weights and the shipped predictions against the earlier run. The comparison uses the previously selected rank-16 policy adapter.
+- [SmolLM2](../tests/full/llm.py) packs query–title pairs with independent causal attention boundaries. It uses a 64-token budget with the title followed by the query and a scoring prompt. The final token feeds a layer-normalized linear head. LoRA rank 16 updates query, key, value and output projections in all 30 layers. One complete pass uses 1,260 optimizer steps. The empty action scores zero.
+- [TinyBERT](../tests/full/cross.py) starts with a retrieval-trained MS MARCO cross-encoder. It jointly encodes query and title with bidirectional attention. Rank-16 LoRA updates the same four projections in both layers. The scoring head and empty action also train. Select the lower validation loss of two full passes. [Frozen TinyBERT](../tests/full/cross_base.py) uses the original weights and a zero empty score.
+- Both transformer students use listwise cross-entropy. Equally best answers split 90% of the probability if partial matches exist and 100% otherwise. Partial matches split the remaining 10%. An absent query assigns 100% to the empty action. All competing titles enter the loss. The models never receive the shipped search order as a feature.
+
+[Evaluation](../tests/full/evaluate.py) reports forced ranking of all 32 titles, a zero cutoff and a validation-calibrated cutoff. Calibration maximizes top-one agreement including correct rejections, breaking ties by positive first hits, top-five hits and proximity to zero. This differs from the earlier recall constraint. The evaluator fixes all thresholds before reading test scores. Report forced first hits only on positive requests. Calibrated rankings include up to five candidates above the threshold relative to the no-match score. Bootstrap intervals use 10,000 paired draws of whole sessions.
+
+### Check whether more training data helped the pilot
+
+The separate control retains the original two-layer rank-4 adapter, pointwise loss, three-result shortlist, training-only additions and three epochs. It expands the original 700 training prompts to all 5,040. The larger run therefore receives more optimizer steps. Use the original pilot CUDA files and the same Python environment.
+
+```bash
+FULL_PILOT=1 npm run llm:prepare
+python tests/llm/train.py --device cuda --full-pilot
+python tests/full/control.py
+```
+
+[The control](../tests/full/control.py) checks evaluation inputs byte for byte, then scores both checkpoints with the original calibration, without the position penalty, and with a forced choice when a candidate exists. The full 32-title models use none of these position penalties.
+
+### Replay the short requests
+
+The original short challenge requires the saved title order and checkpoint. Run `FULL_CHALLENGE=1 npm run teacher:short` followed by `python tests/full/short.py` after evaluation. It reuses the validation cutoffs, checks for shared queries and writes `artifacts/full/short-results.json`.
+
+### Test models in the browser
+
+Install the pilot browser dependencies below. Export from the trained checkpoints and run the two benchmarks separately in temporary headless Chromium. They use a worker with one WebAssembly thread. The exported graphs stay outside the extension.
+
+```bash
+node tests/perfstudent/run.mjs --full
+python tests/full/cross_export.py
+node tests/full/browser.mjs
+python tests/full/export_llm.py
+node tests/llm/browser.mjs --full
+python tests/full/test_evaluate.py
+python tests/full/test_llm.py
+python tests/full/cross_test.py
+```
+
 ## Small language model pilot
 
 The [SmolLM2-135M base model](https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2) scores a query and a candidate title together. The extension continues to ship its static retrieval model. See [the pilot results](../benchmarks/README.md).

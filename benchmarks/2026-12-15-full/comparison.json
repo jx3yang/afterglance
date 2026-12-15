@@ -1,0 +1,561 @@
+{
+  "calibration": "Validation first-choice agreement, then positive top1, top5, nearest zero, lower threshold",
+  "cutoffs": "Raw forces 32 titles. Fixed and calibrated return up to five titles strictly above no-match plus threshold. Production retains its shipped top five.",
+  "bootstrap": {
+    "draws": 10000,
+    "seed": 4242,
+    "unit": "session"
+  },
+  "thresholds": {
+    "static": -0.664568793520901,
+    "cross": 0.9769603461027145,
+    "llm": 1.2101006507873535,
+    "cross_base": -6.832479000091553
+  },
+  "validation": {
+    "production": {
+      "total": 360,
+      "positive": 271,
+      "absent": 89,
+      "correct": 282,
+      "agreement": 0.783333,
+      "top1": 245,
+      "top3": 250,
+      "top5": 251,
+      "reject": 37,
+      "mrr": 0.912977,
+      "mrr5": 0.912977,
+      "ndcg5": 0.908842
+    },
+    "static": {
+      "raw": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 253,
+        "agreement": 0.702778,
+        "top1": 253,
+        "top3": 268,
+        "top5": 269,
+        "reject": 0,
+        "mrr": 0.962551,
+        "mrr5": 0.961562,
+        "ndcg5": 0.966919
+      },
+      "fixed": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 305,
+        "agreement": 0.847222,
+        "top1": 230,
+        "top3": 235,
+        "top5": 235,
+        "reject": 75,
+        "mrr": 0.857934,
+        "mrr5": 0.857934,
+        "ndcg5": 0.844402
+      },
+      "calibrated": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 311,
+        "agreement": 0.863889,
+        "top1": 243,
+        "top3": 248,
+        "top5": 248,
+        "reject": 68,
+        "mrr": 0.905904,
+        "mrr5": 0.905904,
+        "ndcg5": 0.897114
+      }
+    },
+    "cross": {
+      "raw": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 256,
+        "agreement": 0.711111,
+        "top1": 256,
+        "top3": 268,
+        "top5": 270,
+        "reject": 0,
+        "mrr": 0.967712,
+        "mrr5": 0.967405,
+        "ndcg5": 0.97158
+      },
+      "fixed": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 319,
+        "agreement": 0.886111,
+        "top1": 250,
+        "top3": 259,
+        "top5": 261,
+        "reject": 69,
+        "mrr": 0.940344,
+        "mrr5": 0.940344,
+        "ndcg5": 0.94243
+      },
+      "calibrated": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 323,
+        "agreement": 0.897222,
+        "top1": 245,
+        "top3": 252,
+        "top5": 253,
+        "reject": 78,
+        "mrr": 0.917282,
+        "mrr5": 0.917282,
+        "ndcg5": 0.915824
+      }
+    },
+    "llm": {
+      "raw": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 262,
+        "agreement": 0.727778,
+        "top1": 262,
+        "top3": 270,
+        "top5": 271,
+        "reject": 0,
+        "mrr": 0.982472,
+        "mrr5": 0.982472,
+        "ndcg5": 0.984678
+      },
+      "fixed": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 339,
+        "agreement": 0.941667,
+        "top1": 258,
+        "top3": 264,
+        "top5": 264,
+        "reject": 81,
+        "mrr": 0.9631,
+        "mrr5": 0.9631,
+        "ndcg5": 0.956716
+      },
+      "calibrated": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 343,
+        "agreement": 0.952778,
+        "top1": 256,
+        "top3": 262,
+        "top5": 262,
+        "reject": 87,
+        "mrr": 0.95572,
+        "mrr5": 0.95572,
+        "ndcg5": 0.947325
+      }
+    },
+    "cross_base": {
+      "raw": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 249,
+        "agreement": 0.691667,
+        "top1": 249,
+        "top3": 266,
+        "top5": 270,
+        "reject": 0,
+        "mrr": 0.950062,
+        "mrr5": 0.949815,
+        "ndcg5": 0.959178
+      },
+      "fixed": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 266,
+        "agreement": 0.738889,
+        "top1": 179,
+        "top3": 179,
+        "top5": 179,
+        "reject": 87,
+        "mrr": 0.660517,
+        "mrr5": 0.660517,
+        "ndcg5": 0.647477
+      },
+      "calibrated": {
+        "total": 360,
+        "positive": 271,
+        "absent": 89,
+        "correct": 304,
+        "agreement": 0.844444,
+        "top1": 231,
+        "top3": 234,
+        "top5": 235,
+        "reject": 73,
+        "mrr": 0.858057,
+        "mrr5": 0.858057,
+        "ndcg5": 0.854147
+      }
+    }
+  },
+  "test": {
+    "production": {
+      "total": 360,
+      "positive": 270,
+      "absent": 90,
+      "correct": 275,
+      "agreement": 0.763889,
+      "top1": 243,
+      "top3": 251,
+      "top5": 251,
+      "reject": 32,
+      "mrr": 0.914815,
+      "mrr5": 0.914815,
+      "ndcg5": 0.908678
+    },
+    "static": {
+      "raw": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 254,
+        "agreement": 0.705556,
+        "top1": 254,
+        "top3": 266,
+        "top5": 268,
+        "reject": 0,
+        "mrr": 0.963203,
+        "mrr5": 0.962778,
+        "ndcg5": 0.960713,
+        "paired": {
+          "changedFirst": 74,
+          "wins": 16,
+          "losses": 37,
+          "points": -5.83,
+          "interval95": [
+            -9.72,
+            -1.67
+          ]
+        }
+      },
+      "fixed": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 314,
+        "agreement": 0.872222,
+        "top1": 235,
+        "top3": 238,
+        "top5": 238,
+        "reject": 79,
+        "mrr": 0.875926,
+        "mrr5": 0.875926,
+        "ndcg5": 0.859133,
+        "paired": {
+          "changedFirst": 89,
+          "wins": 57,
+          "losses": 18,
+          "points": 10.83,
+          "interval95": [
+            7.78,
+            14.17
+          ]
+        }
+      },
+      "calibrated": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 311,
+        "agreement": 0.863889,
+        "top1": 243,
+        "top3": 248,
+        "top5": 248,
+        "reject": 68,
+        "mrr": 0.908642,
+        "mrr5": 0.908642,
+        "ndcg5": 0.893838,
+        "paired": {
+          "changedFirst": 82,
+          "wins": 51,
+          "losses": 15,
+          "points": 10.0,
+          "interval95": [
+            6.39,
+            13.61
+          ]
+        }
+      }
+    },
+    "cross": {
+      "raw": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 252,
+        "agreement": 0.7,
+        "top1": 252,
+        "top3": 264,
+        "top5": 268,
+        "reject": 0,
+        "mrr": 0.95822,
+        "mrr5": 0.957654,
+        "ndcg5": 0.95835,
+        "paired": {
+          "changedFirst": 106,
+          "wins": 16,
+          "losses": 39,
+          "points": -6.39,
+          "interval95": [
+            -10.0,
+            -2.78
+          ]
+        }
+      },
+      "fixed": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 320,
+        "agreement": 0.888889,
+        "top1": 251,
+        "top3": 259,
+        "top5": 260,
+        "reject": 69,
+        "mrr": 0.944753,
+        "mrr5": 0.944753,
+        "ndcg5": 0.940093,
+        "paired": {
+          "changedFirst": 90,
+          "wins": 55,
+          "losses": 10,
+          "points": 12.5,
+          "interval95": [
+            9.17,
+            16.39
+          ]
+        }
+      },
+      "calibrated": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 325,
+        "agreement": 0.902778,
+        "top1": 247,
+        "top3": 255,
+        "top5": 256,
+        "reject": 78,
+        "mrr": 0.929938,
+        "mrr5": 0.929938,
+        "ndcg5": 0.92671,
+        "paired": {
+          "changedFirst": 94,
+          "wins": 62,
+          "losses": 12,
+          "points": 13.89,
+          "interval95": [
+            10.28,
+            17.5
+          ]
+        }
+      }
+    },
+    "llm": {
+      "raw": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 264,
+        "agreement": 0.733333,
+        "top1": 264,
+        "top3": 270,
+        "top5": 270,
+        "reject": 0,
+        "mrr": 0.987654,
+        "mrr5": 0.987654,
+        "ndcg5": 0.983107,
+        "paired": {
+          "changedFirst": 103,
+          "wins": 24,
+          "losses": 35,
+          "points": -3.06,
+          "interval95": [
+            -6.67,
+            1.11
+          ]
+        }
+      },
+      "fixed": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 348,
+        "agreement": 0.966667,
+        "top1": 264,
+        "top3": 266,
+        "top5": 266,
+        "reject": 84,
+        "mrr": 0.980864,
+        "mrr5": 0.980864,
+        "ndcg5": 0.972101,
+        "paired": {
+          "changedFirst": 93,
+          "wins": 77,
+          "losses": 4,
+          "points": 20.28,
+          "interval95": [
+            16.67,
+            24.44
+          ]
+        }
+      },
+      "calibrated": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 347,
+        "agreement": 0.963889,
+        "top1": 262,
+        "top3": 263,
+        "top5": 263,
+        "reject": 85,
+        "mrr": 0.971605,
+        "mrr5": 0.971605,
+        "ndcg5": 0.963378,
+        "paired": {
+          "changedFirst": 91,
+          "wins": 76,
+          "losses": 4,
+          "points": 20.0,
+          "interval95": [
+            16.39,
+            24.44
+          ]
+        }
+      }
+    },
+    "cross_base": {
+      "raw": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 251,
+        "agreement": 0.697222,
+        "top1": 251,
+        "top3": 264,
+        "top5": 265,
+        "reject": 0,
+        "mrr": 0.95414,
+        "mrr5": 0.95216,
+        "ndcg5": 0.950367,
+        "paired": {
+          "changedFirst": 102,
+          "wins": 15,
+          "losses": 39,
+          "points": -6.67,
+          "interval95": [
+            -10.28,
+            -3.33
+          ]
+        }
+      },
+      "fixed": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 271,
+        "agreement": 0.752778,
+        "top1": 184,
+        "top3": 186,
+        "top5": 186,
+        "reject": 87,
+        "mrr": 0.685185,
+        "mrr5": 0.685185,
+        "ndcg5": 0.669501,
+        "paired": {
+          "changedFirst": 144,
+          "wins": 59,
+          "losses": 63,
+          "points": -1.11,
+          "interval95": [
+            -7.5,
+            4.72
+          ]
+        }
+      },
+      "calibrated": {
+        "total": 360,
+        "positive": 270,
+        "absent": 90,
+        "correct": 301,
+        "agreement": 0.836111,
+        "top1": 227,
+        "top3": 233,
+        "top5": 234,
+        "reject": 74,
+        "mrr": 0.85216,
+        "mrr5": 0.85216,
+        "ndcg5": 0.839003,
+        "paired": {
+          "changedFirst": 102,
+          "wins": 52,
+          "losses": 26,
+          "points": 7.22,
+          "interval95": [
+            4.72,
+            9.72
+          ]
+        }
+      }
+    }
+  },
+  "comparisons": {
+    "llm_vs_static": {
+      "changedFirst": 51,
+      "wins": 40,
+      "losses": 4,
+      "points": 10.0,
+      "interval95": [
+        6.39,
+        13.61
+      ]
+    },
+    "cross_vs_static": {
+      "changedFirst": 48,
+      "wins": 26,
+      "losses": 12,
+      "points": 3.89,
+      "interval95": [
+        1.39,
+        6.39
+      ]
+    },
+    "llm_vs_cross": {
+      "changedFirst": 36,
+      "wins": 25,
+      "losses": 3,
+      "points": 6.11,
+      "interval95": [
+        2.78,
+        9.72
+      ]
+    },
+    "cross_vs_cross_base": {
+      "changedFirst": 51,
+      "wins": 35,
+      "losses": 11,
+      "points": 6.67,
+      "interval95": [
+        3.06,
+        10.83
+      ]
+    }
+  }
+}

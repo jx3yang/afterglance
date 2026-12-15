@@ -1,0 +1,80 @@
+{
+  "700": {
+    "pairs": 1558,
+    "settings": {
+      "penalty": 2,
+      "threshold": -2.0
+    },
+    "calibrated": {
+      "total": 360,
+      "positive": 270,
+      "correct": 275,
+      "first": 242,
+      "top3": 244,
+      "reject": 33
+    },
+    "withoutRankPenalty": {
+      "total": 360,
+      "positive": 270,
+      "correct": 213,
+      "first": 180,
+      "top3": 250,
+      "reject": 33
+    },
+    "forceAvailable": {
+      "total": 360,
+      "positive": 270,
+      "correct": 213,
+      "first": 181,
+      "top3": 251,
+      "reject": 32
+    },
+    "scoringHead": {
+      "total": 360,
+      "positive": 270,
+      "correct": 276,
+      "first": 243,
+      "top3": 247,
+      "reject": 33
+    }
+  },
+  "5040": {
+    "pairs": 11158,
+    "settings": {
+      "penalty": 4,
+      "threshold": -1.25
+    },
+    "calibrated": {
+      "total": 360,
+      "positive": 270,
+      "correct": 289,
+      "first": 221,
+      "top3": 222,
+      "reject": 68
+    },
+    "withoutRankPenalty": {
+      "total": 360,
+      "positive": 270,
+      "correct": 270,
+      "first": 208,
+      "top3": 227,
+      "reject": 62
+    },
+    "forceAvailable": {
+      "total": 360,
+      "positive": 270,
+      "correct": 255,
+      "first": 223,
+      "top3": 251,
+      "reject": 32
+    },
+    "scoringHead": {
+      "total": 360,
+      "positive": 270,
+      "correct": 277,
+      "first": 243,
+      "top3": 246,
+      "reject": 34
+    }
+  }
+}

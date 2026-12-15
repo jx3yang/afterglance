@@ -9,12 +9,14 @@ import {
 import assert from "node:assert/strict";
 import { once } from "node:events";
 
-const root = "artifacts/llm/";
-const modules = root + "web/node_modules/";
+const full = process.argv.includes("--full");
+const pilot = "artifacts/llm/";
+const root = full ? "artifacts/full/llm/" : pilot;
+const modules = pilot + "web/node_modules/";
 const files = new Map([
   ["worker.mjs", "tests/llm/worker.mjs"],
   ["rank.onnx", root + "rank.onnx"],
-  ["tokenizer.json", root + "base/tokenizer.json"],
+  ["tokenizer.json", pilot + "base/tokenizer.json"],
   [
     "tokenizers.min.mjs",
     modules + "@huggingface/tokenizers/dist/tokenizers.min.mjs",
@@ -62,9 +64,14 @@ await once(server, "listening");
 const url = "http://127.0.0.1:" + server.address().port + "/";
 const samples = JSON.parse(readFileSync(root + "samples.json", "utf8"));
 const settings = JSON.parse(readFileSync(root + "export.json", "utf8"));
-const report = { ...settings, sizes, queries: samples.length, candidates: 3 };
+const report = {
+  ...settings,
+  sizes,
+  queries: samples.length,
+  candidates: full ? 32 : 3,
+};
 try {
-  for (const backend of ["auto", "wasm"]) {
+  for (const backend of full ? ["wasm"] : ["auto", "wasm"]) {
     const browser = await chromium.launch({
       channel: "chromium",
       headless: true,
@@ -121,7 +128,10 @@ try {
       result.results.forEach(({ rows, values, elapsed, ranking }, i) => {
         const sample = samples[i];
         assert.deepEqual(rows, sample.tokens);
+        assert.equal(values.length, report.candidates);
+        assert.equal(sample.reference.length, report.candidates);
         assert(values.every(Number.isFinite));
+        assert(sample.reference.every(Number.isFinite));
         times.push(elapsed);
         values.forEach((v, j) =>
           errors.push(Math.abs(v - sample.reference[j])),
@@ -129,9 +139,12 @@ try {
         const top = (a) => a.indexOf(Math.max(...a));
         const expected = sample.reference
           .map((v, i) => ({ i, score: v - settings.penalty * i }))
-          .filter((x) => x.score >= settings.threshold)
+          .filter((x) =>
+            full ? x.score > settings.threshold : x.score >= settings.threshold,
+          )
           .sort((a, b) => b.score - a.score)
-          .map((x) => x.i);
+          .map((x) => x.i)
+          .slice(0, 5);
         sameRanking += Number(
           JSON.stringify(ranking) === JSON.stringify(expected),
         );
@@ -143,9 +156,14 @@ try {
         ...result.status,
         sameRanking,
         firstMs: first,
-        warmMedianMs: times[Math.floor(times.length / 2)],
+        warmMedianMs:
+          (times[Math.floor((times.length - 1) / 2)] +
+            times[Math.floor(times.length / 2)]) /
+          2,
+        warmSamplesMs: times,
         warmMaxMs: times.at(-1),
         sameFirst: same,
+        maxAbsoluteLogitError: Math.max(...errors),
         meanAbsoluteLogitError:
           errors.reduce((a, b) => a + b, 0) / errors.length,
       };

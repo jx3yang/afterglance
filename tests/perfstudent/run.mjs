@@ -55,6 +55,15 @@ const { outputFiles } = await build({
   write: false,
 });
 const roundCount = 3;
+const full = process.argv.includes("--full");
+const pools = validation.slice(0, roundCount);
+if (full) {
+  const results = JSON.parse(
+    readFileSync("artifacts/full/results.json", "utf8"),
+  );
+  assert.equal(frozen.selected, "lora16RL");
+  input.threshold = results.thresholds.static;
+}
 const browser = await chromium.launch({ channel: "chromium", headless: true });
 try {
   const report = {
@@ -63,15 +72,21 @@ try {
     chromium: browser.version(),
     checkpointHash,
     selected: frozen.selected,
-    queryHash: hash(JSON.stringify(queries)),
-    titleHash: hash(JSON.stringify([...unique.values()])),
+    queryHash: hash(
+      JSON.stringify(
+        full ? pools.map((p) => p.rows.map((r) => r.query)) : queries,
+      ),
+    ),
+    titleHash: hash(
+      JSON.stringify(full ? pools.map((p) => p.titles) : [...unique.values()]),
+    ),
     roundCount,
     excludedWarmups: 3,
     warmQueriesPerRound: 20,
     units: "ms",
     sizes: {},
   };
-  for (const size of [600, 3000, unique.size]) {
+  for (const size of full ? [32] : [600, 3000, unique.size]) {
     const titles = [...unique.values()].slice(0, size);
     const rounds = [];
     for (let i = 0; i < roundCount; i++) {
@@ -83,7 +98,8 @@ try {
         rounds.push(
           await page.evaluate((data) => globalThis.benchmark.measure(data), {
             ...input,
-            titles,
+            titles: full ? pools[i].titles : titles,
+            queries: full ? pools[i].rows.map((r) => r.query) : queries,
             reverse: i % 2 === 1,
           }),
         );
@@ -114,7 +130,9 @@ try {
   }
   mkdirSync("artifacts/perfstudent", { recursive: true });
   writeFileSync(
-    "artifacts/perfstudent/summary.json",
+    full
+      ? "artifacts/full/static/browser.json"
+      : "artifacts/perfstudent/summary.json",
     JSON.stringify(report, null, 2) + "\n",
   );
 } finally {

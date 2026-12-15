@@ -1,0 +1,106 @@
+{
+  "llm": {
+    "full": true,
+    "checkpoint": "917528f9c17895a5ff16cdcd50d9f7817918954af621753b9d6a17d8bdaca9a6",
+    "reference": "CUDA bfloat16 validation logits",
+    "threshold": 0,
+    "penalty": 0,
+    "sizes": {
+      "worker.mjs": 3248,
+      "rank.onnx": 135559848,
+      "tokenizer.json": 2104556,
+      "tokenizers.min.mjs": 29945,
+      "ort.wasm.min.mjs": 48259,
+      "ort.webgpu.min.mjs": 357582,
+      "ort-wasm-simd-threaded.wasm": 11210254,
+      "ort-wasm-simd-threaded.mjs": 20856,
+      "ort-wasm-simd-threaded.jsep.wasm": 21872216,
+      "ort-wasm-simd-threaded.jsep.mjs": 44677
+    },
+    "queries": 5,
+    "candidates": 32,
+    "chromium": "160.0.8195.19",
+    "wasm": {
+      "backend": "wasm",
+      "startupMs": 5685.10000000149,
+      "sameRanking": 3,
+      "firstMs": 9396.39999999851,
+      "warmMedianMs": 11940.700000000186,
+      "warmSamplesMs": [
+        10091.200000001118,
+        11383.599999999627,
+        12497.800000000745,
+        13693.300000000745
+      ],
+      "warmMaxMs": 13693.300000000745,
+      "sameFirst": 5,
+      "maxAbsoluteLogitError": 0.499755859375,
+      "meanAbsoluteLogitError": 0.06470193490386009
+    }
+  },
+  "cross": {
+    "chromium": "160.0.8195.19",
+    "cpu": "AMD Ryzen 7 8745HX with Radeon Graphics",
+    "backend": "wasm",
+    "threads": 1,
+    "modelHash": "c17c192d753b53e33ef3c662f04e1395b4118c3498edffca3aa99a34ab410a91",
+    "samplesHash": "e6ef51f0f6d8fb1a39b732d25b8c1ef663961d5fb9e44ccec919e083a145f81e",
+    "tokenizerHash": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "ortVersion": "1.22.0",
+    "tokenizerVersion": "0.1.3",
+    "sizes": {
+      "browser-worker.mjs": 2308,
+      "rank.onnx": 17548354,
+      "tokenizer.json": 711396,
+      "tokenizers.min.mjs": 29945,
+      "ort.wasm.min.mjs": 48259,
+      "ort-wasm-simd-threaded.wasm": 11210254,
+      "ort-wasm-simd-threaded.mjs": 20856
+    },
+    "rounds": 3,
+    "queriesPerRound": 12,
+    "candidates": 32,
+    "verifiedPairs": 1152,
+    "sameFirst": 36,
+    "sameFive": 36,
+    "maxAbsoluteLogitError": 1.1444091796875e-05,
+    "meanAbsoluteLogitError": 2.334815993284186e-06,
+    "startupMedianMs": 395,
+    "firstMedianMs": 68.5,
+    "warmQueries": 33,
+    "warmP50Ms": 24.9,
+    "warmP95Ms": 36.1,
+    "sharedWarmQueries": 12,
+    "sharedWarmP50Ms": 25.2,
+    "warmModelOnlyP50Ms": 22.7
+  },
+  "static": {
+    "node": "v22.16.0",
+    "cpu": "AMD Ryzen 7 8745HX with Radeon Graphics",
+    "chromium": "160.0.8195.19",
+    "checkpointHash": "44c86f92016f512d1e55c58e1527d66f0580b6fb24c9eb06c3910f285d19f878",
+    "selected": "lora16RL",
+    "queryHash": "2459a6d7c545b19745dd89be715db27f50e5bc85a8b51e67ee5a85cc63762148",
+    "titleHash": "11f5d2a372fa851aa8d17e5c94594da946a6e89de8dcad257d578af1b42fb8d7",
+    "roundCount": 3,
+    "excludedWarmups": 3,
+    "warmQueriesPerRound": 20,
+    "units": "ms",
+    "sizes": {
+      "32": {
+        "production": {
+          "firstMedian": 4.5,
+          "warmP50": 0.4,
+          "warmP95": 1,
+          "warmOver50ms": 0
+        },
+        "selected": {
+          "firstMedian": 9.4,
+          "warmP50": 1.7,
+          "warmP95": 3,
+          "warmOver50ms": 0
+        }
+      }
+    }
+  }
+}

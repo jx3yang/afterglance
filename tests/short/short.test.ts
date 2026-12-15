@@ -85,6 +85,8 @@ it("compares frozen search methods on fresh one to three word prompts", async ()
   const predictions: Record<string, number[][]> = Object.fromEntries(
     methods.map((name) => [name, []]),
   );
+  const full = process.env.FULL_CHALLENGE === "1";
+  const staticLogits: number[][] = [];
   await loadBundledModel();
   for (const { titles, rows } of packets) {
     const library = items(titles);
@@ -108,6 +110,7 @@ it("compares frozen search methods on fresh one to three word prompts", async ()
       expect(Number.isFinite(threshold)).toBe(true);
       const b = batch(pool, weights);
       const logits = adapter ? forward(b, adapter).logits : b.logits;
+      if (full && name === checkpoint.selected) staticLogits.push(...logits);
       for (const row of logits) predictions[name].push(rank(row, threshold));
     }
   }
@@ -141,6 +144,21 @@ it("compares frozen search methods on fresh one to three word prompts", async ()
     results,
   };
   expect(summary.absent).toBe(45);
+  if (full) {
+    expect(staticLogits).toHaveLength(180);
+    const examples = packets.flatMap((p) =>
+      p.rows.map((r) => ({ ...r, session: p.i, titles: p.titles })),
+    );
+    writeFileSync("artifacts/full/short.json", JSON.stringify(examples));
+    writeFileSync(
+      "artifacts/full/short-scores.json",
+      JSON.stringify({
+        pairs,
+        staticLogits,
+        production: predictions.production,
+      }),
+    );
+  }
   writeFileSync(root + "short.json", JSON.stringify(summary, null, 2) + "\n");
   console.table(results);
 }, 60000);

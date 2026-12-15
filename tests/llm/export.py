@@ -14,7 +14,7 @@ from safetensors.torch import load_file
 from train import BASE, Tokenizer, batch_ids, data, pairs
 
 
-def export(model):
+def export(model, *, output=ROOT / "rank.onnx", full=False):
     nodes, tensors = [], []
 
     def const(value):
@@ -60,7 +60,7 @@ def export(model):
 
         def project(key, heads, p=p, i=i, h=h):
             w = model.w[p + "self_attn." + key + "_proj"]
-            if i >= FIRST and key in ("q", "v"):
+            if not full and i >= FIRST and key in ("q", "v"):
                 w = w + 2 * model.adapters[f"{i}{key}B"] @ model.adapters[f"{i}{key}A"]
             z = op("Reshape", linear(h, w), const([0, 0, heads, 64]))
             z = op("Transpose", z, perm=[0, 2, 1, 3])
@@ -85,7 +85,7 @@ def export(model):
         x = op("Add", x, linear(product, model.w[p + "mlp.down_proj"]))
     x = op(
         "LayerNormalization",
-        norm(x, "norm"),
+        x if full else norm(x, "norm"),
         const(np.ones(576, dtype="float32")),
         axis=-1,
         epsilon=1e-5,
@@ -110,7 +110,7 @@ def export(model):
     )
     proto = H.make_model(graph, opset_imports=[H.make_opsetid("", 17)], ir_version=9)
     onnx.checker.check_model(proto)
-    onnx.save(proto, ROOT / "rank.onnx")
+    onnx.save(proto, output)
 
 
 @torch.no_grad()
