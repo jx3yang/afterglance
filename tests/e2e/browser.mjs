@@ -249,7 +249,7 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   await filter(ui, "Just missed");
   await ui.getByText("Nothing missed yet").waitFor();
   await filter(ui, "All");
-  await ui.locator("summary").click();
+  await ui.locator("summary", { hasText: "Capture profiles" }).click();
   const profiles = ui.getByRole("textbox", { name: "Capture profiles" });
   await profiles.fill(
     '[{"schema":1,"surface":"home","cardTag":"yt-new-card","titleId":"headline","linkKind":"watch"}]',

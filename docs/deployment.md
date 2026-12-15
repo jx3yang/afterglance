@@ -1,11 +1,27 @@
 # Deployment and recovery
 
+## Versioning
+
+Always bump the extension version after a significant change. Do this before packaging, updating the Desktop build or reporting completion. Use a patch increment for fixes, a minor increment for new features and a major increment for breaking changes. Documentation-only edits need no bump.
+
+1. Update `package.json`, the top-level and root package versions in `package-lock.json`, `public/manifest.json` and the current version in `README.md` together. Keep historical benchmark labels unchanged.
+2. Run `npm run docs`, `npm run docs:check`, `npm test` and `npm run package`. The build checks that the source versions match.
+3. Verify the new version in `dist/manifest.json`, the ZIP filename and its embedded manifest. When updating the Desktop copy, verify it against the same ZIP and remind the user to reload the extension.
+
 ## Build and review
 
 1. Pin Node and npm versions, commit the lockfile and define scripts for lint, typecheck, unit, integration, browser, evaluation, build and package. These scripts are planned.
 2. In CI install with npm ci, run checks, build dist, then test the exact production bundle in Chromium. Reject missing assets, unapproved hosts, remote executable code, secrets and version mismatches.
 3. Start with storage and the YouTube content script match. Test route detection before retaining webNavigation. Justify every permission in review. Check bundled model redistribution rights, notices, extension CSP and store requirements before submission.
 4. Run `npm run package` to zip the contents of dist with manifest.json at the archive root. Older Afterglance ZIPs in the project root are removed after the new archive is written. Store any rollback copies separately. Save checksum, source commit, model hash, benchmark report and release notes. Keep publishing credentials out of the extension and gate publication on human approval.
+
+## Optional model distribution
+
+After exporting the exact reviewed full SmolLM2 checkpoint, run `npm run model:pack`. The packer verifies the pinned tokenizer size, total size and SHA-256. It writes the tokenizer JSON followed by the exported ONNX graph to `artifacts/models/afterglance-smollm2-v1.agmodel`. New weights require a fresh version and reviewed digest in the extension.
+
+Run `npm run model:test` with the local pack present. This builds the extension and exercises the offline import, ranking, cancellation, preferences and removal in a disposable browser. The ZIP builder rejects model packs and raw ONNX or safetensors files. Runtime JavaScript and WebAssembly ship in the ZIP. The manifest allows local WebAssembly compilation and retains same-origin connections.
+
+For public distribution, review the model license and notices, then attach the verified pack, checksum and notices to a separate GitHub model release. The Library link opens the project's releases page. No build script publishes the pack or includes it in Git.
 
 ## Rollout
 

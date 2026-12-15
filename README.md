@@ -10,7 +10,7 @@ Afterglance saves the YouTube recommendations you see so you can find them again
 
 [Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
 
-**Local prototype v0.4.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
+**Local prototype v0.5.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 Use the theme selector in the popup or library to choose System (default), Light or Dark. Both views share the preference on this device.
 
@@ -19,6 +19,8 @@ Use the theme selector in the popup or library to choose System (default), Light
 **Thumbnail color** in Library filters the images loaded in this tab by prominent colors. Choose Any color and scroll to include more images. This local filter requires thumbnails and does not recognize objects or scenes.
 
 **History per surface** in Library lets you keep 200 (default), 500 or 1,000 videos each for Home, Sidebar and End screen. New arrivals evict the oldest entry on that surface. Lowering the limit requires confirmation and removes entries beyond the new cap. The library groups repeated video IDs.
+
+**Optional SmolLM2 refinement** automatically reranks each text search when enabled. In Library, expand **SmolLM2** and import the separate `afterglance-smollm2-v1.agmodel` file (138 MB). With semantic search on, switch on **Refine with SmolLM2** in the popup or Library. Both views remember this setting. Initial results appear immediately, then SmolLM2 reorders up to 32 matches. Switch it off to restore the original order. [Setup and limitations](docs/search.md).
 
 **Automatic capture repair** is enabled by default. When visible recommendations stop yielding titles, a small local classifier looks for a replacement field. Open Library to see progress, disable repair or forget learned rules. No model service or page upload is involved.
 
@@ -34,6 +36,8 @@ Use the theme selector in the popup or library to choose System (default), Light
 A separate unpacked installation has its own history. The v1 importer requires the original extension identity and storage. Never test migration against your only copy of real history.
 
 ## Development
+
+Always bump the extension version after a significant change. Follow the [versioning checklist](docs/deployment.md) before packaging or updating the Desktop build.
 
 [Recorded performance and AI correctness results](benchmarks/README.md) · Run `npm run eval` for the synthetic model checks.
 

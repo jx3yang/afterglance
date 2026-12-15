@@ -26,7 +26,7 @@
 <p>These reviewed snapshots contain aggregate timings and search evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.</p>
 <h2 id="section-1">2026-12-15 UTC · All 5,040 training queries</h2>
 <p><a href="../benchmarks/2026-12-15-full/comparison.json">Quality metrics</a> · <a href="../benchmarks/2026-12-15-full/training.json">Training metadata</a> · <a href="../benchmarks/2026-12-15-full/control.json">Coverage control</a> · <a href="../benchmarks/2026-12-15-full/short.json">Short requests</a> · <a href="../benchmarks/2026-12-15-full/browser.json">Browser timings</a> · <a href="search.html">Reproduction</a></p>
-<p><strong>SmolLM2 reached 96.4% teacher agreement on the shared test, but took about 12 seconds to score 32 titles in Chromium.</strong> The full model is a promising offline teacher for a smaller browser model. Keep the shipped search while testing that approach.</p>
+<p><strong>SmolLM2 reached 96.4% teacher agreement on the shared test, but took about 12 seconds to score 32 titles on Chromium CPU. A separate Edge test measured 153 ms on a warm RTX 5060.</strong> The full model is a promising offline teacher for a smaller browser model. Keep the shipped search while testing that approach.</p>
 <p>Each student trained on every one of the 161,280 query–title combinations from the 70 training sessions. Validation and test each used 360 separate prompts, 15 sessions and 32 candidates per request. Test prompts come from the earlier signed-out experiments. The grades reflect teacher preferences for constructed requests on real titles. The same sessions have informed earlier analysis, so a fresh user-level evaluation is still needed.</p>
 <h3>Did more data help on its own?</h3>
 <p>We repeated the original CUDA pilot with all 5,040 training queries. Architecture, training objective, shortlist construction and epoch count stayed the same. The larger dataset also yielded more optimizer steps. The test queries and candidates were identical. The original training sampler had reduced the cost of testing the pipeline.</p>
@@ -197,8 +197,35 @@
 <td align="right">4</td>
 </tr>
 </tbody></table></div>
-<p>These are CPU measurements from Chromium 160, excluding UI and initial retrieval. The static scorers ran on three 32-title validation libraries with cached features. The transformers used one WebAssembly thread each in a worker. Loading the model and worker took 395 ms for TinyBERT and 5.69 seconds for SmolLM2. Graph sizes exclude the tokenizer and runtime. TinyBERT’s warm median on the four shared warm prompts repeated across three rounds was 25.2 ms. SmolLM2 had one round with warm times from 10.09 to 13.69 seconds. Some other local work overlapped the timings. No browser GPU timing is available.</p>
+<p>These are CPU measurements from Chromium 160, excluding UI and initial retrieval. The static scorers ran on three 32-title validation libraries with cached features. The transformers used one WebAssembly thread each in a worker. Loading the model and worker took 395 ms for TinyBERT and 5.69 seconds for SmolLM2. Graph sizes exclude the tokenizer and runtime. TinyBERT’s warm median on the four shared warm prompts repeated across three rounds was 25.2 ms. SmolLM2 had one round with warm times from 10.09 to 13.69 seconds. Some other local work overlapped the timings.</p>
 <p>TinyBERT matched all 36 reference top-five orderings before rejection. SmolLM2 matched the raw first title in all five checks and the ordered list after a fixed zero cutoff in three. The browser export merges and quantizes weights. The headline quality numbers use the original PyTorch checkpoints. Neither model has been deployed to the extension.</p>
+<h3>Windows Edge WebGPU comparison</h3>
+<p><a href="../benchmarks/2026-12-15-full/gpu.json">GPU results</a> · <a href="search.html">Reproduction</a></p>
+<p>Median warm inference for 32 titles in headless Windows Edge 159.0.4402.55 with ONNX Runtime Web 1.22.0. Speedups use the single-thread WebAssembly baseline in the same browser.</p>
+<div class="scroll" tabindex="0"><table>
+<thead>
+<tr>
+<th>Model</th>
+<th align="right">CPU</th>
+<th align="right">AMD Radeon 610M</th>
+<th align="right">NVIDIA RTX 5060 Laptop</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>TinyBERT</td>
+<td align="right">34.65 ms</td>
+<td align="right">18.30 ms (1.89×)</td>
+<td align="right">6.65 ms (5.21×)</td>
+</tr>
+<tr>
+<td>SmolLM2</td>
+<td align="right">15,095 ms</td>
+<td align="right">3,595.90 ms (4.20×)</td>
+<td align="right">153.45 ms (98.37×)</td>
+</tr>
+</tbody></table></div>
+<p>Edge selected AMD by default even with a high-performance WebGPU request. Launching Edge with <code>--force-high-performance-gpu</code> selected NVIDIA. Both hardware adapters issued 74 compute dispatches per TinyBERT batch and 1,386 per SmolLM2 batch. Both matched the CPU’s ordered top five before rejection on all five queries for each model. This checks numerical consistency on a small sample. Teacher agreement was measured separately.</p>
+<p>Each run used one first batch and four warm batches with pretokenized inputs padded to 45 tokens for TinyBERT and 63 for SmolLM2. Timings include readback. Session creation plus first inference on NVIDIA took 2.32 seconds for TinyBERT and 3.98 seconds for SmolLM2, excluding model transfer. On AMD those totals were 1.65 and 8.16 seconds. The earlier Chromium timings used variable lengths and included preprocessing.</p>
 <h2 id="section-2">2026-12-15 UTC · SmolLM2-135M attention LoRA</h2>
 <p><a href="../benchmarks/2026-12-15-smollm/cuda.json">CUDA report</a> · <a href="../benchmarks/2026-12-15-smollm/cpu.json">CPU report</a> · <a href="../benchmarks/2026-12-15-smollm/browser.json">Chromium report</a> · <a href="search.html">Reproduction guide</a></p>
 <p><strong>Keep the shipped search.</strong> Training the last two attention blocks with LoRA gave no clear improvement over a scoring head alone. Each run used 700 queries, 1,558 labeled pairs and 15,937 trainable parameters including the head. The existing 360 validation and 360 test prompts were reused, so these are exploratory comparisons. The earlier static student scored all 32 candidates. Here the language model can only rerank up to three results from current search.</p>

@@ -38,3 +38,6 @@ __pycache__/
 
 # Local optional benchmark tools
 .bench-runtime/
+
+# Optional model downloads
+*.agmodel

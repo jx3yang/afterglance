@@ -6,7 +6,7 @@ These reviewed snapshots contain aggregate timings and search evaluations. Local
 
 [Quality metrics](2026-12-15-full/comparison.json) · [Training metadata](2026-12-15-full/training.json) · [Coverage control](2026-12-15-full/control.json) · [Short requests](2026-12-15-full/short.json) · [Browser timings](2026-12-15-full/browser.json) · [Reproduction](../docs/search.md)
 
-**SmolLM2 reached 96.4% teacher agreement on the shared test, but took about 12 seconds to score 32 titles in Chromium.** The full model is a promising offline teacher for a smaller browser model. Keep the shipped search while testing that approach.
+**SmolLM2 reached 96.4% teacher agreement on the shared test, but took about 12 seconds to score 32 titles on Chromium CPU. A separate Edge test measured 153 ms on a warm RTX 5060.** The full model is a promising offline teacher for a smaller browser model. Keep the shipped search while testing that approach.
 
 Each student trained on every one of the 161,280 query–title combinations from the 70 training sessions. Validation and test each used 360 separate prompts, 15 sessions and 32 candidates per request. Test prompts come from the earlier signed-out experiments. The grades reflect teacher preferences for constructed requests on real titles. The same sessions have informed earlier analysis, so a fresh user-level evaluation is still needed.
 
@@ -61,9 +61,24 @@ TinyBERT’s gain on the main test did not carry over to short requests. SmolLM2
 | TinyBERT, 17.55 MB FP32 graph | 24.9 ms | 33 |
 | SmolLM2, 135.56 MB graph with int8 storage | 11,940.7 ms | 4 |
 
-These are CPU measurements from Chromium 160, excluding UI and initial retrieval. The static scorers ran on three 32-title validation libraries with cached features. The transformers used one WebAssembly thread each in a worker. Loading the model and worker took 395 ms for TinyBERT and 5.69 seconds for SmolLM2. Graph sizes exclude the tokenizer and runtime. TinyBERT’s warm median on the four shared warm prompts repeated across three rounds was 25.2 ms. SmolLM2 had one round with warm times from 10.09 to 13.69 seconds. Some other local work overlapped the timings. No browser GPU timing is available.
+These are CPU measurements from Chromium 160, excluding UI and initial retrieval. The static scorers ran on three 32-title validation libraries with cached features. The transformers used one WebAssembly thread each in a worker. Loading the model and worker took 395 ms for TinyBERT and 5.69 seconds for SmolLM2. Graph sizes exclude the tokenizer and runtime. TinyBERT’s warm median on the four shared warm prompts repeated across three rounds was 25.2 ms. SmolLM2 had one round with warm times from 10.09 to 13.69 seconds. Some other local work overlapped the timings.
 
 TinyBERT matched all 36 reference top-five orderings before rejection. SmolLM2 matched the raw first title in all five checks and the ordered list after a fixed zero cutoff in three. The browser export merges and quantizes weights. The headline quality numbers use the original PyTorch checkpoints. Neither model has been deployed to the extension.
+
+### Windows Edge WebGPU comparison
+
+[GPU results](2026-12-15-full/gpu.json) · [Reproduction](../docs/search.md)
+
+Median warm inference for 32 titles in headless Windows Edge 159.0.4402.55 with ONNX Runtime Web 1.22.0. Speedups use the single-thread WebAssembly baseline in the same browser.
+
+| Model | CPU | AMD Radeon 610M | NVIDIA RTX 5060 Laptop |
+|---|---:|---:|---:|
+| TinyBERT | 34.65 ms | 18.30 ms (1.89×) | 6.65 ms (5.21×) |
+| SmolLM2 | 15,095 ms | 3,595.90 ms (4.20×) | 153.45 ms (98.37×) |
+
+Edge selected AMD by default even with a high-performance WebGPU request. Launching Edge with `--force-high-performance-gpu` selected NVIDIA. Both hardware adapters issued 74 compute dispatches per TinyBERT batch and 1,386 per SmolLM2 batch. Both matched the CPU’s ordered top five before rejection on all five queries for each model. This checks numerical consistency on a small sample. Teacher agreement was measured separately.
+
+Each run used one first batch and four warm batches with pretokenized inputs padded to 45 tokens for TinyBERT and 63 for SmolLM2. Timings include readback. Session creation plus first inference on NVIDIA took 2.32 seconds for TinyBERT and 3.98 seconds for SmolLM2, excluding model transfer. On AMD those totals were 1.65 and 8.16 seconds. The earlier Chromium timings used variable lengths and included preprocessing.
 
 ## 2026-12-15 UTC · SmolLM2-135M attention LoRA
 

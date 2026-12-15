@@ -1,0 +1,148 @@
+{
+  "runtime": "1.22.0",
+  "queries": 5,
+  "titlesPerQuery": 32,
+  "wasmThreads": 1,
+  "models": {
+    "cross": {
+      "graphSha256": "c17c192d753b53e33ef3c662f04e1395b4118c3498edffca3aa99a34ab410a91",
+      "inputsSha256": "2f889edd25a1ad2a1c4d5433127169e6993696130d3323e78a475689fdb85beb",
+      "width": 45,
+      "wasm": {
+        "sessionMs": 399.7,
+        "firstMs": 82,
+        "warmMs": [
+          35.5,
+          36.1,
+          32.6,
+          33.8
+        ],
+        "medianWarmMs": 34.65
+      },
+      "default": {
+        "adapter": {
+          "vendor": "amd",
+          "architecture": "rdna-2",
+          "isFallbackAdapter": false
+        },
+        "sessionMs": 628.4,
+        "firstMs": 1026.2,
+        "warmMs": [
+          18.8,
+          17.7,
+          17.8,
+          18.8
+        ],
+        "medianWarmMs": 18.3,
+        "dispatches": [
+          74,
+          74,
+          74,
+          74,
+          74
+        ],
+        "warmSpeedup": 1.89,
+        "top1Matches": 5,
+        "orderedTop5Matches": 5,
+        "maxAbsoluteScoreDelta": 0.0000095367431640625
+      },
+      "forceHighPerformance": {
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "blackwell",
+          "isFallbackAdapter": false
+        },
+        "sessionMs": 715.7,
+        "firstMs": 1600.3,
+        "warmMs": [
+          8.1,
+          6.3,
+          6.7,
+          6.6
+        ],
+        "medianWarmMs": 6.65,
+        "dispatches": [
+          74,
+          74,
+          74,
+          74,
+          74
+        ],
+        "warmSpeedup": 5.21,
+        "top1Matches": 5,
+        "orderedTop5Matches": 5,
+        "maxAbsoluteScoreDelta": 0.000009775161743164062
+      }
+    },
+    "llm": {
+      "graphSha256": "0a2cc28dddb3c5ae13ee42a6407b1ffc92b2e0e1b9a99b1241ea0ebe2723af31",
+      "inputsSha256": "3964205aab786263739f94d235def662ba09f61d5887e7e47558d21d4800dd61",
+      "width": 63,
+      "wasm": {
+        "sessionMs": 2269.2,
+        "firstMs": 15477.7,
+        "warmMs": [
+          12778.5,
+          15844.6,
+          14833.8,
+          15356.2
+        ],
+        "medianWarmMs": 15095
+      },
+      "default": {
+        "adapter": {
+          "vendor": "amd",
+          "architecture": "rdna-2",
+          "isFallbackAdapter": false
+        },
+        "sessionMs": 2575.3,
+        "firstMs": 5579.9,
+        "warmMs": [
+          4321.9,
+          3614.1,
+          3577.7,
+          3565.5
+        ],
+        "medianWarmMs": 3595.9,
+        "dispatches": [
+          1386,
+          1386,
+          1386,
+          1386,
+          1386
+        ],
+        "warmSpeedup": 4.2,
+        "top1Matches": 5,
+        "orderedTop5Matches": 5,
+        "maxAbsoluteScoreDelta": 0.00004744529724121094
+      },
+      "forceHighPerformance": {
+        "adapter": {
+          "vendor": "nvidia",
+          "architecture": "blackwell",
+          "isFallbackAdapter": false
+        },
+        "sessionMs": 3025,
+        "firstMs": 957,
+        "warmMs": [
+          147.3,
+          152.8,
+          154.1,
+          165.9
+        ],
+        "medianWarmMs": 153.45,
+        "dispatches": [
+          1386,
+          1386,
+          1386,
+          1386,
+          1386
+        ],
+        "warmSpeedup": 98.37,
+        "top1Matches": 5,
+        "orderedTop5Matches": 5,
+        "maxAbsoluteScoreDelta": 0.00005340576171875
+      }
+    }
+  }
+}

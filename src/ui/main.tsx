@@ -1,3 +1,4 @@
+import { SmolLMSettings, useSmolLM } from "./settings/SmolLM";
 import { Retention } from "./settings/Retention";
 import { useColors } from "./Colors";
 import { thumbnailColors, type ThumbnailColor } from "../visual";
@@ -208,11 +209,16 @@ function App() {
       ),
     [history, source, query, ready],
   );
-  const results = colors.color
-    ? found.filter((i) =>
-        colors.samples.get(i.videoId)?.includes(colors.color!),
-      )
-    : found;
+  const filtered = useMemo(
+    () =>
+      colors.color
+        ? found.filter((i) =>
+            colors.samples.get(i.videoId)?.includes(colors.color!),
+          )
+        : found,
+    [found, colors.color, colors.samples],
+  );
+  const { results, available, control } = useSmolLM(query, filtered, !!ready);
   useEffect(() => {
     // Never log user text, titles, URLs, dates, or video IDs.
     if (history && query.trim()) console.info("[Afterglance] search", stats);
@@ -349,6 +355,7 @@ function App() {
         </div>
         {popup && semanticToggle}
       </section>
+      {control}
       {!history ? (
         <p>Opening library…</p>
       ) : source === "missed" && !missed?.ids.length ? (
@@ -410,6 +417,7 @@ function App() {
       {!popup && (
         <aside>
           {semanticToggle}
+          <SmolLMSettings available={available} />
           <label>
             <input
               type="checkbox"

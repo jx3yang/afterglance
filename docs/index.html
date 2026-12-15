@@ -28,11 +28,12 @@
 <p><img src="demo.gif" alt="Opening YouTube Home fills Afterglance with three recommendations. After the feed changes, searching for mountain train finds Crossing the Alps by Rail."></p>
 <p><em>Real Afterglance popup alongside a simulated YouTube feed. Capture runs automatically while you browse.</em></p>
 <p><a href="index.html">Browse the offline HTML documentation</a>. Open <code>docs/index.html</code> in your browser. After editing Markdown, run <code>npm run docs</code> to regenerate the pages and <code>npm run docs:check</code> to verify them.</p>
-<p><strong>Local prototype v0.4.0</strong> for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.</p>
+<p><strong>Local prototype v0.5.0</strong> for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.</p>
 <p>Use the theme selector in the popup or library to choose System (default), Light or Dark. Both views share the preference on this device.</p>
 <p><strong>Just missed</strong> shows up to 50 other recommendations that were visible around your last click. Open it in the popup or Library after clicking a recommended video. The next qualifying click replaces this selection. Your regular history stays available under All.</p>
 <p><strong>Thumbnail color</strong> in Library filters the images loaded in this tab by prominent colors. Choose Any color and scroll to include more images. This local filter requires thumbnails and does not recognize objects or scenes.</p>
 <p><strong>History per surface</strong> in Library lets you keep 200 (default), 500 or 1,000 videos each for Home, Sidebar and End screen. New arrivals evict the oldest entry on that surface. Lowering the limit requires confirmation and removes entries beyond the new cap. The library groups repeated video IDs.</p>
+<p><strong>Optional SmolLM2 refinement</strong> automatically reranks each text search when enabled. In Library, expand <strong>SmolLM2</strong> and import the separate <code>afterglance-smollm2-v1.agmodel</code> file (138 MB). With semantic search on, switch on <strong>Refine with SmolLM2</strong> in the popup or Library. Both views remember this setting. Initial results appear immediately, then SmolLM2 reorders up to 32 matches. Switch it off to restore the original order. <a href="search.html">Setup and limitations</a>.</p>
 <p><strong>Automatic capture repair</strong> is enabled by default. When visible recommendations stop yielding titles, a small local classifier looks for a replacement field. Open Library to see progress, disable repair or forget learned rules. No model service or page upload is involved.</p>
 <p><strong>History privacy</strong> — Chrome isolates Afterglance’s IndexedDB from other extensions. The YouTube content script can submit visible cards but cannot request saved history. <a href="browser-verification.html">How we verify this and what it covers</a>.</p>
 <h2 id="section-1">Try the extension</h2>
@@ -44,6 +45,7 @@
 </ol>
 <p>A separate unpacked installation has its own history. The v1 importer requires the original extension identity and storage. Never test migration against your only copy of real history.</p>
 <h2 id="section-2">Development</h2>
+<p>Always bump the extension version after a significant change. Follow the <a href="deployment.html">versioning checklist</a> before packaging or updating the Desktop build.</p>
 <p><a href="results.html">Recorded performance and AI correctness results</a> · Run <code>npm run eval</code> for the synthetic model checks.</p>
 <p>Run <code>npm run teacher</code> for the <a href="search.html">offline teacher agreement and fine-tuning experiment</a>. The experimental weights stay outside the extension.</p>
 <p>Run <code>npm run bench</code> for the <a href="benchmark.html">reproducible headless performance suite</a>. It compares capture on and off, then measures popup and search latency.</p>

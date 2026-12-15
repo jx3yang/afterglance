@@ -4,6 +4,17 @@ The popup and library use a common search function. Source and date constraints 
 
 Text search checks titles and channels. Exact matches and 60% term coverage qualify directly. Semantic search compares the query with titles, omitting common English words and deduplicating title tokens. For two to eight content words it combines whole-title cosine with each query word’s best match in the title. Words that recur across different videos have less influence. Short queries need evidence for both words. Longer descriptions can qualify with partial word coverage and strong overall similarity. Single words and queries above eight content words use a cosine cutoff of 0.32. Exact and phrase bonuses keep literal matches prominent. Repeats are resolved by score and recency.
 
+## Optional SmolLM2 refinement
+
+Afterglance works without this model. The extension includes the inference runtime. The 137,664,404-byte model and tokenizer are a separate file. For a local build use `artifacts/models/afterglance-smollm2-v1.agmodel`. For a published model, use **View model releases** in Library to download that exact file from GitHub. The model must be published separately before the download is available.
+
+1. Open **Library → SmolLM2 → Import model**. Choose the file. The extension verifies its size and SHA-256 against the [pack specification](../src/search/smollm/pack.json) before saving a copy in extension IndexedDB. You can delete the downloaded file after import.
+2. Enable semantic search and turn on **Refine with SmolLM2** in the popup or Library. This switch starts off and both views remember your choice. Each text search with at least two matches shows results immediately. After a 300 ms typing pause, a worker automatically scores the first 32 filtered matches using their titles. Other matches stay in place. Refinement cannot recover a video omitted by the initial search.
+3. Keep the view open. Hardware WebGPU is preferred. CPU fallback can take tens of seconds. Changing the search cancels outdated work. Switching refinement off stops the worker and restores the original order. Disabling semantic search pauses refinement until you re-enable it. The worker releases the model after a minute of inactivity.
+4. Choose **Remove SmolLM2** in Library to delete the stored model and reset the toggle without affecting history. A file you kept in Downloads stays there.
+
+The model never receives a network request. Clicking the GitHub link opens a separate browser tab. No search text or titles are sent there. The model is the full fine-tuned SmolLM2-135M export. The [browser benchmarks](../benchmarks/README.md) measure scoring on prepared lists. They do not measure end-to-end quality of the combined search.
+
 ## Filter thumbnails by color
 
 In Library, turn on thumbnails and open **Thumbnail color**. Choose a swatch to narrow the current results. Use **Any color** and scroll or choose **Show more** to sample additional thumbnails. This works with text search and Just missed. Closing the palette clears its samples.
@@ -20,7 +31,7 @@ With the same history and filters, `video game`, `video games` and `videogames` 
 
 ## Local model
 
-The packaged [static-retrieval-mrl-en-v1 model](https://huggingface.co/sentence-transformers/static-retrieval-mrl-en-v1/tree/f60985c706f192d45d218078e49e5a8b6f15283a/0_StaticEmbedding) uses a WordPiece vocabulary and static English token vectors. See public/model/NOTICE.txt and LICENSE.txt. The conversion script checks the source hashes, truncates 1024 dimensions to 256 and quantizes to signed 8-bit rows. The extension ships approximately 7.9 MiB of assets with no remote inference or runtime package dependency.
+The packaged [static-retrieval-mrl-en-v1 model](https://huggingface.co/sentence-transformers/static-retrieval-mrl-en-v1/tree/f60985c706f192d45d218078e49e5a8b6f15283a/0_StaticEmbedding) uses a WordPiece vocabulary and static English token vectors. See public/model/NOTICE.txt and LICENSE.txt. The conversion script checks the source hashes, truncates 1024 dimensions to 256 and quantizes to signed 8-bit rows. The default search assets occupy approximately 7.9 MiB. The local ONNX runtime for optional refinement adds about 21 MiB unpacked.
 
 The JavaScript encoder approximates tokenization with normalized words, omitting punctuation and unknown pieces. It sums vectors and normalizes the result. Embeddings live only in memory, cached by immutable history object, and become eligible for garbage collection with those objects. The initial implementation runs synchronously on the UI thread after asynchronous extension-local file loading. A missing or invalid model leaves text search available.
 
@@ -84,6 +95,16 @@ python tests/full/test_llm.py
 python tests/full/cross_test.py
 ```
 
+### Compare Windows WebGPU with WebAssembly
+
+After both full exports above, run `npm run full:gpu` from WSL with Windows interop, localhost forwarding, PowerShell and Edge installed in its standard x86 Program Files location. To inspect adapters alone, run `node tests/gpu/run.mjs --probe` and repeat with `--high`.
+
+The [launcher](../tests/gpu/run.mjs) creates disposable Windows profiles and serves local assets on a random loopback URL. The first launch requests the high-performance GPU via an Edge launch flag and measures a single-thread WebAssembly baseline. The second uses the default browser GPU selection. Both request high performance through the WebGPU API. Check the adapters in the report because these selections may yield the same device.
+
+The [worker](../tests/gpu/worker.mjs) uses the first five shared validation requests with 32 titles each. Each model pads every batch to the same width for shader reuse. The timer covers inference and reading scores back to the CPU. It excludes tokenization, model transfer, session setup and UI work. The worker rejects fallback adapters and checks for compute dispatches on every GPU batch. Individual operators can still run on CPU.
+
+The [report](../tests/gpu/report.mjs) writes `artifacts/gpu/report.json` with model and input hashes, first-run and warm timings, and raw ranking agreement against WebAssembly before any rejection threshold. Review only that aggregate file for publication. Keep the per-run score files local.
+
 ## Small language model pilot
 
 The [SmolLM2-135M base model](https://huggingface.co/HuggingFaceTB/SmolLM2-135M/tree/93efa2f097d58c2a74874c7e644dbc9b0cee75a2) scores a query and a candidate title together. The extension continues to ship its static retrieval model. See [the pilot results](../benchmarks/README.md).
@@ -119,7 +140,7 @@ Both launches check token IDs against Python and compare rankings with the unqua
 
 ## 100-session training and retrieval benchmark
 
-This offline experiment compares the shipped search with ten learned variants. It uses real public recommendation titles, authored English recall requests and teacher grades. [Review the results](../benchmarks/README.md). Only the collector uses YouTube. The training and scoring code runs locally. No student checkpoint loads into the extension.
+This offline experiment compares the shipped search with ten learned variants. It uses real public recommendation titles, authored English recall requests and teacher grades. [Review the results](../benchmarks/README.md). Only the collector uses YouTube. The training and scoring code runs locally. These early experimental checkpoints are separate from the optional full SmolLM2 pack.
 
 ### Verify the pipeline from a clean checkout
 

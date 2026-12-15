@@ -7,6 +7,8 @@ for (const entry of await readdir("dist", {
   withFileTypes: true,
 })) {
   if (entry.isFile()) {
+    if (/\.(agmodel|onnx|safetensors)$/i.test(entry.name))
+      throw Error("Optional models cannot ship in the extension ZIP");
     const path = entry.parentPath + "/" + entry.name;
     files[path.slice(5)] = await readFile(path);
   }
