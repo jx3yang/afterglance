@@ -26,9 +26,9 @@
 <p><strong>Find what caught your eye.</strong></p>
 <p>Afterglance saves the YouTube recommendations you see so you can find them again, even if you never clicked and your feed has changed.</p>
 <p><img src="demo.gif" alt="Opening YouTube Home fills Afterglance with three recommendations. After the feed changes, searching for mountain train finds Crossing the Alps by Rail."></p>
-<p><em>The demos use Afterglance v0.7.0 in a fresh Chromium profile, a simulated YouTube feed and illustrated thumbnails. Model setup and search waits are shortened.</em></p>
+<p><em>The demos use Afterglance v0.7.2 in a fresh Chromium profile, a simulated YouTube feed and illustrated thumbnails. Model setup and search waits are shortened.</em></p>
 <p><a href="index.html">Browse the offline HTML documentation</a>. Open <code>docs/index.html</code> in your browser. After editing Markdown, run <code>npm run docs</code> to regenerate the pages and <code>npm run docs:check</code> to verify them.</p>
-<p><strong>Local prototype v0.7.1</strong> for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.</p>
+<p><strong>Local prototype v0.7.2</strong> for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.</p>
 <h2 id="section-1">Revisit a feed</h2>
 <p><strong>Just missed</strong> shows up to 50 other recommendations that were visible around your last click. Open it in the popup or Library after clicking a recommended video. The next qualifying click replaces this selection. Your regular history stays available under All.</p>
 <p>Open <strong>Feed Time Machine</strong> directly in the popup or Library. Use <strong>Older</strong>, <strong>Newer</strong> or the slider to revisit up to 180 recent views in their original order. Filter by date or surface, then click a card to open the video. Switch back to <strong>History</strong> to resume your search. Library also lets you clear moments separately.</p>
@@ -65,7 +65,7 @@
 <p><img src="discovery.gif" alt="In dark mode, AI settings shows the optional models. Hybrid ranks train videos with TinyBERT on CPU. Searching thumbnails for purple planet with rings finds Beyond the Night Sky."></p>
 <p><em>Remember the picture but forgot the title? CLIP puts “Beyond the Night Sky” first even though none of the search words appear in its title.</em></p>
 <h2 id="section-3">Library controls and privacy</h2>
-<p>Use the theme selector in the popup or library to choose System (default), Light or Dark. Both views share the preference on this device.</p>
+<p>Cobalt is the default palette in both light and dark mode. Use the theme selector in the popup or library to choose System (default), Light or Dark. Both views share the preference on this device.</p>
 <p><strong>Thumbnail color</strong> in Library filters the images loaded in this tab by prominent colors. Choose Any color and scroll to include more images. This local filter requires thumbnails and does not recognize objects or scenes.</p>
 <p><strong>History per surface</strong> in Library lets you keep 200 (default), 500 or 1,000 videos each for Home, Sidebar and End screen. New arrivals evict the oldest entry on that surface. Lowering the limit requires confirmation and removes entries beyond the new cap. The library groups repeated video IDs.</p>
 <p><strong>Automatic capture repair</strong> is enabled by default. When visible recommendations stop yielding titles, a small local classifier looks for a replacement field. Open Library to see progress, disable repair or forget learned rules. No model service or page upload is involved.</p>

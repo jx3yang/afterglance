@@ -2,17 +2,17 @@
   <title>Afterglance</title>
   <defs>
     <linearGradient id="tile" x2=".75" y2="1">
-      <stop stop-color="#1c534b"/>
-      <stop offset="1" stop-color="#092527"/>
+      <stop stop-color="#284797"/>
+      <stop offset="1" stop-color="#101e46"/>
     </linearGradient>
     <linearGradient id="glance" x2=".8" y2="1">
-      <stop stop-color="#e4ff91"/>
-      <stop offset="1" stop-color="#79eea6"/>
+      <stop stop-color="#d6e5ff"/>
+      <stop offset="1" stop-color="#8eb4ff"/>
     </linearGradient>
   </defs>
   <rect width="128" height="128" rx="33" fill="url(#tile)"/>
   <path fill="url(#glance)" d="M10 62Q64-6 118 62Q64 130 10 62Z"/>
-  <circle cx="64" cy="62" r="25" fill="#0e3331"/>
+  <circle cx="64" cy="62" r="25" fill="#101e46"/>
   <path fill="#fff" d="M55 49Q55 45 59 47L81 60Q84 62 81 64L59 77Q55 79 55 75Z"/>
-  <path fill="#84ef9f" d="M26 90Q64 116 102 90Q64 129 26 90Z"/>
+  <path fill="#8eb4ff" d="M26 90Q64 116 102 90Q64 129 26 90Z"/>
 </svg>

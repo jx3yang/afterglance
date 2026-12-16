@@ -6,11 +6,11 @@ Afterglance saves the YouTube recommendations you see so you can find them again
 
 ![Opening YouTube Home fills Afterglance with three recommendations. After the feed changes, searching for mountain train finds Crossing the Alps by Rail.](docs/demo.gif)
 
-*The demos use Afterglance v0.7.0 in a fresh Chromium profile, a simulated YouTube feed and illustrated thumbnails. Model setup and search waits are shortened.*
+*The demos use Afterglance v0.7.2 in a fresh Chromium profile, a simulated YouTube feed and illustrated thumbnails. Model setup and search waits are shortened.*
 
 [Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
 
-**Local prototype v0.7.1** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
+**Local prototype v0.7.2** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 ## Revisit a feed
 
@@ -42,7 +42,7 @@ With both text models installed, choose **Hybrid** and turn on **Refine with Hyb
 
 ## Library controls and privacy
 
-Use the theme selector in the popup or library to choose System (default), Light or Dark. Both views share the preference on this device.
+Cobalt is the default palette in both light and dark mode. Use the theme selector in the popup or library to choose System (default), Light or Dark. Both views share the preference on this device.
 
 **Thumbnail color** in Library filters the images loaded in this tab by prominent colors. Choose Any color and scroll to include more images. This local filter requires thumbnails and does not recognize objects or scenes.
 

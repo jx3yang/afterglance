@@ -80,7 +80,7 @@ const feed = (start, end) =>
     await pop.getByText("On-device search").waitFor();
     await frame.setViewportSize({ width: 928, height: 672 });
     await frame.setContent(
-      `<style>body{background:#123b36;margin:0;font:700 24px system-ui;color:#f3f8ee;padding:0 32px}header{height:86px;display:flex;align-items:center;gap:18px;letter-spacing:-.6px}b{white-space:nowrap;font-size:15px;border-radius:35px;background:#b5fa81;color:#123b36;padding:8px 16px;letter-spacing:1px}main{display:flex;justify-content:space-between}img{border-radius:16px;display:block;width:420px;height:554px}i{white-space:nowrap;font-weight:500;letter-spacing:0;font-style:normal;font-size:14px;color:#a0d4be;margin-left:auto}</style><header><b></b><span></span><i>Afterglance · v${version}</i></header><main><img><img></main>`,
+      `<style>body{background:linear-gradient(115deg,#101e46 40%,#284797);margin:0;font:700 24px system-ui;color:#fff;padding:0 32px}header{height:86px;display:flex;align-items:center;gap:18px;letter-spacing:-.6px}b{white-space:nowrap;font-size:15px;border-radius:35px;background:#8eb4ff;color:#101e46;padding:8px 16px;letter-spacing:1px}main{display:flex;justify-content:space-between}img{border-radius:16px;display:block;width:420px;height:554px}i{white-space:nowrap;font-weight:500;letter-spacing:0;font-style:normal;font-size:14px;color:#d6e5ff;margin-left:auto}</style><header><b></b><span></span><i>Afterglance · v${version}</i></header><main><img><img></main>`,
     );
     let n = 0,
       gif = GIFEncoder(),
