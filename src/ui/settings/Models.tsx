@@ -1,4 +1,3 @@
-import { hardwareAdapter } from "../../shared/gpu";
 import { useEffect, useState, useRef } from "react";
 import {
   hasAsset,
@@ -40,6 +39,8 @@ export function useModels() {
     clip: false,
   });
   const [choice, choose] = useState<Mode>("smollm");
+  const [lite, setLite] = useState<boolean>();
+  const [liteError, setLiteError] = useState(false);
   const [automatic, setAuto] = useState(false);
   useEffect(() => {
     let revision = 0;
@@ -56,23 +57,36 @@ export function useModels() {
     const channel = new BroadcastChannel(channelName);
     channel.onmessage = () => void refresh().catch(() => {});
     void refresh().catch(() => {});
+    let changedLite = false;
+    let prefRevision = 0;
     function update() {
-      void chrome.storage.local.get(["smollmAuto", "rankingMode"]).then((p) => {
-        setAuto(p.smollmAuto === true);
-        choose(
-          p.rankingMode === "tiny" || p.rankingMode === "hybrid"
-            ? p.rankingMode
-            : "smollm",
-        );
-      });
+      const current = ++prefRevision;
+      void chrome.storage.local
+        .get(["smollmAuto", "rankingMode", "liteMode"])
+        .then((p) => {
+          if (current !== prefRevision) return;
+          if (!changedLite) setLite(p.liteMode !== false);
+          setAuto(p.smollmAuto === true);
+          choose(
+            p.rankingMode === "tiny" || p.rankingMode === "hybrid"
+              ? p.rankingMode
+              : "smollm",
+          );
+        });
     }
     update();
     const changed = (c: Record<string, chrome.storage.StorageChange>) => {
+      if (c.liteMode) {
+        setLiteError(false);
+        changedLite = true;
+        setLite(c.liteMode.newValue !== false);
+      }
       if (c.smollmAuto || c.rankingMode) update();
     };
     chrome.storage.local.onChanged.addListener(changed);
     return () => {
       revision++;
+      prefRevision++;
       channel.close();
       chrome.storage.local.onChanged.removeListener(changed);
     };
@@ -87,6 +101,17 @@ export function useModels() {
     installed,
     mode,
     automatic,
+    lite: lite !== false,
+    liteError,
+    loading: lite === undefined,
+    setLite: (value: boolean) => {
+      setLite(value);
+      setLiteError(false);
+      void chrome.storage.local.set({ liteMode: value }).catch(() => {
+        setLite(true);
+        setLiteError(true);
+      });
+    },
     setAuto: (v: boolean) => {
       setAuto(v);
       void chrome.storage.local.set({ smollmAuto: v, rankingMode: mode });
@@ -99,7 +124,32 @@ export function useModels() {
 }
 export type Models = ReturnType<typeof useModels>;
 
-function ModelRow({ id, installed }: { id: Key; installed: boolean }) {
+export function LiteToggle({ models }: { models: Models }) {
+  return (
+    <label
+      className="lite-toggle"
+      title="Pause AI models, topics and thumbnail analysis. Keep capture and keyword search."
+    >
+      <input
+        type="checkbox"
+        checked={models.lite}
+        disabled={models.loading}
+        onChange={(e) => models.setLite(e.target.checked)}
+      />
+      Lite mode
+    </label>
+  );
+}
+
+function ModelRow({
+  id,
+  installed,
+  lite,
+}: {
+  id: Key;
+  installed: boolean;
+  lite: boolean;
+}) {
   const { name, description, files } = catalog[id];
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState<"download" | "import" | "remove" | null>(
@@ -160,6 +210,9 @@ function ModelRow({ id, installed }: { id: Key; installed: boolean }) {
       controller.current = null;
     }
   }
+  useEffect(() => {
+    if (lite) controller.current?.abort();
+  }, [lite]);
   const total = size(files);
   return (
     <div className={"model-row " + id}>
@@ -195,6 +248,8 @@ function ModelRow({ id, installed }: { id: Key; installed: boolean }) {
           ) : (
             <button onClick={() => setConfirm(true)}>Remove {name}</button>
           )
+        ) : lite ? (
+          <small>Paused in Lite mode</small>
         ) : (
           <>
             {id !== "clip" && (
@@ -255,20 +310,10 @@ export function Dashboard({
   open: boolean;
   metric: string;
 }) {
-  const [device, setDevice] = useState("Checking…");
   const [memory, setMemory] = useState("");
   useEffect(() => {
     if (!open) return;
     let active = true;
-    void (async () => {
-      const a = await hardwareAdapter();
-      if (active)
-        setDevice(
-          a?.info
-            ? ["WebGPU", a.info.vendor, a.info.architecture].join(" ")
-            : "CPU · WebAssembly",
-        );
-    })();
     void navigator.storage
       .estimate()
       .then(({ usage, quota }) => {
@@ -285,8 +330,14 @@ export function Dashboard({
     <div className="ai-panel" hidden={!open} id="ai-settings">
       <div className="ai-metrics">
         <div>
-          <small>Available compute</small>
-          <strong>{device}</strong>
+          <small>Title ranking</small>
+          <strong>
+            {models.lite
+              ? "Paused"
+              : models.automatic && (i.tiny || i.smollm)
+                ? "Enabled"
+                : "Off"}
+          </strong>
         </div>
         <div>
           <small>Optional models</small>
@@ -301,7 +352,13 @@ export function Dashboard({
           <strong>{metric || "No run yet"}</strong>
         </div>
       </div>
-      {(i.smollm || i.tiny) && (
+      {models.lite && (
+        <p>
+          Lite mode pauses AI search, topics, reranking, thumbnail analysis and
+          model downloads. Your saved videos and installed models stay here.
+        </p>
+      )}
+      {!models.lite && (i.smollm || i.tiny) && (
         <div className="ai-mode">
           <label>
             Title reranker{" "}
@@ -324,7 +381,7 @@ export function Dashboard({
         </div>
       )}
       {keys.map((id) => (
-        <ModelRow key={id} id={id} installed={i[id]} />
+        <ModelRow key={id} id={id} installed={i[id]} lite={models.lite} />
       ))}
       <small>
         Downloads come from GitHub (text) and Hugging Face (CLIP). Models are

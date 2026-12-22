@@ -17,7 +17,7 @@ export function getSemanticEncoder() {
   return encoder;
 }
 
-const vectors = new WeakMap<CaptureItem, Float32Array>();
+let vectors = new WeakMap<CaptureItem, Float32Array>();
 const titles = new WeakMap<CaptureItem, string[]>();
 // The weak maps share the lifetime of each immutable history row.
 function titleWords(item: CaptureItem) {
@@ -111,22 +111,38 @@ function alignment(
 }
 
 // Executed only inside an extension page. Fetches two packaged files, never a URL from a query.
+let controller: AbortController | undefined;
+export function unloadSemanticModel() {
+  controller?.abort();
+  controller = undefined;
+  encoder = undefined;
+  loading = undefined;
+  vectors = new WeakMap();
+}
+
 export function loadSemanticModel(): Promise<void> {
-  return (loading ??= Promise.all(
+  if (loading) return loading;
+  controller = new AbortController();
+  const { signal } = controller;
+  return (loading = Promise.all(
     ["vocab.json", "vectors.bin"].map(async (name) => {
-      const response = await fetch(chrome.runtime.getURL("model/" + name));
+      const response = await fetch(chrome.runtime.getURL("model/" + name), {
+        signal,
+      });
       if (!response.ok) throw new Error("Missing local model file");
       return response;
     }),
   )
     .then(async ([tokens, weights]) => {
-      encoder = new StaticEncoder(
-        await tokens.json(),
-        await weights.arrayBuffer(),
-      );
+      const [vocab, bytes] = await Promise.all([
+        tokens.json(),
+        weights.arrayBuffer(),
+      ]);
+      signal.throwIfAborted();
+      encoder = new StaticEncoder(vocab, bytes);
     })
     .catch((error) => {
-      loading = undefined;
+      if (!signal.aborted) loading = undefined;
       throw error;
     }));
 }

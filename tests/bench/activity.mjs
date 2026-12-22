@@ -105,7 +105,7 @@ async function animate(seconds) {
   };
 }
 
-async function measure(context, phase, seconds) {
+export async function measure(context, phase, seconds) {
   const page = await context.newPage();
   let timer, browserSession;
   try {

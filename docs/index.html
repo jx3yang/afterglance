@@ -25,17 +25,18 @@
 <article><h1>Afterglance</h1><nav aria-label="On this page"><a href="#section-1">Revisit a feed</a> <a href="#section-2">Search titles and thumbnails</a> <a href="#section-3">Library controls and privacy</a> <a href="#section-4">Try the extension</a> <a href="#section-5">Development</a> <a href="#section-6">Current limits</a> <a href="#section-7">How it works</a> <a href="#section-8">Start here</a> <a href="#section-9">Baseline</a> <a href="#section-10">Project layout</a></nav>
 <p><strong>Find what caught your eye.</strong></p>
 <p>Afterglance saves the YouTube recommendations you see so you can find them again, even if you never clicked and your feed has changed.</p>
+<p><strong>Lite mode is on by default.</strong> It keeps automatic capture, keyword search, Just missed, thumbnails and Feed Time Machine. Search models stay unloaded. Switching it on stops active AI searches without moving them to the CPU. The checkbox is in the popup footer and the Library header.</p>
 <p><img src="demo.gif" alt="Opening YouTube Home fills Afterglance with three recommendations. After the feed changes, searching for mountain train finds Crossing the Alps by Rail."></p>
-<p><em>The demos use Afterglance v0.7.2 in a fresh Chromium profile, a simulated YouTube feed and illustrated thumbnails. Model setup and search waits are shortened.</em></p>
+<p><em>The demos use Afterglance v0.8.0 in a fresh Chromium profile with Lite mode turned off, a simulated YouTube feed and illustrated thumbnails. Model setup and search waits are shortened.</em></p>
 <p><a href="index.html">Browse the offline HTML documentation</a>. Open <code>docs/index.html</code> in your browser. After editing Markdown, run <code>npm run docs</code> to regenerate the pages and <code>npm run docs:check</code> to verify them.</p>
-<p><strong>Local prototype v0.7.2</strong> for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.</p>
+<p><strong>Local prototype v0.8.0</strong> for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.</p>
 <h2 id="section-1">Revisit a feed</h2>
 <p><strong>Just missed</strong> shows up to 50 other recommendations that were visible around your last click. Open it in the popup or Library after clicking a recommended video. The next qualifying click replaces this selection. Your regular history stays available under All.</p>
 <p>Open <strong>Feed Time Machine</strong> directly in the popup or Library. Use <strong>Older</strong>, <strong>Newer</strong> or the slider to revisit up to 180 recent views in their original order. Filter by date or surface, then click a card to open the video. Switch back to <strong>History</strong> to resume your search. Library also lets you clear moments separately.</p>
 <p><strong>Topics</strong> in the popup and Library groups related titles locally when semantic search is on. Select a topic to narrow your search. <strong>All topics</strong> includes ungrouped videos.</p>
 <p><img src="rewind.gif" alt="Feed Time Machine steps back through three Home feeds to recover the train video. Selecting the Alps rail topic shows four related videos."></p>
 <h2 id="section-2">Search titles and thumbnails</h2>
-<p><strong>AI settings</strong> in Library shows available compute, installed model size and the most recent title reranking time in this tab. Download, cancel or remove optional models here. Every file is verified locally. Keeping the tab open lets the download finish.</p>
+<p>Turn off <strong>Lite mode</strong> to use semantic search, topics, thumbnail analysis or optional models. <strong>AI settings</strong> in Library shows ranking status, installed model size and the most recent title reranking time in this tab. Download, cancel or remove optional models here. Every file is verified locally. Keeping the tab open lets the download finish.</p>
 <div class="scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -74,14 +75,15 @@
 <ol>
 <li>Open chrome://extensions in a separate Chrome test profile and enable Developer mode.</li>
 <li>Choose Load unpacked and select the dist directory. If using the ZIP, extract it first and choose the folder containing manifest.json.</li>
-<li>Refresh YouTube tabs, browse Home, click a video, and open Afterglance from the extensions menu. Check Just missed before going back. Try a phrase such as “mountain train” or filter by “sidebar yesterday”.</li>
-<li>Switch <strong>Semantic search</strong> off in the popup for keyword-only results. The setting also applies to Library, where you can adjust capture profiles. Pause before clearing if you want the library to stay empty.</li>
+<li>Refresh YouTube tabs, browse Home, click a video, and open Afterglance from the extensions menu. Check Just missed before going back. Try a title word such as “rail” or filter by “sidebar yesterday”.</li>
+<li>Keep <strong>Lite mode</strong> on for keyword-only search. To try the AI features shown above, turn it off. The popup and Library share this setting. Pause before clearing if you want the library to stay empty.</li>
 </ol>
 <p>A separate unpacked installation has its own history. The v1 importer requires the original extension identity and storage. Never test migration against your only copy of real history.</p>
 <h2 id="section-5">Development</h2>
 <p>Always bump the extension version after a significant change. Follow the <a href="deployment.html">versioning checklist</a> before packaging or updating the Desktop build.</p>
 <p><a href="results.html">Recorded performance and AI correctness results</a> · Run <code>npm run eval</code> for the synthetic model checks.</p>
 <p>Run <code>npm run teacher</code> for the <a href="search.html">offline teacher agreement and fine-tuning experiment</a>. The experimental weights stay outside the extension.</p>
+<p>Run <code>npm run bench:gpu</code> for the <a href="benchmark.html">Lite mode resource comparison</a>.</p>
 <p>Run <code>npm run bench</code> for the <a href="benchmark.html">reproducible headless performance suite</a>. It compares capture on and off, then measures popup and search latency.</p>
 <p>To regenerate the three README GIFs, install Chromium with <code>npx playwright install chromium</code> and run <code>npm run visual:prepare</code> for CLIP. Save both <a href="https://github.com/jx3yang/afterglance/releases/tag/models-v1">text packs</a> in <code>artifacts/models/</code> as <code>afterglance-tinybert-v1.agmodel</code> and <code>afterglance-smollm2-v1.agmodel</code>. Run <code>npm run demos</code> to build and record in a temporary profile. Individual frames go to <code>artifacts/demos/</code>.</p>
 <p>For personalized testing, use the <a href="login.html">one-time local sign-in guide</a> or ask Codex to use <code>$afterglance-login</code>. The dedicated browser manages your session.</p>

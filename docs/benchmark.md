@@ -25,6 +25,20 @@ npm run bench
 
 Combine flags as needed. Once the workflow is on the default branch, GitHub Actions → Headless benchmark → Run workflow is an alternative. Download the artifact and open index.html next to raw.json. Hosted runners vary in hardware, so compare paired results within each run.
 
+## GPU and Lite mode
+
+Run `npm run bench:gpu` for a single comparison without optional models. For three rounds with Hybrid, save the two [text packs](https://github.com/jx3yang/afterglance/releases/tag/models-v1) as `artifacts/models/afterglance-tinybert-v1.agmodel` and `artifacts/models/afterglance-smollm2-v1.agmodel` and run the following command.
+
+```sh
+npm run bench:gpu -- --models --rounds=3
+```
+
+Find the aggregate measurements for each phase in `artifacts/gpu-strain/results.json`. Each round launches two fresh headless Chromium profiles, alternating launch order. The synthetic scroll and video scenarios below run with the extension absent and with Lite mode on. The extension trial also visits the popup and Time Machine, opens AI settings, runs five keyword queries, idles and repeats the queries with semantic search. The optional test imports local packs, runs the same queries with Hybrid, waits 6.5 seconds and reopens the Library in Lite mode with the models still installed. Thumbnails use blocked network requests. No sign-in is needed.
+
+- **Model activity** comes from observers added to a temporary copy of the built scripts. The benchmark counts adapter requests, execution contexts that issued at least one WebGPU compute dispatch, dedicated model workers and packaged embedding file requests. It fails if any of these counters increase during Lite mode. Check the recorded ranking backend to distinguish actual WebGPU refinement from a TinyBERT-only run.
+- **GPU telemetry** comes from `nvidia-smi` on device 0 when available. It samples utilization, power and allocated memory at 200 ms intervals. Unavailable values are null. These are device-wide measurements that include other applications and can miss short bursts. Sampling may itself affect power. Check the recorded renderer and sensor before interpreting the readings. Software rendering or a different graphics adapter can leave NVIDIA utilization at zero.
+- **CPU time** in the Chromium GPU process measures work on the CPU, including software rendering. It does not measure GPU utilization. The outer phase sums process CPU time only for processes present at both boundaries. The active scrolling and playback figures include the tab renderer during the four-second animation. Search phases include UI updates and a 420 ms wait per query. Semantic search includes initial model loading. Compare CPU milliseconds for the same workload separately from elapsed time.
+
 ## How to read the numbers
 
 The default is three rounds, with fresh temporary profiles per scenario and condition. Chromium runs at 1280 × 900, 1× scale, en-US and UTC. Synthetic YouTube documents are served by Playwright and other HTTP(S) page requests are aborted. The suite runs sequentially to limit interference and verifies capture in enabled activity and memory trials. It alternates off/on and on/off order to reduce bias.

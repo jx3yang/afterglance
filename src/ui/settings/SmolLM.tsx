@@ -36,7 +36,7 @@ export function useSmolLM(
     stop();
     setMetric("");
   }, [mode]);
-  const active = enabled && available && automatic;
+  const active = !models.lite && enabled && available && automatic;
   const parsed = active && items.length > 1 ? parseQuery(query) : undefined;
   // History refreshes can replace every row without changing the model inputs.
   const request = parsed?.terms.length
@@ -104,7 +104,10 @@ export function useSmolLM(
           data.label + " · " + device + " · " + data.order.length + " refined",
         );
         window.clearTimeout(timer.current);
-        timer.current = window.setTimeout(stop, 60000);
+        timer.current = window.setTimeout(
+          stop,
+          data.backend === "webgpu" ? 5000 : 60000,
+        );
       };
       w.postMessage({ ...JSON.parse(request), cpu });
     } catch {

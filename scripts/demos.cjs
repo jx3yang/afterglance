@@ -77,6 +77,7 @@ const feed = (start, end) =>
       await p.setViewportSize({ width: 420, height: 554 });
     await pop.goto("chrome-extension://" + base + "/popup.html");
     await pop.getByText("Your library is empty").waitFor();
+    await pop.getByLabel("Lite mode").uncheck();
     await pop.getByText("On-device search").waitFor();
     await frame.setViewportSize({ width: 928, height: 672 });
     await frame.setContent(
@@ -293,7 +294,6 @@ const feed = (start, end) =>
     await library.getByLabel("Theme").selectOption("dark");
     await top();
     await button("AI settings").click();
-    await library.getByText("Checking…").waitFor({ state: "hidden" });
     await label(1, "Choose models in AI settings", 2700);
     for (const [title, id] of [
       ["TinyBERT", "tinybert"],

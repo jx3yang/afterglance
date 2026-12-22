@@ -26,7 +26,11 @@ export async function popup(context, config) {
   );
   await page.goto("https://www.youtube.com/");
   await worker.evaluate(() =>
-    chrome.storage.local.set({ thumbnails: false, semantic: false }),
+    chrome.storage.local.set({
+      thumbnails: false,
+      semantic: false,
+      liteMode: false,
+    }),
   );
   const p = await context.newPage();
   await p.setViewportSize({ width: 420, height: 600 });

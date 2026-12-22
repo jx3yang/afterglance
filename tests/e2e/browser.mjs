@@ -67,6 +67,30 @@ await verify("fixtures", async ({ context, base, snap, check }) => {
   await snap(page, "03-reranked");
   const ui = await context.newPage();
   await ui.goto("chrome-extension://" + base + "/library.html");
+  await ui.getByText("Keyword search", { exact: true }).waitFor();
+  const lite = ui.getByLabel("Lite mode");
+  assert(await lite.isChecked());
+  const ai = ui.getByRole("button", { name: "AI settings" });
+  await ai.click();
+  assert.equal(await ui.getByRole("button", { name: /Download/ }).count(), 0);
+  assert.equal(
+    await ui.locator(".topics, .visual-search, .colorsToggle, .refine").count(),
+    0,
+  );
+  assert.equal(ui.workers().length, 0);
+  assert.equal(
+    await ui.evaluate(
+      () =>
+        performance
+          .getEntriesByType("resource")
+          .filter((e) => e.name.includes("/model/")).length,
+    ),
+    0,
+  );
+  await snap(ui, "lite-settings");
+  check("Lite mode starts with no search models or analysis controls");
+  await ai.click();
+  await lite.uncheck();
   await ui.getByText("On-device search").waitFor();
   const row = (text) => ui.locator("article").filter({ hasText: text });
   for (const title of [

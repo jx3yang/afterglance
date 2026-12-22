@@ -37,6 +37,7 @@ await verify("smollm", async ({ context, base, check, snap }) => {
   });
   const url = "chrome-extension://" + base + "/";
   await ui.goto(url + "library.html");
+  await ui.getByLabel("Lite mode").uncheck();
   await ui.getByText(titles[0]).waitFor();
   await ui.getByRole("checkbox", { name: /Load video thumbnails/ }).uncheck();
   await context.setOffline(true);
@@ -95,7 +96,42 @@ await verify("smollm", async ({ context, base, check, snap }) => {
   await ranked.waitFor({ state: "hidden" });
   await search.fill("train");
   await ranked.waitFor({ timeout: 90000 });
+  const lite = popup.getByLabel("Lite mode");
+  const stopped = ui
+    .workers()
+    .find((w) => w.url().endsWith("/smollm.js"))
+    .waitForEvent("close");
+  await lite.check();
+  await stopped;
+  await ui.getByText("AI paused", { exact: true }).waitFor();
+  assert.deepEqual((await original()).sort(), [...titles].sort());
+  await ui.getByText("Keyword search", { exact: true }).waitFor();
+  await ui.reload();
+  await ui.getByText("Train a puppy at home").waitFor();
+  await search.fill("train");
+  await ui.waitForTimeout(700);
+  assert.equal(await ui.getByLabel("Lite mode").isChecked(), true);
+  assert.equal(ui.workers().length, 0);
+  assert.equal(await refine.count(), 0);
+  await search.clear();
+  await lite.uncheck();
+  await ui.locator(".refine input:enabled:checked").waitFor();
+  const next = ui.waitForEvent("worker");
+  await search.fill("train");
+  const active = await next;
+  const cancelled = active.waitForEvent("close");
+  await lite.check();
+  await cancelled;
+  await ui.getByText("AI paused", { exact: true }).waitFor();
+  await search.clear();
+  await lite.uncheck();
+  await popup.locator(".refine input:enabled:checked").waitFor();
   await popupRefine.uncheck();
+  await ui.getByText("On-device search").waitFor();
+  await search.fill("train");
+  check(
+    "Lite mode releases idle and running text workers, persists and preserves preferences",
+  );
   await ranked.waitFor({ state: "hidden" });
   assert.deepEqual(await original(), initial);
   assert.deepEqual(unexpected, []);
@@ -107,7 +143,6 @@ await verify("smollm", async ({ context, base, check, snap }) => {
   await ui.getByRole("checkbox", { name: /Semantic search/ }).check();
   await popup.locator(".refine input:enabled:checked").waitFor();
   await settings.click();
-  await ui.getByText("Checking…").waitFor({ state: "hidden" });
   await snap(ui, "dashboard");
   const remove = ui.getByRole("button", { name: "Remove SmolLM2" });
   await remove.click();

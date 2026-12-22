@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Afterglance",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "Find the YouTube recommendations you saw, even after your feed changes. Search stays on this device.",
   "content_security_policy": {
     "extension_pages": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; connect-src 'self' https://api.github.com/repos/jx3yang/afterglance/releases/assets/ https://release-assets.githubusercontent.com https://huggingface.co/Xenova/clip-vit-base-patch32/ https://*.cdn.hf.co https://*.xethub.hf.co; img-src 'self' https://i.ytimg.com; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"

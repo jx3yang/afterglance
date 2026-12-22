@@ -32,6 +32,7 @@ await verify("topics", async ({ context, base, snap, check }) => {
   await page.waitForTimeout(900);
   const ui = await context.newPage();
   await ui.goto("chrome-extension://" + base + "/library.html");
+  await ui.getByLabel("Lite mode").uncheck();
   await ui.getByRole("checkbox", { name: /Load video thumbnails/ }).uncheck();
   await context.setOffline(true);
   const topics = ui.getByRole("group", { name: "Filter by topic" });

@@ -1,5 +1,11 @@
 import { it, expect, vi, afterEach } from "vitest";
-import { loadSemanticModel, parseQuery, search } from "../../src/search";
+import {
+  loadSemanticModel,
+  unloadSemanticModel,
+  getSemanticEncoder,
+  parseQuery,
+  search,
+} from "../../src/search";
 import { loadBundledModel } from "../eval/offline";
 import type { CaptureItem } from "../../src/shared/types";
 
@@ -96,4 +102,30 @@ it("keeps video game as a compound and ranks its variants consistently", async (
       expect(search(games, q, semantic)).toEqual(hits);
     if (!semantic) expect(hits).toHaveLength(3);
   }
+});
+
+it("Lite mode drops the encoder and prevents late loads from restoring it", async () => {
+  await loadBundledModel();
+  expect(getSemanticEncoder()).toBeDefined();
+  unloadSemanticModel();
+  expect(getSemanticEncoder()).toBeUndefined();
+  expect(search(all, "mountain train")).toEqual([]);
+  const signals: AbortSignal[] = [];
+  vi.stubGlobal("chrome", { runtime: { getURL: (name: string) => name } });
+  vi.stubGlobal("fetch", async (name: string, init: RequestInit) => {
+    signals.push(init.signal!);
+    return new Response(name.endsWith("json") ? "[]" : "");
+  });
+  try {
+    const pending = loadSemanticModel();
+    unloadSemanticModel();
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+    expect(signals).toHaveLength(2);
+    expect(signals.every((signal) => signal.aborted)).toBe(true);
+    expect(getSemanticEncoder()).toBeUndefined();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+  await loadBundledModel();
+  expect(search(all, "mountain train")[0]).toBe(duplicate);
 });

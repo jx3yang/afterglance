@@ -2,6 +2,30 @@
 
 These reviewed snapshots contain aggregate timings and search evaluations. Local browser profiles, screenshots, raw DOM and live browsing records stay outside version control.
 
+## 2026-12-22 UTC · Afterglance 0.8.0 Lite mode
+
+[Measurements for all 36 phases](2026-12-22-gpu.json) · [Reproduction guide](../docs/benchmark.md)
+
+Three paired rounds of `npm run bench:gpu -- --models --rounds=3` in disposable Chromium 160 profiles recorded **zero WebGPU adapter requests, compute dispatches, search model workers or embedding file loads in Lite mode**. The tests covered scrolling, simulated playback, the popup, Time Machine, AI settings, idle time, search and a Library reload with both text packs installed and automatic Hybrid ranking saved.
+
+| Five Library queries | Median Chromium CPU time | Adapter requests per round | Model workers per round |
+|---|---:|---:|---:|
+| Lite keyword search | 100 ms | 0 | 0 |
+| Semantic search including model startup | 370 ms | 0 | 0 |
+| Hybrid with TinyBERT fallback | 2,210 ms | 1 | 1 |
+| Lite including a reload with both packs installed | 330 ms | 0 | 0 |
+
+These are cumulative CPU times for stable browser processes. Hybrid includes the typing delay, worker startup and a first adapter check. A separate three-second idle period in Lite mode used a median 20 ms of CPU time. The tests use synthetic titles and no real thumbnail downloads.
+
+| Four-second animation | Median browser CPU without extension | Median browser CPU with Lite capture | Median FPS in both |
+|---|---:|---:|---:|
+| Continuous scrolling | 19.69% | 30.67% | 60 |
+| Synthetic playback | 32.77% | 34.27% | 60 |
+
+CPU percentages are relative to one logical core. Capture still costs CPU, especially while scrolling. Playback varied across rounds. Use **Pause** to stop capture entirely.
+
+**Hardware limitation.** Chromium under WSL used SwiftShader. The RTX 5060 Laptop reported 0% utilization across 718 device-wide samples, including the full-feature trials. Hybrid therefore ran only the TinyBERT pass. These readings cannot establish a power reduction on Windows or identify the source of a particular GPU spike. The previous Windows GPU run below measured actual SmolLM2 dispatches. For a device-specific comparison run the benchmark in native Windows Chromium and check the recorded adapter, backend and NVIDIA device.
+
 ## 2026-12-15 UTC · Afterglance 0.6.0
 
 [Hybrid worker timings](2026-12-15-discovery/hybrid.json) · [Topic grouping](2026-12-15-discovery/topics.json)

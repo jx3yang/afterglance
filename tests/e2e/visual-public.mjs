@@ -58,6 +58,7 @@ await verify("visual-public", async ({ context, base, check }) => {
   await page.waitForTimeout(1000);
   await ui.bringToFront();
   await ui.goto("chrome-extension://" + base + "/library.html");
+  await ui.getByLabel("Lite mode").uncheck();
   const click = (name) => ui.getByRole("button", { name, exact: true }).click();
   await click("AI settings");
   await click("Download CLIP");

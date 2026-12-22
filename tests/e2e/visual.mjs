@@ -41,6 +41,7 @@ await verify("visual", async ({ context, base, check, snap }) => {
   await page.waitForTimeout(900);
   await ui.bringToFront();
   await ui.goto("chrome-extension://" + base + "/library.html");
+  await ui.getByLabel("Lite mode").uncheck();
   await ui.getByText("Episode 3").waitFor();
   const button = (name) => ui.getByRole("button", { name, exact: true });
   await button("Set up visual search").waitFor();
@@ -83,9 +84,20 @@ await verify("visual", async ({ context, base, check, snap }) => {
   await ui.getByRole("checkbox", { name: /Load video thumbnails/ }).check();
   await button("Search thumbnails").click();
   await button("Exit visual search").waitFor();
+  const closed = ui
+    .workers()
+    .find((w) => w.url().endsWith("/visual.js"))
+    .waitForEvent("close");
+  await ui.getByLabel("Lite mode").check();
+  await closed;
+  await button("Search thumbnails").waitFor({ state: "detached" });
   await button("AI settings").click();
+  assert.equal(await button("Download TinyBERT").count(), 0);
+  check("Lite mode stops CLIP, blocks new downloads and allows model removal");
   await button("Remove CLIP").click();
   await button("Confirm removal").click();
+  await button("Remove CLIP").waitFor({ state: "detached" });
+  await ui.getByLabel("Lite mode").uncheck();
   await button("Set up visual search").waitFor();
   assert.equal(await button("Exit visual search").count(), 0);
   assert.deepEqual(unexpected, []);

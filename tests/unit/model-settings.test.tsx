@@ -21,6 +21,10 @@ it("requests both release hosts only on explicit text download and keeps import 
     installed: { tiny: false, smollm: false, clip: false },
     mode: "smollm",
     automatic: false,
+    lite: false,
+    liteError: false,
+    loading: false,
+    setLite: vi.fn(),
     setAuto: vi.fn(),
     choose: vi.fn(),
   };

@@ -4,13 +4,15 @@
 
 Afterglance saves the YouTube recommendations you see so you can find them again, even if you never clicked and your feed has changed.
 
+**Lite mode is on by default.** It keeps automatic capture, keyword search, Just missed, thumbnails and Feed Time Machine. Search models stay unloaded. Switching it on stops active AI searches without moving them to the CPU. The checkbox is in the popup footer and the Library header.
+
 ![Opening YouTube Home fills Afterglance with three recommendations. After the feed changes, searching for mountain train finds Crossing the Alps by Rail.](docs/demo.gif)
 
-*The demos use Afterglance v0.7.2 in a fresh Chromium profile, a simulated YouTube feed and illustrated thumbnails. Model setup and search waits are shortened.*
+*The demos use Afterglance v0.8.0 in a fresh Chromium profile with Lite mode turned off, a simulated YouTube feed and illustrated thumbnails. Model setup and search waits are shortened.*
 
 [Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
 
-**Local prototype v0.7.2** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
+**Local prototype v0.8.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 ## Revisit a feed
 
@@ -24,7 +26,7 @@ Open **Feed Time Machine** directly in the popup or Library. Use **Older**, **Ne
 
 ## Search titles and thumbnails
 
-**AI settings** in Library shows available compute, installed model size and the most recent title reranking time in this tab. Download, cancel or remove optional models here. Every file is verified locally. Keeping the tab open lets the download finish.
+Turn off **Lite mode** to use semantic search, topics, thumbnail analysis or optional models. **AI settings** in Library shows ranking status, installed model size and the most recent title reranking time in this tab. Download, cancel or remove optional models here. Every file is verified locally. Keeping the tab open lets the download finish.
 
 | Optional model | Size | What to try |
 |---|---:|---|
@@ -56,8 +58,8 @@ Cobalt is the default palette in both light and dark mode. Use the theme selecto
 
 1. Open chrome://extensions in a separate Chrome test profile and enable Developer mode.
 2. Choose Load unpacked and select the dist directory. If using the ZIP, extract it first and choose the folder containing manifest.json.
-3. Refresh YouTube tabs, browse Home, click a video, and open Afterglance from the extensions menu. Check Just missed before going back. Try a phrase such as “mountain train” or filter by “sidebar yesterday”.
-4. Switch **Semantic search** off in the popup for keyword-only results. The setting also applies to Library, where you can adjust capture profiles. Pause before clearing if you want the library to stay empty.
+3. Refresh YouTube tabs, browse Home, click a video, and open Afterglance from the extensions menu. Check Just missed before going back. Try a title word such as “rail” or filter by “sidebar yesterday”.
+4. Keep **Lite mode** on for keyword-only search. To try the AI features shown above, turn it off. The popup and Library share this setting. Pause before clearing if you want the library to stay empty.
 
 A separate unpacked installation has its own history. The v1 importer requires the original extension identity and storage. Never test migration against your only copy of real history.
 
@@ -68,6 +70,8 @@ Always bump the extension version after a significant change. Follow the [versio
 [Recorded performance and AI correctness results](benchmarks/README.md) · Run `npm run eval` for the synthetic model checks.
 
 Run `npm run teacher` for the [offline teacher agreement and fine-tuning experiment](docs/search.md). The experimental weights stay outside the extension.
+
+Run `npm run bench:gpu` for the [Lite mode resource comparison](docs/benchmark.md).
 
 Run `npm run bench` for the [reproducible headless performance suite](docs/benchmark.md). It compares capture on and off, then measures popup and search latency.
 

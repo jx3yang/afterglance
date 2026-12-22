@@ -95,3 +95,24 @@
   text-decoration: underline;
   color: var(--focus);
 }
+.lite-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  cursor: pointer;
+  font-weight: 550;
+}
+.lite-toggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--selected);
+}
+.popup footer {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.popup footer button {
+  padding-inline: 5px;
+}

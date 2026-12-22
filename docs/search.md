@@ -4,9 +4,17 @@ The popup and library use a common search function. Source and date constraints 
 
 Text search checks titles and channels. Exact matches and 60% term coverage qualify directly. Semantic search compares the query with titles, omitting common English words and deduplicating title tokens. For two to eight content words it combines whole-title cosine with each query word’s best match in the title. Words that recur across different videos have less influence. Short queries need evidence for both words. Longer descriptions can qualify with partial word coverage and strong overall similarity. Single words and queries above eight content words use a cosine cutoff of 0.32. Exact and phrase bonuses keep literal matches prominent. Repeats are resolved by score and recency.
 
+## Lite mode
+
+The popup footer and Library header share a **Lite mode** checkbox. It starts on for new installs and upgrades, even if a previous version saved automatic ranking. The extension treats a missing preference as on. Keyword, date and surface search, capture, Just missed and Feed Time Machine remain available.
+
+Turning Lite mode on cancels pending ranking, terminates text and image workers, releases the embedding model and its vector cache, and stops topic grouping, color analysis and model downloads. The extension skips these operations on both CPU and GPU. A file read or verification already in progress may finish before cancellation takes effect. Installed packs stay on disk and can be removed in AI settings. Turning Lite mode off restores your saved search preferences, including automatic ranking if previously selected.
+
+Chrome can still use graphics hardware to render the page, display thumbnails or play YouTube videos. Turn off **Load video thumbnails from YouTube** in Library to skip thumbnail requests. Automatic capture repair uses a small local classifier when extraction fails and has a separate Library switch. Use **Pause** to stop new capture. See the [resource benchmark](benchmark.md).
+
 ## AI settings
 
-Open **Library → AI settings**. The dashboard shows the WebGPU adapter the browser offers or CPU fallback, the size of installed optional models, the storage estimate for this extension and the last title reranking time in this Library tab. That time includes worker startup on a cold run and excludes the typing delay. Disk usage does not measure GPU memory.
+With Lite mode off, open **Library → AI settings**. Opening settings never probes WebGPU. The dashboard shows ranking status, the size of installed optional models, the storage estimate for this extension and the last title reranking time in this Library tab. That time includes worker startup on a cold run and excludes the typing delay. Disk usage does not measure GPU memory.
 
 Choose **Download** beside a model. Chrome may request access to the GitHub API and release asset hosts for text packs. You can decline and import a local file instead. CLIP uses public Hugging Face downloads. Keep the Library tab open until the model shows **Installed**. Cancel stops a transfer. The extension requests fixed model files without cookies or a referrer, checks byte counts and SHA-256, then saves a complete verified set in extension IndexedDB. No executable JavaScript or WebAssembly comes from the model host. For an offline text install, download a [model pack](https://github.com/jx3yang/afterglance/releases/tag/models-v1) separately and choose **Import**. Previously imported SmolLM2 v1 packs continue to work.
 
@@ -22,7 +30,7 @@ Enable semantic search. Choose a title reranker in AI settings and turn on **Ref
 | SmolLM2 | SmolLM2, 138 MB | Hardware WebGPU preferred. CPU fallback can take tens of seconds |
 | Hybrid | Both text models | TinyBERT on CPU, followed by SmolLM2 on up to eight titles when hardware WebGPU is available |
 
-In Hybrid, the first pass stays visible if the GPU pass fails. The rest of the list retains its TinyBERT order. Switching queries cancels stale work. Turning refinement off restores the original order. An idle title worker shuts down after a minute. See the [browser measurements](../benchmarks/README.md).
+In Hybrid, the first pass stays visible if the GPU pass fails. The rest of the list retains its TinyBERT order. Switching queries cancels stale work. Turning refinement off restores the original order. After a completed ranking the extension releases the idle worker after five seconds on WebGPU or one minute on CPU. See the [browser measurements](../benchmarks/README.md).
 
 ## Visual semantic search
 

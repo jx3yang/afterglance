@@ -1,7 +1,7 @@
 import { TimeMachine, Timeline } from "./TimeMachine";
 import { useTopics } from "./Topics";
 import { useVisualSearch } from "./VisualSearch";
-import { useModels, Dashboard } from "./settings/Models";
+import { useModels, Dashboard, LiteToggle } from "./settings/Models";
 import { useSmolLM } from "./settings/SmolLM";
 import { Retention } from "./settings/Retention";
 import { useColors } from "./Colors";
@@ -10,7 +10,12 @@ import { Profiles } from "./settings/Profiles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { CaptureItem } from "../shared/types";
-import { searchWithStats, loadSemanticModel, parseQuery } from "../search";
+import {
+  searchWithStats,
+  loadSemanticModel,
+  unloadSemanticModel,
+  parseQuery,
+} from "../search";
 import "./style.css";
 const popup = document.body.classList.contains("popup");
 const surfaces = { home: "Home", sidebar: "Sidebar", endscreen: "End screen" };
@@ -129,7 +134,9 @@ function App() {
   const [query, setQuery] = useState("");
   const [source, setSource] = useState<Surface | "all" | "missed">("all");
   const [confirm, setConfirm] = useState(false);
-  const [enabled, setEnabled] = useState<boolean>();
+  const models = useModels();
+  const [semantic, setEnabled] = useState<boolean>();
+  const enabled = !models.lite && semantic;
   const [model, setModel] = useState("Loading local search");
   const [limit, setLimit] = useState(30);
   const seq = useRef(0);
@@ -177,7 +184,11 @@ function App() {
     };
   }, []);
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) {
+      unloadSemanticModel();
+      setModel("Loading local search");
+      return;
+    }
     let active = true;
     const started = performance.now();
     setModel("Loading local search");
@@ -199,10 +210,9 @@ function App() {
     };
   }, [enabled]);
   const items = history?.items ?? empty;
-  const colors = useColors(items, !popup && thumbnails);
+  const colors = useColors(items, !popup && thumbnails && !models.lite);
   const missed = history?.missed;
   const ready = enabled && model === "On-device search";
-  const models = useModels();
   const [settings, setSettings] = useState(false);
   const [view, setView] = useState<"History" | "Feed Time Machine" | "Topics">(
     "History",
@@ -271,7 +281,7 @@ function App() {
     // Never log user text, titles, URLs, dates, or video IDs.
     if (history && query.trim()) console.info("[Afterglance] search", stats);
   }, [stats]);
-  const semanticToggle = (
+  const semanticToggle = !models.lite && (
     <label className="semantic-toggle">
       <input
         type="checkbox"
@@ -312,6 +322,7 @@ function App() {
           Afterglance
         </strong>
         <ThemePicker />
+        {!popup && <LiteToggle models={models} />}
         {popup ? (
           <button onClick={() => chrome.runtime.openOptionsPage()}>
             Library ↗
@@ -352,6 +363,11 @@ function App() {
       {error && (
         <p role="alert">
           {error} <button onClick={refresh}>Retry</button>
+        </p>
+      )}
+      {models.liteError && (
+        <p role="alert">
+          Could not save Lite mode. It is on in this window only.
         </p>
       )}
       {history?.warning && <p role="alert">{history.warning}</p>}
@@ -416,13 +432,15 @@ function App() {
           {topics.control}
           {popup && view === "Topics" && !topics.control && (
             <small role="status">
-              {enabled === false
-                ? "Turn on Semantic search below to group related videos."
-                : !ready
-                  ? model
-                  : topics.pending
-                    ? "Grouping related videos…"
-                    : "No topics yet. Browse more videos with similar titles."}
+              {models.lite
+                ? "Turn off Lite mode to group related videos."
+                : enabled === false
+                  ? "Turn on Semantic search below to group related videos."
+                  : !ready
+                    ? model
+                    : topics.pending
+                      ? "Grouping related videos…"
+                      : "No topics yet. Browse more videos with similar titles."}
             </small>
           )}
           {visual.control}
@@ -458,8 +476,9 @@ function App() {
               </small>
             </div>
             {popup && semanticToggle}
+            {models.lite && <small>AI paused</small>}
           </section>
-          {!visual.active && control}
+          {!models.lite && !visual.active && control}
           {!history ? (
             <p>Opening library…</p>
           ) : source === "missed" && !missed?.ids.length ? (
@@ -574,6 +593,7 @@ function App() {
               <i className={history?.paused ? "off" : ""} />
               {history?.paused ? "Capture paused" : "Capture on"}
             </span>
+            {popup && <LiteToggle models={models} />}
             <button
               disabled={!history}
               onClick={() => act("pause", { value: !history?.paused })}

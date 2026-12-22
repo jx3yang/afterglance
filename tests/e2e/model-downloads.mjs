@@ -51,6 +51,7 @@ await verify(
       return route.abort();
     });
     await ui.goto("chrome-extension://" + base + "/library.html");
+    await ui.getByLabel("Lite mode").uncheck();
     await ui.getByRole("checkbox", { name: /Load video thumbnails/ }).uncheck();
     const button = (name) => ui.getByRole("button", { name, exact: true });
     await button("AI settings").click();
@@ -69,7 +70,6 @@ await verify(
     await ui.reload();
     await button("AI settings").click();
     await ui.getByLabel("Title reranker").selectOption("hybrid");
-    await ui.getByText("Checking…").waitFor({ state: "hidden" });
     await snap(ui, "installed");
     const home = await context.newPage();
     await home.goto("https://www.youtube.com/");
