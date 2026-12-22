@@ -118,6 +118,7 @@ it('allows viewport writes from YouTube and reserves timeline reads and deletion
     runtime: {
       id: extension,
       onMessage: { addListener },
+      onStartup: { addListener: vi.fn() },
       sendMessage: vi.fn().mockResolvedValue(undefined),
     },
     tabs: { query: async () => [] },

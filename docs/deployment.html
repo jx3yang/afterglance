@@ -22,7 +22,7 @@
 <a href="overview.html">Architecture diagram ↗</a></nav></aside>
 <main id="content">
 <header>Documentation <a href="deployment.md">Markdown ↗</a></header>
-<article><h1>Deployment and recovery</h1><nav aria-label="On this page"><a href="#section-1">Versioning</a> <a href="#section-2">Build and review</a> <a href="#section-3">Optional model distribution</a> <a href="#section-4">Rollout</a> <a href="#section-5">Incident response</a></nav>
+<article><h1>Deployment and recovery</h1><nav aria-label="On this page"><a href="#section-1">Versioning</a> <a href="#section-2">Build and review</a> <a href="#section-3">Optional model distribution</a> <a href="#section-4">Rollout</a> <a href="#section-5">Local history recovery</a> <a href="#section-6">Incident response</a></nav>
 <h2 id="section-1">Versioning</h2>
 <p>Always bump the extension version after a significant change. Do this before packaging, updating the Desktop build or reporting completion. Use a patch increment for fixes, a minor increment for new features and a major increment for breaking changes. Documentation-only edits need no bump.</p>
 <ol>
@@ -44,7 +44,12 @@
 <h2 id="section-4">Rollout</h2>
 <p>Use unpacked builds with synthetic profiles first. For upgrade tests preserve the same extension identity across old and new builds. A separate beta ID has independent storage. Verify migration against a seeded copy and rehearse interruption and recovery before publishing an update under the existing listing. Confirm listing ownership and access before choosing that route.</p>
 <p>Prepare screenshots, privacy disclosure, retention and deletion instructions, optional thumbnail network behavior and permission explanations. Run a limited tester release, collect opt-in reports without video titles or queries, then expand distribution after reviewing capture failures, startup cost and data integrity. No server deployment is planned.</p>
-<h2 id="section-5">Incident response</h2>
+<h2 id="section-5">Local history recovery</h2>
+<p>Updating the same unpacked path with the same extension ID preserves the browser database. Before uninstalling, download a snapshot from <strong>Library → Backups</strong> and confirm that the file exists. Uninstalling removes local records and the saved file connection. Earlier versions have no automatic external history copy.</p>
+<p>The optional automatic backup uses Chrome’s file picker and a single file handle. Choose an empty JSON file outside the build directory. The worker batches captures for five seconds, tries to catch up on browser startup and updates the mirror after deletion, history reduction, clear or restore. A sudden browser exit or uninstall can interrupt a pending write. Keep an independent snapshot for rollback. Disconnecting leaves the last file on disk. Manually remove copies you no longer want, including downloads and any copies your file sync provider retains.</p>
+<p>Check <strong>Backups</strong> for the last successful save. If updates stop, use <strong>Back up now</strong> to grant access again. Changes to the file size or modification time pause automatic writes to avoid overwriting an external edit. Disconnect and choose a new file if the original has moved or changed. If Chrome offers no file picker, use <strong>Download snapshot</strong>.</p>
+<p>Restore accepts a version 1 Afterglance history JSON file up to 32 MiB. Confirm the preview to merge both stores in one transaction. Existing entries win by surface and video ID. The higher per-surface limit applies. Within remaining capacity, the newest missing cards and moments are imported. Moments keep their original ordering and only reference retained cards. Up to 180 moments and the latest Just missed selection survive. Capture stays paused if it was paused. Reimporting the same backup skips existing entries. File permissions, accounts, models and other preferences remain separate.</p>
+<h2 id="section-6">Incident response</h2>
 <p>Pause distribution for confirmed data loss, unexpected outbound history traffic or repeated startup failure. Reproduce with fixtures. Ship a higher-version corrective build that understands the current schema. Disable semantic indexing in that build if necessary and rebuild derived vectors from retained records. Avoid restoring an old binary against migrated data. Verify the fix on fresh and upgraded profiles before resuming. Deleted local history has no cloud backup.</p>
 </article>
 <footer><a href="index.html">Documentation home</a><a href="#content">Back to top ↑</a></footer>

@@ -47,7 +47,7 @@ export async function verifyIsolation(context, ui, base, check) {
           .isolationMarker;
         await chrome.storage.local.set({ isolationMarker: "neighbor" });
         const denied = [];
-        for (const type of ["read", "clear"]) {
+        for (const type of ["read", "clear", "restoreHistory"]) {
           try {
             await chrome.runtime.sendMessage(base, { type });
             denied.push(false);
@@ -63,7 +63,7 @@ export async function verifyIsolation(context, ui, base, check) {
       visible: false,
       fresh: true,
       hasMarker: false,
-      denied: [true, true],
+      denied: [true, true, true],
     });
     assert.equal(
       await ui.evaluate(

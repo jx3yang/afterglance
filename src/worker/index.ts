@@ -1,3 +1,4 @@
+import { syncFile } from "../storage/backupFile";
 import { transition, type Evidence } from "../capture/health/repair";
 import { senderRole } from "./sender";
 import * as db from "../storage";
@@ -60,6 +61,18 @@ function recordRepair(evidence: Evidence, generation: number) {
   queue = op.catch(() => {});
   return op;
 }
+// Batch capture bursts. Deletions and explicit restores sync immediately.
+let backupTimer: ReturnType<typeof setTimeout> | undefined;
+function scheduleBackup() {
+  backupTimer ??= setTimeout(() => {
+    backupTimer = undefined;
+    void syncFile().catch(() => {
+      /* Library shows the failed destination. */
+    });
+  }, 5000);
+}
+chrome.runtime.onStartup.addListener(scheduleBackup);
+
 async function handle(m: any, s: chrome.runtime.MessageSender) {
   const role = senderRole(s, chrome.runtime.id);
   if (!role) throw Error("Invalid sender");
@@ -74,17 +87,21 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
     }
     if (m.type === "state") return db.state();
     if (m.type === "viewport") {
-      if (await db.saveViewport(m.frame, m.generation))
+      if (await db.saveViewport(m.frame, m.generation)) {
+        scheduleBackup();
         void chrome.runtime
           .sendMessage({ type: "timelineChanged" })
           .catch(() => {});
+      }
       // Do not reveal whether a supplied ID exists in the library.
       return true;
     }
     if (m.type === "missed") {
       const accepted = await db.saveMissed(m.ids, m.clickedAt, m.generation);
-      if (accepted)
+      if (accepted) {
+        scheduleBackup();
         void chrome.runtime.sendMessage({ type: "changed" }).catch(() => {});
+      }
       return accepted;
     }
     if (
@@ -94,8 +111,10 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
       m.items.every(valid)
     ) {
       const accepted = await db.save(m.items, m.generation);
-      if (accepted)
+      if (accepted) {
+        scheduleBackup();
         void chrome.runtime.sendMessage({ type: "changed" }).catch(() => {});
+      }
       return accepted;
     }
     if (m.type === "health" && typeof m.message === "string" && s.tab?.id) {
@@ -109,7 +128,11 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
     }
     throw Error("Invalid capture request");
   }
+  let result: true | Awaited<ReturnType<typeof db.restoreHistory>> = true;
   switch (m.type) {
+    case "restoreHistory":
+      result = await db.restoreHistory(m.backup);
+      break;
     case "timeline":
       return db.timeline();
     case "clearTimeline":
@@ -143,9 +166,10 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
     default:
       throw Error("Unknown request");
   }
+  if (m.type !== "pause") await syncFile().catch(() => {});
   await notify();
   void chrome.runtime.sendMessage({ type: "changed" }).catch(() => {});
-  return true;
+  return result;
 }
 chrome.runtime.onMessage.addListener((m, s, reply) => {
   handle(m, s).then(

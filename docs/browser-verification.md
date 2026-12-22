@@ -9,6 +9,12 @@ Both commands rebuild the unpacked extension and start Playwright Chromium with 
 
 The browser exits automatically. Exit 0 means pass, 1 means failure and 2 means incomplete live coverage. The HTML report lists evidence for the latest run. Each listed state has a PNG screenshot and an inert DOM text file. The JSON report includes dimensions, horizontal overflow, focus, result counts, errors and individual checks. Filenames are reused. Use the report as the index, since unrelated files from earlier runs can remain. For comparisons, copy the report directory before rerunning.
 
+## Reinstall recovery
+
+Run `npm run backup:test`. The test saves a simulated feed, downloads an actual JSON snapshot and imports it in a second fresh Chromium profile. It checks the confirmation step, malformed input, repeat imports and Feed Time Machine after reload. For automatic saves, the test substitutes a browser-private test file for the native OS picker. It exercises file handle storage, worker writes when Library is closed, clearing the mirror, external edits and disconnecting. This test file exists only in the disposable profile.
+
+For a manual check on your OS, choose a new external JSON file in Library, close Library, browse a simulated feed and wait at least five seconds. Check the updated file, restart Chrome and verify that the saved time advances on the next capture. If access expires, try **Back up now**. Restore the file into a separate test profile before relying on it. Keep the original installation intact.
+
 ## History isolation
 
 Run `npm run e2e` to load Afterglance and a second test extension in one fresh Chromium profile. The fixture first confirms that five recommendations exist. The second extension opens the same IndexedDB name and gets a newly created, empty database. It cannot see Afterglance’s local storage marker. Its external read and clear messages have no receiver. The test then verifies the original marker and all five saved video IDs.

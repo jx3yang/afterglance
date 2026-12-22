@@ -1,12 +1,12 @@
 {
   "name": "afterglance",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && node scripts/build.mjs",
     "test": "vitest run tests/unit tests/integration",
-    "e2e": "npm run build && node tests/e2e/browser.mjs",
+    "e2e": "npm run build && node tests/e2e/browser.mjs && node tests/e2e/backup.mjs",
     "package": "npm run build && node scripts/package.mjs",
     "eval": "vitest run tests/eval",
     "verify": "npm run e2e",
@@ -38,6 +38,7 @@
     "model:tiny": "node scripts/pack-smollm.mjs --tiny",
     "model:live": "npm run build && node tests/e2e/model-downloads.mjs",
     "discovery:test": "npm run build && node tests/e2e/topics.mjs && node tests/e2e/timeline.mjs",
+    "backup:test": "npm run build && node tests/e2e/backup.mjs",
     "visual:prepare": "node scripts/visual-fixtures.mjs",
     "visual:test": "npm run build && node tests/e2e/visual.mjs",
     "hybrid:test": "node tests/gpu/hybrid.mjs",

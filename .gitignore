@@ -41,3 +41,6 @@ __pycache__/
 
 # Optional model downloads
 *.agmodel
+
+# Personal Afterglance history exports
+afterglance-history-*.json

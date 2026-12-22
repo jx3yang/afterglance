@@ -12,7 +12,7 @@ Afterglance saves the YouTube recommendations you see so you can find them again
 
 [Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
 
-**Local prototype v0.8.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
+**Local prototype v0.9.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 ## Revisit a feed
 
@@ -41,6 +41,16 @@ With both text models installed, choose **Hybrid** and turn on **Refine with Hyb
 ![In dark mode, AI settings shows the optional models. Hybrid ranks train videos with TinyBERT on CPU. Searching thumbnails for purple planet with rings finds Beyond the Night Sky.](docs/discovery.gif)
 
 *Remember the picture but forgot the title? CLIP puts “Beyond the Night Sky” first even though none of the search words appear in its title.*
+
+## Keep your history through a reinstall
+
+**For updates, reload the existing extension in place.** Removing it deletes its local library. Backups are opt-in and must be made before uninstalling.
+
+1. Open **Library → Backups → Choose new backup file**. Save a new JSON file in a private folder outside the extension directory. Check the last saved time. Chrome may ask you to renew write access.
+2. Afterglance updates the file in batches while you browse. **Removing videos or clearing history updates the connected file too.** Choose **Disconnect** to stop updates and keep the file. Use **Download snapshot** for a separate copy, particularly before an uninstall.
+3. After reinstalling, use **Library → Backups → Restore from file**, review the counts and choose **Merge history**. Then choose a new automatic backup file. The old file stays available.
+
+Files contain readable titles, channels, video IDs, timestamps, surfaces, Just missed, Feed Time Machine and the per-surface limit. They exclude sign-ins, cookies, image data and AI models. Anyone with the file can read it. Avoid shared or synced folders if you want it to stay on one device. [Recovery details](docs/deployment.md)
 
 ## Library controls and privacy
 

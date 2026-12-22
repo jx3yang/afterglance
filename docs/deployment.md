@@ -29,6 +29,16 @@ Use unpacked builds with synthetic profiles first. For upgrade tests preserve th
 
 Prepare screenshots, privacy disclosure, retention and deletion instructions, optional thumbnail network behavior and permission explanations. Run a limited tester release, collect opt-in reports without video titles or queries, then expand distribution after reviewing capture failures, startup cost and data integrity. No server deployment is planned.
 
+## Local history recovery
+
+Updating the same unpacked path with the same extension ID preserves the browser database. Before uninstalling, download a snapshot from **Library → Backups** and confirm that the file exists. Uninstalling removes local records and the saved file connection. Earlier versions have no automatic external history copy.
+
+The optional automatic backup uses Chrome’s file picker and a single file handle. Choose an empty JSON file outside the build directory. The worker batches captures for five seconds, tries to catch up on browser startup and updates the mirror after deletion, history reduction, clear or restore. A sudden browser exit or uninstall can interrupt a pending write. Keep an independent snapshot for rollback. Disconnecting leaves the last file on disk. Manually remove copies you no longer want, including downloads and any copies your file sync provider retains.
+
+Check **Backups** for the last successful save. If updates stop, use **Back up now** to grant access again. Changes to the file size or modification time pause automatic writes to avoid overwriting an external edit. Disconnect and choose a new file if the original has moved or changed. If Chrome offers no file picker, use **Download snapshot**.
+
+Restore accepts a version 1 Afterglance history JSON file up to 32 MiB. Confirm the preview to merge both stores in one transaction. Existing entries win by surface and video ID. The higher per-surface limit applies. Within remaining capacity, the newest missing cards and moments are imported. Moments keep their original ordering and only reference retained cards. Up to 180 moments and the latest Just missed selection survive. Capture stays paused if it was paused. Reimporting the same backup skips existing entries. File permissions, accounts, models and other preferences remain separate.
+
 ## Incident response
 
 Pause distribution for confirmed data loss, unexpected outbound history traffic or repeated startup failure. Reproduce with fixtures. Ship a higher-version corrective build that understands the current schema. Disable semantic indexing in that build if necessary and rebuild derived vectors from retained records. Avoid restoring an old binary against migrated data. Verify the fix on fresh and upgraded profiles before resuming. Deleted local history has no cloud backup.

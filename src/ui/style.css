@@ -470,3 +470,28 @@ nav {
   font-size: 12px;
   padding: 4px 8px;
 }
+.library-heading, .backup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.library-heading .backups {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.backup-actions {
+  justify-content: flex-start;
+  margin: 12px 0;
+}
+.backups button {
+  background: var(--hover);
+}
+.backups .backup-actions button:first-child {
+  background: var(--selected);
+  color: var(--selected-text);
+}
+.backups p[role="status"]:empty {
+  margin: 0;
+}

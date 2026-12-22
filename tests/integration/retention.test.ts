@@ -184,6 +184,7 @@ it('restricts retention and snapshot reads to extension pages while accepting ca
     runtime: {
       id: extension,
       onMessage: { addListener },
+      onStartup: { addListener: vi.fn() },
       sendMessage: changed,
     },
     storage: { local: { get: async () => ({}) } },
@@ -198,6 +199,11 @@ it('restricts retention and snapshot reads to extension pages while accepting ca
   ) => new Promise((resolve) => handler({ type, ...data }, sender, resolve))
   const denied = { error: expect.any(String) }
   expect(await send(youtube, 'read')).toEqual(denied)
+  expect(
+    await send(youtube, 'restoreHistory', {
+      backup: await store.exportHistory(),
+    }),
+  ).toEqual(denied)
   expect(await send(youtube, 'retention', { value: 500 })).toEqual(denied)
   expect(await send(library, 'retention', { value: 500 })).toEqual({
     value: true,

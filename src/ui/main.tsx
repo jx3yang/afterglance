@@ -1,3 +1,4 @@
+import { Backups } from "./settings/Backups";
 import { TimeMachine, Timeline } from "./TimeMachine";
 import { useTopics } from "./Topics";
 import { useVisualSearch } from "./VisualSearch";
@@ -339,7 +340,12 @@ function App() {
         )}
       </header>
       {!popup && <Dashboard models={models} open={settings} metric={metric} />}
-      {!popup && <h1>Find it again.</h1>}
+      {!popup && (
+        <div className="library-heading">
+          <h1>Find it again.</h1>
+          <Backups />
+        </div>
+      )}
       {popup && (
         <div
           className="popup-views"
@@ -497,7 +503,7 @@ function App() {
                   : "Try fewer words or choose All."
                 : history.paused
                   ? "Resume capture to save recommendations."
-                  : "Browse YouTube to save the recommendations you see."}
+                  : "Browse YouTube to save recommendations, or restore a file in Library → Backups."}
             </div>
           ) : null}
           {results.slice(0, limit).map((i) => (

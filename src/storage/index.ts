@@ -1,3 +1,4 @@
+import { parseBackup, type Backup } from './backup'
 import {
   openDB,
   type DBSchema,
@@ -406,3 +407,88 @@ export async function migrate(legacy: unknown): Promise<MigrationResult> {
   })
 }
 export { withoutLegacyVideo } from './migrations/legacy'
+
+// Capture history and all references in one consistent read.
+export async function exportHistory(): Promise<Backup> {
+  const db = await database()
+  const tx = db.transaction(['settings', 'history'])
+  const [settings, rows, frames] = await Promise.all([
+    tx.objectStore('settings').get('capture'),
+    tx.objectStore('history').getAll(),
+    tx.objectStore('settings').get('timeline'),
+    tx.done,
+  ])
+  const meta = metadata(settings)
+  const items = rows.flat()
+  const ids = new Set(items.map((item) => item.videoId))
+  const missed = meta.missed
+  return parseBackup({
+    format: 'afterglance-history',
+    version: 1,
+    savedAt: Date.now(),
+    retention: retention(meta),
+    items,
+    moments: moments(frames),
+    missed: missed && {
+      clickedAt: missed.clickedAt,
+      ids: missed.ids.filter((id) => ids.has(id)),
+    },
+  })
+}
+
+export async function restoreHistory(input: unknown) {
+  const backup = parseBackup(input)
+  return write(async (tx, meta) => {
+    // Keep every current row. A full surface skips excess backup entries.
+    const limit = Math.max(retention(meta), backup.retention) as Retention
+    const history = tx.objectStore('history')
+    let added = 0
+    const retained = new Set<string>()
+    for (const surface of surfaces) {
+      const rows = (await history.get(surface)) ?? []
+      const ids = new Set(rows.map((row) => row.videoId))
+      for (const item of backup.items
+        .filter((i) => i.surface === surface)
+        .sort(newestFirst)) {
+        if (rows.length >= limit) break
+        if (ids.has(item.videoId)) continue
+        ids.add(item.videoId)
+        rows.push(item)
+        added++
+      }
+      for (const id of ids) retained.add(surface + '/' + id)
+      await history.put(rows.sort(newestFirst), surface)
+    }
+    const settings = tx.objectStore('settings')
+    const frames = moments(await settings.get('timeline'))
+    const existing = new Set(frames.map((frame) => frame.id))
+    const before = frames.length
+    for (const frame of backup.moments.sort((a, b) => b.at - a.at)) {
+      if (frames.length >= maxMoments) break
+      if (existing.has(frame.id)) continue
+      const ids = frame.ids.filter((id) =>
+        retained.has(frame.surface + '/' + id),
+      )
+      if (ids.length) frames.push({ ...frame, ids })
+    }
+    if (
+      backup.missed &&
+      (!meta.missed || backup.missed.clickedAt > meta.missed.clickedAt)
+    ) {
+      meta.missed = {
+        clickedAt: backup.missed.clickedAt,
+        ids: backup.missed.ids.filter((id) =>
+          surfaces.some((s) => retained.has(s + '/' + id)),
+        ),
+      }
+    }
+    meta.retention = limit
+    meta.generation++
+    await settings.put(
+      frames.sort((a, b) => b.at - a.at),
+      'timeline',
+    )
+    await settings.put(meta, 'capture')
+    return { added, moments: frames.length - before }
+  })
+}
