@@ -115,3 +115,28 @@ it('rejects malformed files atomically and strips unrecognized fields', async ()
     }),
   ).toEqual(file)
 })
+
+it('keeps watched playback independent, deduplicated and fenced across deletion and restore', async () => {
+  const row = card(1)
+  const play = {
+    videoId: row.videoId,
+    title: row.title,
+    channel: '',
+    capturedAt: 1,
+    isShort: true,
+  }
+  await db.save([row], 0)
+  await db.saveWatched(play, 0)
+  await db.saveWatched({ ...play, capturedAt: 2 }, 0)
+  const snapshot = await db.exportHistory()
+  expect(snapshot.watched).toEqual([{ ...play, capturedAt: 2 }])
+  await db.eraseWatched(row.videoId)
+  expect(await db.list()).toEqual([row])
+  expect(await db.saveWatched(play, 0)).toBe(false)
+  await db.restoreHistory(snapshot)
+  expect(await db.watched()).toEqual(snapshot.watched)
+  await db.clear()
+  expect(await db.watched()).toEqual([])
+  const state = await db.setPaused(true)
+  expect(await db.saveWatched(play, state.generation)).toBe(false)
+})

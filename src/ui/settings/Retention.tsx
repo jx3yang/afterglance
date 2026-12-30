@@ -31,13 +31,13 @@ export function Retention({
         </select>
       </label>
       <small>
-        Home, Sidebar and End screen each keep their newest videos. Up to{" "}
-        {(current * 3).toLocaleString()} saved entries in total.
+        Home, Sidebar, End screen and Watched each keep their newest videos. Up to{" "}
+        {(current * 4).toLocaleString()} saved entries in total.
       </small>
       {pending !== undefined && (
         <div className="trim">
           <p>
-            Keep only the newest {pending} videos on each surface? Older entries
+            Keep only the newest {pending} videos on each surface and in Watched? Older entries
             beyond this limit will be permanently removed.
           </p>
           <button onClick={() => setPending(undefined)}>Cancel</button>

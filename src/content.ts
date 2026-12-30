@@ -1,5 +1,7 @@
+import { trackPlayback } from "./capture/playback";
 import { startCapture } from "./capture";
 import type { CaptureItem } from "./shared/types";
+let stopPlayback: (() => void) | undefined;
 let generation = -1;
 let stop: (() => void) | undefined;
 async function request(msg: object) {
@@ -45,10 +47,17 @@ function configure(config: { generation: number; paused: boolean }) {
   if (config.generation < generation) return;
   generation = config.generation;
   if (config.paused) {
+    stopPlayback?.();
+    stopPlayback = undefined;
     stop?.();
     stop = undefined;
     return;
   }
+  stopPlayback ??= trackPlayback((item) => {
+    void request({ type: "played", item, generation }).catch(() =>
+      health("Unable to save playback."),
+    );
+  });
   stop ??= startCapture(
     send,
     health,

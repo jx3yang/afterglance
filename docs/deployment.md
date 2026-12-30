@@ -8,6 +8,12 @@ Always bump the extension version after a significant change. Do this before pac
 2. Run `npm run docs`, `npm run docs:check`, `npm test` and `npm run package`. The build checks that the source versions match.
 3. Verify the new version in `dist/manifest.json`, the ZIP filename and its embedded manifest. When updating the Desktop copy, verify it against the same ZIP and remind the user to reload the extension.
 
+## Update a Desktop installation on Windows
+
+Use Node 22 with dependencies installed from the lockfile. Run `npm.cmd run desktop` or double-click **Update Afterglance.cmd**. This builds the current checkout without pulling from GitHub, checks the ZIP against dist and updates only packaged files in the existing Afterglance directory on the Windows Desktop. The popup bundle goes last. Rerun after an interrupted copy. Keep Developer mode enabled. Chrome must already be loading this same directory.
+
+Opening the popup compares its bundled version with the loaded Chrome manifest. A higher version calls chrome.runtime.reload() once. Reopen the popup and refresh existing YouTube tabs. Same-version rebuilds require a manual reload. The updater has no background timer or server. Run `npm.cmd run update:test` to exercise an upgrade with a disposable Chromium profile.
+
 ## Build and review
 
 1. Pin Node and npm versions, commit the lockfile and define scripts for lint, typecheck, unit, integration, browser, evaluation, build and package. These scripts are planned.

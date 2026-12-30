@@ -1,3 +1,4 @@
+import { version as buildVersion } from "../../public/manifest.json";
 import { Backups } from "./settings/Backups";
 import { TimeMachine, Timeline } from "./TimeMachine";
 import { useTopics } from "./Topics";
@@ -10,7 +11,7 @@ import { thumbnailColors, type ThumbnailColor } from "../visual";
 import { Profiles } from "./settings/Profiles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { videoUrl, type CaptureItem } from "../shared/types";
+import { videoUrl, type Watched, type CaptureItem } from "../shared/types";
 import {
   searchWithStats,
   loadSemanticModel,
@@ -52,7 +53,7 @@ function Thumbnail({
   enabled,
   sample,
 }: {
-  item: CaptureItem;
+  item: Watched & { surface?: Surface };
   enabled: boolean;
   sample?: (id: string, colors: ThumbnailColor[]) => void;
 }) {
@@ -71,7 +72,7 @@ function Thumbnail({
   }, [sample, enabled, item.videoId, readable]);
   const [failed, setFailed] = useState(false);
   return (
-    <span className={"tile " + item.surface} aria-hidden="true">
+    <span className={"tile " + (item.surface ?? "home")} aria-hidden="true">
       {(item.channel || item.title).slice(0, 1).toUpperCase()}
       {enabled && !failed && /^[\w-]{11}$/.test(item.videoId) && (
         <img
@@ -132,7 +133,7 @@ function App() {
   const [thumbnails, setThumbnails] = useState(false);
   const [history, setHistory] = useState<HistoryData>();
   const [error, setError] = useState("");
-  const [query, setQuery] = useState("");
+  const [searchText, setQuery] = useState("");
   const [source, setSource] = useState<Surface | "all" | "missed">("all");
   const [confirm, setConfirm] = useState(false);
   const models = useModels();
@@ -215,9 +216,40 @@ function App() {
   const missed = history?.missed;
   const ready = enabled && model === "On-device search";
   const [settings, setSettings] = useState(false);
-  const [view, setView] = useState<"History" | "Feed Time Machine" | "Topics">(
-    "History",
-  );
+  const [view, setView] = useState<
+    "History" | "Watched" | "Feed Time Machine" | "Topics"
+  >("History");
+  const watching = view === "Watched";
+  const query = watching ? "" : searchText;
+  const [plays, setPlays] = useState<Watched[]>([]);
+  useEffect(() => {
+    if (!watching) return;
+    let revision = 0;
+    function reload() {
+      const current = ++revision;
+      void request("watched")
+        .then((rows) => {
+          if (current === revision) setPlays(rows);
+        })
+        .catch((e) => setError(String(e)));
+    }
+    function listen(m: { type: string }) {
+      if (m.type === "watchedChanged" || m.type === "changed") reload();
+    }
+    chrome.runtime.onMessage.addListener(listen);
+    reload();
+    return () => {
+      revision++;
+      chrome.runtime.onMessage.removeListener(listen);
+    };
+  }, [watching]);
+  const filteredPlays = watching
+    ? plays.filter((row) =>
+        (row.title + " " + row.channel)
+          .toLowerCase()
+          .includes(searchText.trim().toLowerCase()),
+      )
+    : [];
   const timeline = popup && view === "Feed Time Machine";
   const topics = useTopics(items, (!popup || view === "Topics") && !!ready);
   const scoped = useMemo(
@@ -300,7 +332,7 @@ function App() {
     <main
       onKeyDown={(e) => {
         if (timeline) return;
-        if (e.key === "Escape" && query) {
+        if (e.key === "Escape" && searchText) {
           e.preventDefault();
           setQuery("");
           input.current?.focus();
@@ -346,26 +378,31 @@ function App() {
           <Backups />
         </div>
       )}
-      {popup && (
-        <div
-          className="popup-views"
-          role="group"
-          aria-label="Browse saved videos"
-        >
-          {(["History", "Feed Time Machine", "Topics"] as const).map((name) => (
-            <button
-              key={name}
-              aria-pressed={view === name}
-              onClick={() => {
-                setView(name);
-                setConfirm(false);
-              }}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-      )}
+      <div
+        className="popup-views"
+        role="group"
+        aria-label="Browse saved videos"
+      >
+        {(popup
+          ? (["History", "Watched", "Feed Time Machine", "Topics"] as const)
+          : (["History", "Watched"] as const)
+        ).map((name) => (
+          <button
+            key={name}
+            aria-pressed={view === name}
+            onClick={() => {
+              if (watching || name === "Watched") {
+                setQuery("");
+                setLimit(30);
+              }
+              setView(name);
+              setConfirm(false);
+            }}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       {error && (
         <p role="alert">
           {error} <button onClick={refresh}>Retry</button>
@@ -377,7 +414,64 @@ function App() {
         </p>
       )}
       {history?.warning && <p role="alert">{history.warning}</p>}
-      {timeline ? (
+      {watching ? (
+        <>
+          <div className="search">
+            <input
+              autoFocus
+              type="search"
+              aria-label="Search watched"
+              ref={input}
+              value={searchText}
+              placeholder="Search watched videos and Shorts"
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setLimit(30);
+              }}
+            />
+          </div>
+          <section>
+            <b>Watched &middot; {filteredPlays.length}</b>
+            <small>Saved locally after 2 seconds of visible playback</small>
+          </section>
+          {!filteredPlays.length && (
+            <div className="empty">
+              <h2>{plays.length ? "No matches" : "Nothing watched yet"}</h2>
+              {history?.paused
+                ? "Capture is paused."
+                : "Play a video or Short on YouTube to see it here."}
+            </div>
+          )}
+          {filteredPlays.slice(0, limit).map((item) => (
+            <article key={item.videoId}>
+              <a href={videoUrl(item)} target="_blank" rel="noreferrer">
+                <Thumbnail item={item} enabled={thumbnails} />
+                <span>
+                  <b>{item.title}</b>
+                  <small>
+                    {[
+                      item.isShort ? "Shorts" : "Video",
+                      item.channel,
+                      time(item.capturedAt),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </small>
+                </span>
+              </a>
+              <button
+                aria-label={"Remove " + item.title}
+                onClick={() => act("removeWatched", { id: item.videoId })}
+              >
+                &times;
+              </button>
+            </article>
+          ))}
+          {filteredPlays.length > limit && (
+            <button onClick={() => setLimit(limit + 30)}>Show more</button>
+          )}
+        </>
+      ) : timeline ? (
         <div className="time-machine">
           <Timeline items={items} thumbnails={thumbnails} compact />
         </div>
@@ -508,11 +602,7 @@ function App() {
           ) : null}
           {results.slice(0, limit).map((i) => (
             <article key={i.videoId}>
-              <a
-                href={videoUrl(i)}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={videoUrl(i)} target="_blank" rel="noreferrer">
                 <Thumbnail
                   item={i}
                   enabled={thumbnails}
@@ -525,7 +615,12 @@ function App() {
                 <span>
                   <b>{i.title}</b>
                   <small>
-                    {[i.isShort && "Shorts", i.channel, surfaces[i.surface], time(i.capturedAt)]
+                    {[
+                      i.isShort && "Shorts",
+                      i.channel,
+                      surfaces[i.surface],
+                      time(i.capturedAt),
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </small>
@@ -587,9 +682,16 @@ function App() {
       <footer>
         {confirm ? (
           <>
-            <span>Delete all saved videos?</span>
+            <span>
+              {watching
+                ? "Clear watched history?"
+                : "Delete recommendations and watched history?"}
+            </span>
             <button onClick={() => setConfirm(false)}>Cancel</button>
-            <button className="danger" onClick={() => act("clear")}>
+            <button
+              className="danger"
+              onClick={() => act(watching ? "clearWatched" : "clear")}
+            >
               Delete all
             </button>
           </>
@@ -608,10 +710,12 @@ function App() {
             </button>
             {!timeline && (
               <button
-                disabled={!items.length && !history?.warning}
+                disabled={
+                  watching ? !plays.length : !items.length && !history?.warning
+                }
                 onClick={() => setConfirm(true)}
               >
-                Clear history
+                {watching ? "Clear watched" : "Clear history"}
               </button>
             )}
           </>
@@ -620,4 +724,15 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+// An unpacked popup reads the new bundle from disk while Chrome still
+// reports the previously loaded manifest. Only reload for forward updates.
+if (
+  popup &&
+  buildVersion.localeCompare(chrome.runtime.getManifest().version, "en", {
+    numeric: true,
+  }) > 0
+) {
+  chrome.runtime.reload();
+} else {
+  createRoot(document.getElementById("root")!).render(<App />);
+}

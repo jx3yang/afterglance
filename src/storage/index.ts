@@ -1,11 +1,11 @@
-import { parseBackup, type Backup } from './backup'
+import { parseBackup, parseWatched, type Backup } from './backup'
 import {
   openDB,
   type DBSchema,
   type IDBPDatabase,
   type IDBPTransaction,
 } from 'idb'
-import type { CaptureItem } from '../shared/types'
+import type { CaptureItem, Watched } from '../shared/types'
 import { parseViewport, maxMoments, type Moment } from './timeline'
 import {
   parseLegacy,
@@ -26,7 +26,10 @@ interface Metadata extends State {
   legacy?: ImportCounts
 }
 interface Schema extends DBSchema {
-  settings: { key: 'capture' | 'timeline'; value: Metadata | Moment[] }
+  settings: {
+    key: 'capture' | 'timeline' | 'watched'
+    value: Metadata | Moment[] | Watched[]
+  }
   // Each bounded array preserves card order even when all observation times tie.
   history: { key: Surface; value: CaptureItem[] }
 }
@@ -90,13 +93,61 @@ async function write<T>(
 
 // Separate keys let v1 databases keep their existing stores. Content-side
 // state checks and ordinary library reads never deserialize the timeline.
-function metadata(value: Metadata | Moment[] | undefined): Metadata {
+function metadata(
+  value: Metadata | Moment[] | Watched[] | undefined,
+): Metadata {
   if (Array.isArray(value)) throw new Error('Invalid capture metadata')
   return value ?? { ...initial }
 }
 
-function moments(value: Metadata | Moment[] | undefined): Moment[] {
-  return Array.isArray(value) ? value : []
+function moments(value: Schema['settings']['value'] | undefined): Moment[] {
+  return Array.isArray(value) ? (value as Moment[]) : []
+}
+
+function watchedRows(
+  value: Schema['settings']['value'] | undefined,
+): Watched[] {
+  return Array.isArray(value) ? (value as Watched[]) : []
+}
+
+export async function watched() {
+  return watchedRows(await (await database()).get('settings', 'watched'))
+}
+
+export function saveWatched(input: Watched, generation: number) {
+  const item = parseWatched(input)
+  return write(async (tx, meta) => {
+    if (meta.paused || generation !== meta.generation) return false
+    const store = tx.objectStore('settings')
+    const rows = watchedRows(await store.get('watched'))
+    if (
+      rows.some(
+        (r) => r.videoId === item.videoId && r.capturedAt >= item.capturedAt,
+      )
+    )
+      return false
+    await store.put(
+      [item, ...rows.filter((r) => r.videoId !== item.videoId)]
+        .sort(newestFirst)
+        .slice(0, retention(meta)),
+      'watched',
+    )
+    return true
+  })
+}
+
+export function eraseWatched(id?: string) {
+  return write(async (tx, meta) => {
+    const store = tx.objectStore('settings')
+    if (id)
+      await store.put(
+        watchedRows(await store.get('watched')).filter((r) => r.videoId !== id),
+        'watched',
+      )
+    else await store.delete('watched')
+    meta.generation++
+    await store.put(meta, 'capture')
+  })
 }
 
 export async function timeline() {
@@ -262,6 +313,11 @@ export async function setRetention(value: unknown, confirmed = false) {
         await pruneMoments(tx, surface, (id) => ids.has(id))
         await history.put(retained, surface)
       }
+      const store = tx.objectStore('settings')
+      await store.put(
+        watchedRows(await store.get('watched')).slice(0, value),
+        'watched',
+      )
       await pruneMissed(tx, meta, evicted)
       meta.generation++
     }
@@ -270,7 +326,7 @@ export async function setRetention(value: unknown, confirmed = false) {
   })
 }
 
-function newestFirst(a: CaptureItem, b: CaptureItem) {
+function newestFirst(a: Watched, b: Watched) {
   return b.capturedAt - a.capturedAt
 }
 
@@ -328,6 +384,7 @@ async function erase(videoId?: string): Promise<State> {
     const history = tx.objectStore('history')
     if (videoId === undefined) {
       await history.clear()
+      await tx.objectStore('settings').delete('watched')
       await tx.objectStore('settings').delete('timeline')
       delete meta.missed
     } else {
@@ -412,10 +469,11 @@ export { withoutLegacyVideo } from './migrations/legacy'
 export async function exportHistory(): Promise<Backup> {
   const db = await database()
   const tx = db.transaction(['settings', 'history'])
-  const [settings, rows, frames] = await Promise.all([
+  const [settings, rows, frames, plays] = await Promise.all([
     tx.objectStore('settings').get('capture'),
     tx.objectStore('history').getAll(),
     tx.objectStore('settings').get('timeline'),
+    tx.objectStore('settings').get('watched'),
     tx.done,
   ])
   const meta = metadata(settings)
@@ -429,6 +487,7 @@ export async function exportHistory(): Promise<Backup> {
     retention: retention(meta),
     items,
     moments: moments(frames),
+    watched: watchedRows(plays),
     missed: missed && {
       clickedAt: missed.clickedAt,
       ids: missed.ids.filter((id) => ids.has(id)),
@@ -460,6 +519,18 @@ export async function restoreHistory(input: unknown) {
       await history.put(rows.sort(newestFirst), surface)
     }
     const settings = tx.objectStore('settings')
+    if (backup.watched?.length) {
+      const rows = watchedRows(await settings.get('watched'))
+      const ids = new Set(rows.map((row) => row.videoId))
+      for (const row of backup.watched.sort(newestFirst)) {
+        if (rows.length >= limit) break
+        if (!ids.has(row.videoId)) {
+          rows.push(row)
+          added++
+        }
+      }
+      await settings.put(rows.sort(newestFirst), 'watched')
+    }
     const frames = moments(await settings.get('timeline'))
     const existing = new Set(frames.map((frame) => frame.id))
     const before = frames.length

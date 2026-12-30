@@ -1,4 +1,4 @@
-import type { CaptureItem } from '../shared/types'
+import type { CaptureItem, Watched } from '../shared/types'
 import { surfaces } from './migrations/legacy'
 import { maxMoments, parseViewport, type Moment } from './timeline'
 
@@ -9,6 +9,7 @@ export type Backup = {
   savedAt: number
   retention: 200 | 500 | 1000
   items: CaptureItem[]
+  watched?: Watched[]
   moments: Moment[]
   missed?: { clickedAt: number; ids: string[] }
 }
@@ -20,6 +21,33 @@ const validTime = (n: number) =>
   Number.isSafeInteger(n) && n > 0 && n <= Date.now() + 60000
 
 // Never transfer unknown fields from a file or a content script into a backup.
+export function parseWatched({
+  videoId,
+  isShort,
+  title,
+  channel,
+  capturedAt,
+}: Watched): Watched {
+  check(
+    typeof videoId === 'string' &&
+      /^[\w-]{11}$/.test(videoId) &&
+      (isShort === undefined || typeof isShort === 'boolean') &&
+      typeof title === 'string' &&
+      title.trim() &&
+      title.length <= 500 &&
+      typeof channel === 'string' &&
+      channel.length <= 200 &&
+      validTime(capturedAt),
+  )
+  return {
+    videoId,
+    title,
+    channel,
+    capturedAt,
+    ...(isShort ? { isShort } : {}),
+  }
+}
+
 export function parseBackup(input: unknown): Backup {
   const data = input as Backup
   check(
@@ -52,7 +80,14 @@ export function parseBackup(input: unknown): Backup {
           (capturedAt === 0 || validTime(capturedAt)),
       )
       group.add(videoId)
-      return { videoId, title, channel, surface, capturedAt, ...(isShort ? { isShort } : {}) }
+      return {
+        videoId,
+        title,
+        channel,
+        surface,
+        capturedAt,
+        ...(isShort ? { isShort } : {}),
+      }
     },
   )
   const seen = new Set<string>()
@@ -74,6 +109,14 @@ export function parseBackup(input: unknown): Backup {
     retention: data.retention,
     items,
     moments,
+  }
+  if (data.watched !== undefined) {
+    check(Array.isArray(data.watched) && data.watched.length <= data.retention)
+    result.watched = data.watched.map(parseWatched)
+    check(
+      new Set(result.watched.map((row) => row.videoId)).size ===
+        result.watched.length,
+    )
   }
   if (data.missed !== undefined) {
     const { clickedAt, ids } = data.missed

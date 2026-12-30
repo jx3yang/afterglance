@@ -87,9 +87,9 @@ export function Backups() {
         <strong>History backups</strong>
         <p>
           Uninstalling deletes the local library. Keep a private JSON file
-          outside Chrome to restore saved videos, Just missed and Feed Time
-          Machine. Anyone with the file can read titles, channels, video IDs and
-          times.
+          outside Chrome to restore recommendations, Watched, Just missed and
+          Feed Time Machine. Anyone with the file can read titles, channels,
+          video IDs and times.
         </p>
         <div className="backup-actions">
           <button disabled={busy} onClick={() => run(download)}>
@@ -115,7 +115,8 @@ export function Backups() {
           <div className="trim">
             <p>
               Saved {new Date(preview.savedAt).toLocaleString()} · Entries{" "}
-              {preview.items.length} · Moments {preview.moments.length}
+              {preview.items.length} / Watched {preview.watched?.length ?? 0} ·
+              Moments {preview.moments.length}
             </p>
             <p>
               Merge into this library? Existing cards and moments take priority.

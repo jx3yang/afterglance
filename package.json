@@ -1,12 +1,14 @@
 {
   "name": "afterglance",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "scripts": {
+    "update:test": "npm run package && node tests/e2e/update.mjs",
+    "desktop": "npm run package && node scripts/desktop.mjs",
     "build": "tsc --noEmit && node scripts/build.mjs",
     "test": "vitest run tests/unit tests/integration",
-    "e2e": "npm run build && node tests/e2e/browser.mjs && node tests/e2e/backup.mjs && node tests/e2e/shorts.mjs",
+    "e2e": "npm run build && node tests/e2e/browser.mjs && node tests/e2e/backup.mjs && node tests/e2e/shorts.mjs && node tests/e2e/watched.mjs",
     "package": "npm run build && node scripts/package.mjs",
     "eval": "vitest run tests/eval",
     "verify": "npm run e2e",

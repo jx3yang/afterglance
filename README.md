@@ -12,9 +12,13 @@ Afterglance saves the YouTube recommendations you see so you can find them again
 
 [Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
 
-**Local prototype v0.10.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
+**Local prototype v0.11.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 Visible Shorts on Home and in the watch sidebar appear alongside regular recommendations. Look for the Shorts label in history or Feed Time Machine. Selecting a Short opens the Shorts player.
+
+## Watched
+
+Open **Watched** in the popup or Library to search videos and Shorts by title or channel. Afterglance starts a local list when installed. It records playback in a visible YouTube tab after about two seconds, skips inline previews and marked ads, and moves replays to the top. It does not import your YouTube account history. Pause stops both playback and recommendation capture. **Clear watched** affects only playback. **Clear history** deletes both lists.
 
 ## Revisit a feed
 
@@ -52,7 +56,7 @@ With both text models installed, choose **Hybrid** and turn on **Refine with Hyb
 2. Afterglance updates the file in batches while you browse. **Removing videos or clearing history updates the connected file too.** Choose **Disconnect** to stop updates and keep the file. Use **Download snapshot** for a separate copy, particularly before an uninstall.
 3. After reinstalling, use **Library → Backups → Restore from file**, review the counts and choose **Merge history**. Then choose a new automatic backup file. The old file stays available.
 
-Files contain readable titles, channels, video IDs, timestamps, surfaces, Just missed, Feed Time Machine and the per-surface limit. They exclude sign-ins, cookies, image data and AI models. Anyone with the file can read it. Avoid shared or synced folders if you want it to stay on one device. [Recovery details](docs/deployment.md)
+Files contain readable titles, channels, video IDs, timestamps, surfaces, watched items, Just missed, Feed Time Machine and the per-surface limit. They exclude sign-ins, cookies, image data and AI models. Anyone with the file can read it. Avoid shared or synced folders if you want it to stay on one device. [Recovery details](docs/deployment.md)
 
 ## Library controls and privacy
 
@@ -60,11 +64,15 @@ Cobalt is the default palette in both light and dark mode. Use the theme selecto
 
 **Thumbnail color** in Library filters the images loaded in this tab by prominent colors. Choose Any color and scroll to include more images. This local filter requires thumbnails and does not recognize objects or scenes.
 
-**History per surface** in Library lets you keep 200 (default), 500 or 1,000 videos each for Home, Sidebar and End screen. New arrivals evict the oldest entry on that surface. Lowering the limit requires confirmation and removes entries beyond the new cap. The library groups repeated video IDs.
+**History per surface** in Library lets you keep 200 (default), 500 or 1,000 videos each for Home, Sidebar, End screen and Watched. New arrivals evict the oldest entry on that surface. Lowering the limit requires confirmation and removes entries beyond the new cap. The library groups repeated video IDs.
 
 **Automatic capture repair** is enabled by default. When visible recommendations stop yielding titles, a small local classifier looks for a replacement field. Open Library to see progress, disable repair or forget learned rules. No model service or page upload is involved.
 
 **History privacy** — Chrome isolates Afterglance’s IndexedDB from other extensions. The YouTube content script can submit visible cards but cannot request saved history. [How we verify this and what it covers](docs/browser-verification.md).
+
+## Update on Windows
+
+For an existing unpacked copy in your Windows Desktop's Afterglance folder, run **Update Afterglance.cmd** in the checkout. It builds the local source and verifies the installed files. Open the toolbar popup to activate a higher version. It closes once during reload. Open it again and refresh any existing YouTube tabs. Keep Developer mode enabled and keep the same installation to preserve history. [Update details](docs/deployment.md)
 
 ## Try the extension
 

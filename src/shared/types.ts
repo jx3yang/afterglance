@@ -7,6 +7,8 @@ export type CaptureItem = {
   capturedAt:number
 }
 
-export function videoUrl(item: CaptureItem) {
+export type Watched = Omit<CaptureItem, 'surface'>
+
+export function videoUrl(item: Watched) {
   return 'https://www.youtube.com/' + (item.isShort ? 'shorts/' : 'watch?v=') + item.videoId
 }

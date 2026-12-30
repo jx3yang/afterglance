@@ -82,6 +82,15 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
     throw e;
   }));
   if (role === "capture") {
+    if (m.type === "played") {
+      if (await db.saveWatched(m.item, m.generation)) {
+        scheduleBackup();
+        void chrome.runtime
+          .sendMessage({ type: "watchedChanged" })
+          .catch(() => {});
+      }
+      return true;
+    }
     if (m.type === "repair") {
       await recordRepair(m.evidence, m.generation);
       return true;
@@ -131,6 +140,16 @@ async function handle(m: any, s: chrome.runtime.MessageSender) {
   }
   let result: true | Awaited<ReturnType<typeof db.restoreHistory>> = true;
   switch (m.type) {
+    case "watched":
+      return db.watched();
+    case "clearWatched":
+      await db.eraseWatched();
+      break;
+    case "removeWatched":
+      if (typeof m.id !== "string" || !/^[\w-]{11}$/.test(m.id))
+        throw Error("Invalid video");
+      await db.eraseWatched(m.id);
+      break;
     case "restoreHistory":
       result = await db.restoreHistory(m.backup);
       break;

@@ -454,12 +454,14 @@ nav {
 }
 .popup-views {
   display: grid;
-  grid-template-columns: 1fr 1.8fr 1fr;
+  grid-template-columns: 1fr 1fr 1.8fr 0.9fr;
   background: var(--hover);
   border-radius: 13px;
   padding: 3px;
   margin-bottom: 12px;
 }
+.library .popup-views { grid-template-columns: 1fr 1fr; }
+.popup .popup-views button { font-size: 13px; }
 .popup-views button {
   padding: 7px 3px;
 }
