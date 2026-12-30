@@ -1,4 +1,15 @@
 import type { Watched } from "../shared/types";
+import { visible } from "./visibility";
+
+// YouTube can mount the shared player inside an unmarked reel or
+// beside the reels. Never infer playback from an arbitrary shelf video.
+function shortRoot(player: Element, video: HTMLVideoElement) {
+  const reel = player.closest("ytd-reel-video-renderer");
+  if (!visible(video)) return;
+  if (reel?.hasAttribute("is-active")) return reel;
+  if (player.id !== "shorts-player") return;
+  return reel ?? player.closest("ytd-shorts");
+}
 
 // Only the full player and the active Short qualify. Ignore inline previews.
 export function trackPlayback(save: (item: Watched) => void) {
@@ -27,10 +38,12 @@ export function trackPlayback(save: (item: Watched) => void) {
       (location.pathname === "/watch" &&
         new URLSearchParams(location.search).get("v"));
     if (!id || !/^[\w-]{11}$/.test(id) || lastId === id) return;
-    const player = video.closest("#movie_player,.html5-video-player");
+    const player = video.closest(
+      "#movie_player,#shorts-player,.html5-video-player",
+    );
     if (!player || player.matches(".ad-showing,.ad-interrupting")) return;
     const root = short
-      ? player.closest("ytd-reel-video-renderer[is-active]")
+      ? shortRoot(player, video)
       : player.closest("ytd-watch-flexy, ytd-watch-grid");
     if (!root || (!short && player.id !== "movie_player")) return;
     const activeId = root.getAttribute("video-id");
@@ -52,17 +65,22 @@ export function trackPlayback(save: (item: Watched) => void) {
     const text = (selector: string) =>
       root!.querySelector(selector)?.textContent?.replace(/\s+/g, " ").trim() ||
       "";
+    const pageTitle = document.title
+      .replace(/^\(\d+\) /, "")
+      .replace(/ - YouTube$/, "")
+      .trim();
     const title =
+      (root.matches("ytd-shorts") &&
+        pageTitle !== "YouTube" &&
+        pageTitle !== "Shorts" &&
+        pageTitle) ||
       text(
         short
           ? "#video-title, .ytShortsVideoTitleViewModelShortsVideoTitle, h2, #title"
           : "#title h1, h1.ytd-watch-metadata, h1",
       ) ||
       player.querySelector(".ytp-title-link")?.textContent?.trim() ||
-      document.title
-        .replace(/^\(\d+\) /, "")
-        .replace(/ - YouTube$/, "")
-        .trim();
+      pageTitle;
     if (!title || title === "YouTube" || title === "Shorts") return;
     const channel = text(
       short

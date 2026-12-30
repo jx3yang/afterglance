@@ -12,7 +12,7 @@ Afterglance saves the YouTube recommendations you see so you can find them again
 
 [Browse the offline HTML documentation](docs/index.html). Open `docs/index.html` in your browser. After editing Markdown, run `npm run docs` to regenerate the pages and `npm run docs:check` to verify them.
 
-**Local prototype v0.11.0** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
+**Local prototype v0.11.1** for desktop Chrome. Capture and search run on your device. No account, backend or AI service is required. Thumbnails load from YouTube by video ID. Turn them off in Library to use local initials instead.
 
 Visible Shorts on Home and in the watch sidebar appear alongside regular recommendations. Look for the Shorts label in history or Feed Time Machine. Selecting a Short opens the Shorts player.
 

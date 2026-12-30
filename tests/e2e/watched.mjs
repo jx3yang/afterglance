@@ -42,9 +42,41 @@ await verify("watched", async ({ context, base, check, snap }) => {
     return video.play();
   });
   await ui.getByText("Racket tip").waitFor();
+  // Current layouts also mount #shorts-player without an active marker.
+  for (const nested of [true, false]) {
+    const id = nested ? "CCCCCCCCCCC" : "DDDDDDDDDDD";
+    await page.evaluate(
+      async ({ id, nested }) => {
+        history.pushState({}, "", "/shorts/" + id);
+        document.dispatchEvent(new Event("yt-navigate-start"));
+        const player = document.querySelector("#movie_player, #shorts-player");
+        player.id = "shorts-player";
+        const root = document.createElement("ytd-shorts");
+        document.title = "Shared player - YouTube";
+        root.innerHTML = nested
+          ? "<ytd-reel-video-renderer><h2>Unmarked reel</h2></ytd-reel-video-renderer>"
+          : "<h2>Other panel</h2>";
+        document.body.append(root);
+        (nested ? root.firstElementChild : root).append(player);
+        await player.querySelector("video").play();
+      },
+      { id, nested },
+    );
+    const link = ui.locator(
+      'article a[href="https://www.youtube.com/shorts/' + id + '"]',
+    );
+    await link.waitFor();
+    assert.equal(
+      await link.locator("b").innerText(),
+      nested ? "Unmarked reel" : "Shared player",
+    );
+  }
   await ui.bringToFront();
   assert.equal(
-    await ui.locator("article a").first().getAttribute("href"),
+    await ui
+      .locator("article a")
+      .filter({ hasText: "Racket tip" })
+      .getAttribute("href"),
     "https://www.youtube.com/shorts/BBBBBBBBBBB",
   );
   await snap(ui, "watched");
