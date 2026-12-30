@@ -19,7 +19,7 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllGlobals())
 
 it('round trips multiple surfaces, original card order, legacy times, missed and retention without restoring settings', async () => {
-  const first = card(1)
+  const first = { ...card(1), isShort: true }
   const second = card(2)
   await db.setRetention(500)
   await db.save(

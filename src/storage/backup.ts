@@ -35,13 +35,14 @@ export function parseBackup(input: unknown): Backup {
   )
   const saved = new Map(surfaces.map((s) => [s, new Set<string>()]))
   const items = data.items.map(
-    ({ videoId, title, channel, surface, capturedAt }) => {
+    ({ videoId, isShort, title, channel, surface, capturedAt }) => {
       const group = saved.get(surface)
       check(
         group &&
           group.size < data.retention &&
           typeof videoId === 'string' &&
           /^[\w-]{11}$/.test(videoId) &&
+          (isShort === undefined || typeof isShort === 'boolean') &&
           !group.has(videoId) &&
           typeof title === 'string' &&
           title.trim() &&
@@ -51,7 +52,7 @@ export function parseBackup(input: unknown): Backup {
           (capturedAt === 0 || validTime(capturedAt)),
       )
       group.add(videoId)
-      return { videoId, title, channel, surface, capturedAt }
+      return { videoId, title, channel, surface, capturedAt, ...(isShort ? { isShort } : {}) }
     },
   )
   const seen = new Set<string>()

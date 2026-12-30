@@ -8,6 +8,7 @@ import {
 } from './health/repair'
 import type { CaptureItem } from '../shared/types'
 import {
+  anchors,
   cards,
   readCard,
   surfaceOf,
@@ -19,7 +20,6 @@ import { visible } from './visibility'
 import { monitor } from './health'
 import { maxVisible, type Viewport } from '../storage/timeline'
 
-const anchors = 'a[href*="watch"]'
 const isHome = () => location.pathname === '/'
 
 export function startCapture(

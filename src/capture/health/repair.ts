@@ -1,4 +1,4 @@
-import { validateProfiles, videoId, readCard, type Profile } from '../profiles'
+import { anchors, validateProfiles, videoId, readCard, type Profile } from '../profiles'
 import { visible } from '../visibility'
 
 type Surface = Profile['surface']
@@ -174,7 +174,7 @@ export function infer(
   let card = link.parentElement
   for (let depth = 0; card && depth < 5; depth++, card = card.parentElement) {
     if (!/^yt[a-z]*-[a-z0-9-]{1,60}$/.test(card.localName)) continue
-    const links = card.querySelectorAll<HTMLAnchorElement>('a[href*="watch"]')
+    const links = card.querySelectorAll<HTMLAnchorElement>(anchors)
     if (links.length > 4 || Array.from(links).some((a) => videoId(a) !== id))
       return
     const fields = card.querySelectorAll('[id],[class]')

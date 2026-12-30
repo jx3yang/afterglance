@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { CaptureItem } from "../shared/types";
+import { videoUrl, type CaptureItem } from "../shared/types";
 import { maxMoments, maxVisible, type Moment } from "../storage/timeline";
 import "./timemachine.css";
 
@@ -225,7 +225,7 @@ export function Timeline({
                 {videos?.map((item) => (
                   <a
                     key={item.videoId}
-                    href={"https://www.youtube.com/watch?v=" + item.videoId}
+                    href={videoUrl(item)}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -249,7 +249,11 @@ export function Timeline({
                       )}
                     </span>
                     <b>{item.title}</b>
-                    <small>{item.channel}</small>
+                    <small>
+                      {[item.isShort && "Shorts", item.channel]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
                   </a>
                 ))}
               </div>

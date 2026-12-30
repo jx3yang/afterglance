@@ -10,7 +10,7 @@ import { thumbnailColors, type ThumbnailColor } from "../visual";
 import { Profiles } from "./settings/Profiles";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import type { CaptureItem } from "../shared/types";
+import { videoUrl, type CaptureItem } from "../shared/types";
 import {
   searchWithStats,
   loadSemanticModel,
@@ -509,7 +509,7 @@ function App() {
           {results.slice(0, limit).map((i) => (
             <article key={i.videoId}>
               <a
-                href={"https://www.youtube.com/watch?v=" + i.videoId}
+                href={videoUrl(i)}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -525,7 +525,7 @@ function App() {
                 <span>
                   <b>{i.title}</b>
                   <small>
-                    {[i.channel, surfaces[i.surface], time(i.capturedAt)]
+                    {[i.isShort && "Shorts", i.channel, surfaces[i.surface], time(i.capturedAt)]
                       .filter(Boolean)
                       .join(" · ")}
                   </small>

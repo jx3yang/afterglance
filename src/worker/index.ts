@@ -22,6 +22,7 @@ const valid = (i: CaptureItem) =>
   i &&
   /^[\w-]{11}$/.test(i.videoId) &&
   typeof i.videoId === "string" &&
+  (i.isShort === undefined || typeof i.isShort === "boolean") &&
   typeof i.title === "string" &&
   i.title.trim().length > 0 &&
   i.title.length <= 1024 &&

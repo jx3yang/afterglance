@@ -66,6 +66,9 @@ export const cards = [
   'a.ytp-ce-video',
   '.ytp-ce-video',
   'ytd-reel-item-renderer',
+  'ytm-shorts-lockup-view-model',
+  'ytm-shorts-lockup-view-model-v2',
+  'yt-shorts-lockup-view-model',
 ].join(',')
 
 const end =
@@ -90,14 +93,17 @@ export function surfaceOf(
   if (homeRoute && link.closest(home)) return 'home'
 }
 
+export const anchors = 'a[href*="watch"],a[href*="/shorts/"]'
+
 export function videoId(link: HTMLAnchorElement) {
   try {
     const url = new URL(
       link.getAttribute('href') ?? '',
       'https://www.youtube.com/',
     )
-    if (url.origin !== 'https://www.youtube.com' || url.pathname !== '/watch')
-      return
+    if (url.origin !== 'https://www.youtube.com') return
+    if (url.pathname !== '/watch')
+      return /^\/shorts\/([\w-]{11})\/?$/.exec(url.pathname)?.[1]
     const id = url.searchParams.get('v')
     if (id && /^[a-zA-Z0-9_-]{11}$/.test(id)) return id
   } catch {
@@ -135,18 +141,22 @@ export function readCard(
 
   // Virtualized renderers sometimes update the two links in separate turns.
   // Never associate one video's thumbnail with another video's title.
-  for (const other of card.querySelectorAll<HTMLAnchorElement>(
-    'a[href*="watch"]',
-  )) {
+  for (const other of card.querySelectorAll<HTMLAnchorElement>(anchors)) {
     const otherId = videoId(other)
     if (otherId && otherId !== id) return
   }
+  const isShort = link.pathname.startsWith('/shorts/')
+  if (isShort)
+    field ??= card.querySelector(
+      'h3 a[href*="/shorts/"],.shortsLockupViewModelHostMetadataTitle,.shortsLockupViewModelHostOutsideMetadataTitle,#video-title,h3',
+    )
   field ??= card.matches(titleFields) ? card : card.querySelector(titleFields)
   const title =
     clean(field?.getAttribute('title')) ||
     clean(field?.textContent) ||
+    clean(field?.getAttribute('aria-label')) ||
     clean(link.title) ||
-    (card === link ? clean(link.textContent) : '') ||
+    (card === link || isShort ? clean(link.textContent) : '') ||
     clean(link.getAttribute('aria-label'))
   if (!title || !/[\p{L}\p{N}\p{S}]/u.test(title)) return
   const author =
@@ -159,6 +169,7 @@ export function readCard(
   const channel = surface === 'endscreen' ? author.split(' • ')[0] : author
   return {
     videoId: id,
+    ...(isShort ? { isShort } : {}),
     surface,
     title: title.slice(0, 500),
     channel: channel.slice(0, 200),
